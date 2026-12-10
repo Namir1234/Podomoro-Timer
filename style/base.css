@@ -29,3 +29,6 @@ button, input, select, textarea { font: inherit; }
 @media (prefers-reduced-motion: reduce) { *:not(.keep-motion), *:not(.keep-motion)::before, *:not(.keep-motion)::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
 /* photographs: natural sat=-10 con=8 exp=-8 */
 [data-slot] > img { filter: saturate(0.9) contrast(1.08) brightness(0.92); }
+/* Darstellung "Hell": die Piktogramme (weisse SVG-Dateien in img/) dunkel einfärben.
+   Ausnahmen auf Akzent-Flächen (aktive Knöpfe) stehen in pomodoro.css bzw. pomodoro-original.css. */
+:root[data-theme="light"] .icon, :root[data-theme="light"] .timeup-icon { filter: brightness(0); }

@@ -252,10 +252,12 @@ function fmt(s) {
 }
 
 // Alle Farbvariablen (Hintergrund, Karten, Linien, Akzent …) wandern gegen Ende ins Rote.
-// Jeweils [Startwert, Rotwert] als RGB, pro Design. Erste Hälfte voll Startfarbe, danach langsam immer röter.
+// Jeweils [Startwert, Rotwert] als RGB, pro Design und Darstellung (dunkel/hell). Erste Hälfte voll Startfarbe,
+// danach langsam immer röter. Die Startwerte doppeln die CSS-Farben (pomodoro-original.css, tokens.css):
+// bei einer Farbänderung dort auch hier nachziehen.
 const WARM_THEMES = {
   // Original: Olivgrün → Rot
-  original: {
+  original: { dark: {
     "--bg":        [[27, 33, 25],  [38, 24, 22]],
     "--card":      [[36, 43, 32],  [54, 34, 31]],
     "--inset":     [[31, 38, 28],  [46, 29, 27]],
@@ -265,8 +267,19 @@ const WARM_THEMES = {
     "--track":     [[59, 71, 51],  [96, 60, 54]],
     "--accent":    [[95, 125, 71], [184, 72, 54]]
   },
+  // Original hell: Leinen → zartes Rosé, Moosgrün → dunkles Rot (Schrift darauf >= 4.5:1, nachgerechnet)
+  light: {
+    "--bg":        [[243, 242, 234], [247, 231, 227]],
+    "--card":      [[251, 250, 245], [252, 240, 237]],
+    "--inset":     [[235, 234, 223], [242, 224, 219]],
+    "--border":    [[211, 214, 198], [226, 196, 189]],
+    "--hover":     [[230, 232, 219], [242, 225, 220]],
+    "--secondary": [[223, 227, 210], [239, 219, 213]],
+    "--track":     [[211, 214, 198], [226, 196, 189]],
+    "--accent":    [[79, 107, 58],   [168, 56, 40]]
+  } },
   // Coral dunkel: warmes Anthrazit → sanftes Rotbraun, Koralle → kräftiges Rot (Werte aus oklch in style/tokens.css)
-  coral: {
+  coral: { dark: {
     "--bg":        [[24, 20, 17],    [31, 17, 14]],
     "--card":      [[33, 28, 25],    [39, 25, 22]],
     "--inset":     [[18, 14, 12],    [25, 11, 9]],
@@ -275,17 +288,38 @@ const WARM_THEMES = {
     "--secondary": [[42, 36, 32],    [48, 33, 30]],
     "--track":     [[52, 46, 42],    [58, 43, 40]],
     "--accent":    [[235, 137, 117], [236, 92, 82]]
-  }
+  },
+  // Coral hell: helles Papier → zartes Rosé, dunkle Koralle → Rot (Werte aus oklch in style/tokens.css)
+  light: {
+    "--bg":        [[249, 244, 239], [250, 236, 231]],
+    "--card":      [[254, 252, 249], [254, 244, 240]],
+    "--inset":     [[241, 236, 231], [244, 228, 222]],
+    "--border":    [[221, 214, 209], [230, 204, 198]],
+    "--hover":     [[234, 227, 222], [243, 225, 220]],
+    "--secondary": [[234, 227, 222], [243, 225, 220]],
+    "--track":     [[221, 214, 209], [230, 204, 198]],
+    "--accent":    [[174, 63, 44],   [178, 48, 38]]
+  } }
 };
+// Darstellung (hell/dunkel) setzt design-boot.js als <html data-theme>, schon aus "System" aufgelöst
+const themeNow = () => document.documentElement.dataset.theme === "light" ? "light" : "dark";
 // Das Design wählt schon das Skript im <head> von pomodoro.html (vor dem ersten Zeichnen)
 let design = document.documentElement.dataset.design === "original" ? "original" : "coral";
 
 function applyWarmth(frac) {
   const t = Math.max(0, Math.min(1, (0.5 - frac) / 0.5));   // 0 = Startfarbe (erste Hälfte) … 1 = rot (Ende)
-  const vars = WARM_THEMES[design];
+  const vars = WARM_THEMES[design][themeNow()];
+  // In der Pause den Akzent nicht inline setzen: ein Inline-Wert auf body schlägt die CSS-Regel
+  // body.pause { --accent: var(--break) }, sonst erscheint die Pausenfarbe nie. Flächen werden weiter warm.
+  const pause = mode !== "focus";
   for (const v in vars) {
     const [g, r] = vars[v];
     const c = g.map((x, i) => Math.round(x + (r[i] - x) * t));
+    if (v === "--accent" && pause) {
+      document.body.style.removeProperty("--accent");
+      document.body.style.removeProperty("--on-accent");
+      continue;
+    }
     document.body.style.setProperty(v, `rgb(${c[0]},${c[1]},${c[2]})`);
     if (v === "--accent") setOnAccent(c);
   }
@@ -3431,6 +3465,18 @@ document.addEventListener("designchange", e => {
 $("designBtn").onclick = () => saveDesign(design === "original" ? "coral" : "original");
 designLabel();
 document.addEventListener("langchange", designLabel);
+
+/* ============================================================
+   DARSTELLUNG: Hell, Dunkel oder System, nur auf diesem Gerät (js/design-boot.js)
+   ============================================================ */
+function themeLabel() {
+  $("themeLabel").textContent = themeLabelText(readTheme());
+}
+// Auch bei Systemwechsel und Umschalten in einem anderen Tab: Timerfarben (inline gesetzt) neu rechnen
+document.addEventListener("themechange", () => { themeLabel(); drawRing(); });
+$("themeBtn").onclick = () => openThemeMenu($("themeBtn"));
+themeLabel();
+document.addEventListener("langchange", themeLabel);
 
 document.addEventListener("langchange", () => {
   draw();

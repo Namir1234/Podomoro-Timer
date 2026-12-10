@@ -86,6 +86,11 @@ const I18N = {
     "design.label": "Design",
     "design.original": "Original",
     "design.change": "Design wechseln",
+    "theme.label": "Darstellung",
+    "theme.light": "Hell",
+    "theme.dark": "Dunkel",
+    "theme.system": "System",
+    "theme.change": "Darstellung wechseln",
 
     // Timer
     "doc.title": "Fokus – Pomodoro",
@@ -410,6 +415,11 @@ const I18N = {
     "design.label": "Design",
     "design.original": "Original",
     "design.change": "Change design",
+    "theme.label": "Appearance",
+    "theme.light": "Light",
+    "theme.dark": "Dark",
+    "theme.system": "System",
+    "theme.change": "Change appearance",
 
     "doc.title": "Fokus – Pomodoro",
     "top.desc": "Pomodoro workspace",
@@ -728,6 +738,11 @@ const I18N = {
     "design.label": "Design",
     "design.original": "Original",
     "design.change": "Changer de design",
+    "theme.label": "Apparence",
+    "theme.light": "Clair",
+    "theme.dark": "Sombre",
+    "theme.system": "Système",
+    "theme.change": "Changer l’apparence",
 
     "doc.title": "Fokus – Pomodoro",
     "top.desc": "Espace de travail Pomodoro",
@@ -1046,6 +1061,11 @@ const I18N = {
     "design.label": "Design",
     "design.original": "Originale",
     "design.change": "Cambia design",
+    "theme.label": "Aspetto",
+    "theme.light": "Chiaro",
+    "theme.dark": "Scuro",
+    "theme.system": "Sistema",
+    "theme.change": "Cambia aspetto",
 
     "doc.title": "Fokus – Pomodoro",
     "top.desc": "Area di lavoro Pomodoro",
@@ -1364,6 +1384,11 @@ const I18N = {
     "design.label": "Dizájn",
     "design.original": "Eredeti",
     "design.change": "Dizájn váltása",
+    "theme.label": "Megjelenés",
+    "theme.light": "Világos",
+    "theme.dark": "Sötét",
+    "theme.system": "Rendszer",
+    "theme.change": "Megjelenés váltása",
 
     "doc.title": "Fokus – Pomodoro",
     "top.desc": "Pomodoro munkaterület",
@@ -1648,8 +1673,9 @@ function setLang(next) {
   document.dispatchEvent(new CustomEvent("langchange", { detail: lang }));
 }
 
-/* Sprachmenü: klappt beim Knopf auf (unterhalb, sonst oberhalb), schliesst bei Auswahl,
-   Klick daneben oder Esc. Pfeiltasten wechseln zwischen den Sprachen. */
+/* Auswahlmenü (Sprache, Darstellung): klappt beim Knopf auf (unterhalb, sonst oberhalb), schliesst bei
+   Auswahl, Klick daneben oder Esc. Pfeiltasten wechseln zwischen den Einträgen.
+   items: [{ value, text, lang? }], current: gewählter Wert, onPick(value) nach der Auswahl. */
 let langMenu = null;
 
 function closeLangMenu() {
@@ -1664,24 +1690,34 @@ function closeLangMenu() {
   anchor.closest(".sidebar")?.classList.remove("menu-open");
 }
 
-function openLangMenu(anchor) {
+function openChoiceMenu(anchor, items, current, onPick, label) {
   if (langMenu) { const same = langMenu.anchor === anchor; closeLangMenu(); if (same) return; }
 
   const el = document.createElement("ul");
   el.className = "lang-menu";
   el.setAttribute("role", "menu");
-  el.setAttribute("aria-label", t("lang.change"));
-  el.innerHTML = LANGS.map(code => `
-    <li role="none"><button type="button" role="menuitemradio" lang="${code}" data-lang="${code}"
-      aria-checked="${code === lang}">${LANG_NAMES[code]}</button></li>`).join("");
+  el.setAttribute("aria-label", label);
+  items.forEach(it => {
+    const li = document.createElement("li");
+    li.setAttribute("role", "none");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("role", "menuitemradio");
+    if (it.lang) b.lang = it.lang;
+    b.dataset.value = it.value;
+    b.setAttribute("aria-checked", String(it.value === current));
+    b.textContent = it.text;
+    li.appendChild(b);
+    el.appendChild(li);
+  });
   document.body.appendChild(el);
 
-  const items = [...el.querySelectorAll("button")];
+  const buttons = [...el.querySelectorAll("button")];
   el.addEventListener("click", e => {
-    const b = e.target.closest("[data-lang]");
+    const b = e.target.closest("[data-value]");
     if (!b) return;
     closeLangMenu();
-    setLang(b.dataset.lang);
+    onPick(b.dataset.value);
     anchor.focus();
   });
 
@@ -1697,10 +1733,10 @@ function openLangMenu(anchor) {
 
   const onDoc = e => { if (!el.contains(e.target) && !anchor.contains(e.target)) closeLangMenu(); };
   const onKey = e => {
-    const i = items.indexOf(document.activeElement);
+    const i = buttons.indexOf(document.activeElement);
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeLangMenu(); anchor.focus(); }
-    else if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length].focus(); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); buttons[(i + 1) % buttons.length].focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); buttons[(i - 1 + buttons.length) % buttons.length].focus(); }
     else if (e.key === "Tab") closeLangMenu();
   };
   document.addEventListener("pointerdown", onDoc, true);
@@ -1709,5 +1745,16 @@ function openLangMenu(anchor) {
 
   langMenu = { el, anchor, onDoc, onKey };
   anchor.setAttribute("aria-expanded", "true");
-  (items.find(b => b.dataset.lang === lang) || items[0]).focus();
+  (buttons.find(b => b.dataset.value === current) || buttons[0]).focus();
+}
+
+function openLangMenu(anchor) {
+  openChoiceMenu(anchor, LANGS.map(code => ({ value: code, text: LANG_NAMES[code], lang: code })),
+    lang, setLang, t("lang.change"));
+}
+
+// Darstellung wählen: Hell, Dunkel, System (saveTheme und readTheme aus design-boot.js)
+function openThemeMenu(anchor) {
+  openChoiceMenu(anchor, ["light", "dark", "system"].map(p => ({ value: p, text: t("theme." + p) })),
+    readTheme(), saveTheme, t("theme.change"));
 }

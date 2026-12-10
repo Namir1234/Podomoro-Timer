@@ -11,11 +11,11 @@
 <link rel="apple-touch-icon" href="../img/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="../style/fonts/inter.css">
 <link rel="stylesheet" href="../style/fonts/coral.css">
-<link rel="stylesheet" href="../style/pomodoro-original.css?v=17" data-design="original">
-<link rel="stylesheet" href="../style/pomodoro.css?v=36" data-design="coral">
+<link rel="stylesheet" href="../style/pomodoro-original.css?v=18" data-design="original">
+<link rel="stylesheet" href="../style/pomodoro.css?v=37" data-design="coral">
 <link rel="stylesheet" href="../style/lang-menu.css?v=3">
 <link rel="stylesheet" href="../style/uhren.css?v=1">
-<script src="../js/design-boot.js?v=3"></script>
+<script src="../js/design-boot.js?v=4"></script>
 </head>
 <body>
 
@@ -46,6 +46,7 @@
     <button class="back" id="menuEditBtn" type="button"><img class="icon" src="../img/edit.svg" alt=""><span class="label" data-i18n="side.menu">Menü anpassen</span></button>
     <button class="back" id="langBtn" type="button" aria-haspopup="menu" aria-expanded="false" title="Sprache wechseln" data-i18n-title="lang.change"><img class="icon" src="../img/language.svg" alt=""><span class="label" data-i18n="lang.current">Sprache: Deutsch</span></button>
     <button class="back" id="designBtn" type="button" title="Design wechseln" data-i18n-title="design.change"><img class="icon" src="../img/design.svg" alt=""><span class="label" id="designLabel">Design: Coral</span></button>
+    <button class="back" id="themeBtn" type="button" aria-haspopup="menu" aria-expanded="false" title="Darstellung wechseln" data-i18n-title="theme.change"><img class="icon" src="../img/theme.svg" alt=""><span class="label" id="themeLabel">Darstellung: System</span></button>
     <a class="back" href="index.html"><img class="icon" src="../img/back.svg" alt=""><span class="label" data-i18n="side.home">Zur Startseite</span></a>
     <a class="back" href="datenschutz.html"><img class="icon" src="../img/user.svg" alt=""><span class="label" data-i18n="legal.link">Datenschutz &amp; Impressum</span></a>
   </div>
@@ -415,11 +416,11 @@
   </div>
 </div>
 
-<script src="../js/i18n.js?v=18"></script>
+<script src="../js/i18n.js?v=19"></script>
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/cloud-config.js"></script>
-<script src="../js/cloud.js?v=5"></script>
-<script src="../js/pomodoro.js?v=46"></script>
+<script src="../js/cloud.js?v=6"></script>
+<script src="../js/pomodoro.js?v=47"></script>
 <script>
   // Mobile Schublade: Hamburger-Menü öffnen/schliessen
   (() => {
@@ -460,7 +461,7 @@
     overlay.addEventListener("click", () => closeDrawer(true));
     sidebar.addEventListener("click", (e) => {
       // Die Sprachauswahl öffnet ein Menü – die Schublade bleibt dafür offen
-      if (e.target.closest("nav button, .back") && !e.target.closest("#langBtn, #designBtn")) {
+      if (e.target.closest("nav button, .back") && !e.target.closest("#langBtn, #designBtn, #themeBtn")) {
         const inside = sidebar.contains(document.activeElement);
         closeDrawer(false);
         // Fokus nicht in der nun gesperrten Schublade lassen (ein geöffneter Dialog hat ihn schon)

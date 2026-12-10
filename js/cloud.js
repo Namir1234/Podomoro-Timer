@@ -13,9 +13,9 @@ const cloud = (() => {
   // Listen, die über ts zusammengeführt statt überschrieben werden (Lern-Sessions und Pausen)
   const MERGED = new Set(["pomo_sessions", "pomo_breaks"]);
   // Das Menü passt je nach Bildschirm, darum bleibt es pro Gerät (ebenso die Sperrbildschirm-
-  // Anzeige, die andere Musik pausiert). Feldanordnung und Design
-  // werden mit dem Konto abgeglichen.
-  const DEVICE_ONLY = new Set(["pomo_menu", "pomo_lockscreen"]);
+  // Anzeige, die andere Musik pausiert, und die Darstellung Hell/Dunkel/System: "System" ist
+  // pro Gerät gemeint). Feldanordnung und Design werden mit dem Konto abgeglichen.
+  const DEVICE_ONLY = new Set(["pomo_menu", "pomo_lockscreen", "pomo_theme"]);
   // Steuerung des Timers soll sofort auf den anderen Geräten ankommen
   const FAST = new Set(["pomo_timer"]);
 

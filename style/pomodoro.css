@@ -419,7 +419,7 @@ h2 .icon { width: 18px; height: 18px; margin-right: var(--space-xs); opacity: .8
 /* ===== To-do ===== */
 .todo-add { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-bottom: var(--space-md); }
 .todo-add input { flex: 1; min-width: 160px; }
-.todo-add input[type="date"] { flex: 0 0 auto; width: 160px; min-width: 0; color-scheme: dark; }
+.todo-add input[type="date"] { flex: 0 0 auto; width: 160px; min-width: 0; }
 .todo-list { list-style: none; border-top: var(--rule-hair) solid var(--color-rule-2); }
 .todo-list li { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) 0; border-bottom: var(--rule-hair) solid var(--border); }
 .todo-list li label { display: flex; align-items: center; gap: var(--space-sm); flex: 1; cursor: pointer; }
@@ -560,6 +560,8 @@ button.back { border: 0; background: transparent; width: 100%; font-family: inhe
 .btn-topbar.active .icon {
   filter: brightness(0);
 }
+/* Hell: die Akzent-Fläche ist dunkle Koralle mit heller Schrift, das Piktogramm also hell */
+:root[data-theme="light"] .btn-topbar.active .icon { filter: brightness(0) invert(1); }
 
 /* ===== Felder anordnen: verschieben, Breite & Grösse ändern ===== */
 .page > .card:only-child,

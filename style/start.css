@@ -1,5 +1,6 @@
 /* ===== Startseite (gleiche Farben wie der Timer) ===== */
 :root {
+  color-scheme: dark;
   --bg: #1b2119;
   --card: #242b20;
   --border: #3b4733;
@@ -10,6 +11,20 @@
   --accent-text: #86a861;   /* Akzent als kleine Schrift (Kontrast >= 4.5:1) */
   --radius: 16px;
 }
+/* Original hell (Darstellung "Hell", js/design-boot.js setzt <html data-theme>). Nur für Original:
+   ohne [data-design] würde dieser Block die Werte aus start-coral.css überstimmen. Gleiche Farben wie der Timer. */
+:root[data-design="original"][data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f2ea;
+  --card: #fbfaf5;
+  --border: #d3d6c6;
+  --secondary: #dfe3d2;
+  --text: #1f261c;
+  --muted: #5a6150;
+  --accent: #4f6b3a;
+  --accent-text: #46612f;
+}
+:root[data-theme="light"] { color-scheme: light; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   background: var(--bg); color: var(--text);
@@ -132,7 +147,7 @@ footer a:hover { color: var(--text); }
 }
 
 /* ===== Barrierefreiheit: Tastatur-Rahmen, Sprunglink, weniger Bewegung ===== */
-:focus-visible { outline: 2px solid #86a861; outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 #main:focus { outline: none; }
 .skip-link {
   position: absolute; left: 16px; top: -200px; z-index: 1000;
@@ -141,3 +156,6 @@ footer a:hover { color: var(--text); }
 }
 .skip-link:focus { top: 16px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+/* Darstellung "Hell": Piktogramme (weisse SVG-Dateien in img/) dunkel einfärben */
+:root[data-theme="light"] .icon, :root[data-theme="light"] .features img { filter: brightness(0); }

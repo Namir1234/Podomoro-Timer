@@ -4,7 +4,7 @@ Stand: 10. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Ti
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (130 Commits,
+Die Chronik weiter unten ist aus der Git-Historie erstellt (131 Commits,
 6. Oktober bis 10. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
@@ -93,6 +93,11 @@ an und gleicht sie über **Supabase** zwischen Geräten ab.
   Dialoge mit Fokusfalle und Fokus-Rückgabe, Screenreader-Ansagen bei Start/Pause und
   Phasenwechsel, beschriftete Knöpfe und Gruppen, Tagesziel als Fortschrittsbalken,
   besserer Kontrast im Original-Design, weniger Bewegung bei „Bewegung reduzieren“
+- Darstellung **Hell / Dunkel / System** für beide Designs (Coral und Original) auf
+  Timer-, Start- und Datenschutzseite; „System“ folgt der Einstellung des Geräts
+  (`prefers-color-scheme`) auch während die App offen ist. Umschalter in der
+  Seitenleiste und auf Start-/Datenschutzseite; pro Gerät gespeichert (`pomo_theme`,
+  nicht im Cloud-Sync), ohne Aufblitzen beim Laden; die Windows-App zieht mit
 - Live-Sync zwischen Geräten (Supabase Realtime): Eine auf dem Laptop
   gestartete Session läuft auf dem Handy sofort mit und lässt sich dort
   pausieren, überspringen oder zurücksetzen; To-dos, Uhren und Statistik
@@ -1117,7 +1122,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 
 | Zeit | Hash | Commit | Branch | Umfang |
 | --- | --- | --- | --- | --- |
-| 20:10 | (dieser Commit) | Barrierefreiheit: Labels, Tastatur, Fokus, Kontrast, Ansagen | claude/project-thread-8qzh2l | 15, +364 / −96 |
+| 20:10 | `b7ddbd4` | Barrierefreiheit: Labels, Tastatur, Fokus, Kontrast, Ansagen | claude/project-thread-8qzh2l | 15, +364 / −96 |
 
 - Warum: Die App soll auch mit Tastatur und Screenreader bedienbar und gut lesbar sein
   (WCAG, App-Store-Prüfung). Aufgabe 4 aus `TODO.md`.
@@ -1140,6 +1145,35 @@ aufräumen, vorzeigbar machen, ausbauen).
   - Test: `npm test` (Build + Electron-Smoke-Test) – grün, Prüfer bestanden.
 - Gepusht nach `origin/claude/project-thread-8qzh2l` (nicht `main`).
 
+### Phase 27 – Dunkelmodus (10. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 20:40 | (dieser Commit) | Dunkelmodus: Hell/Dunkel/System fuer beide Designs | claude/project-thread-yf6fr2 | 19, +375 / −68 |
+
+- Warum: Bisher gab es nur dunkle Oberflächen; viele Nutzer arbeiten tagsüber lieber
+  hell oder wollen, dass die App der Systemeinstellung folgt. Aufgabe 5 aus `TODO.md`.
+  - Neue Einstellung `pomo_theme` („system“ / „light“ / „dark“, Standard „system“),
+    nur pro Gerät: in `js/cloud.js` bei `DEVICE_ONLY`, also nicht im Cloud-Sync.
+  - `js/design-boot.js` setzt das Theme (`data-theme`, `color-scheme`, Meta-Farbe) noch
+    vor dem ersten Rendern – kein helles/dunkles Aufblitzen. Ein `matchMedia`-Listener
+    schaltet bei „System“ mit, wenn das Gerät wechselt; Event `themechange`.
+  - Helle Farb-Blöcke `:root[data-theme="light"]` für Coral (`style/tokens.css`) und
+    Original (`style/pomodoro-original.css`, `style/start.css`); feste Farben (Hover-Weiss,
+    Warn-/Fehlerfarben) über Variablen. Die weissen SVG-Icons werden im hellen Modus per
+    `filter` dunkel gefärbt. Text-Kontraste im hellen Modus mindestens 4.5:1.
+  - Umschalter „Darstellung“ in der Seitenleiste (neues Icon `img/theme.svg`) sowie auf
+    Start- und Datenschutzseite; Sprache, Design und Darstellung nutzen jetzt ein
+    gemeinsames Auswahlmenü (`openChoiceMenu` in `js/i18n.js`). Neue Texte in allen
+    5 Sprachen.
+  - Windows-App: `nativeTheme.themeSource` folgt der Wahl (IPC `fokus-theme`, in
+    `preload.js` `setTheme`), damit Fensterrahmen und Dialoge passen.
+  - Fix Nebenbefund: Die Pausenfarbe `--break` greift jetzt – `applyWarmth` setzt
+    `--accent` in der Pause nicht mehr inline und überschreibt sie damit nicht mehr.
+  - `CACHE_NAME` auf `fokus-cache-v51`.
+  - Test: `npm test` (Build + Electron-Smoke-Test) – grün, Prüfer bestanden.
+- Gepusht nach `origin/claude/project-thread-yf6fr2` (nicht `main`).
+
 ---
 
 ## 4. Zahlen
@@ -1147,7 +1181,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | | |
 | --- | --- |
 | Zeitraum | 6. Oktober – 10. Dezember 2026 |
-| Commits | 130 (davon 2 Merges) |
+| Commits | 131 (davon 2 Merges) |
 | Aktive Tage | 16 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
@@ -1212,8 +1246,13 @@ aufräumen, vorzeigbar machen, ausbauen).
   iPhone/Mac) hat Namir noch nicht geprüft – Ansagen, Dialoge und Uhr-Reiter
   einmal durchgehen. Die Feldgrösse im Modus „Layout bearbeiten“ lässt sich nur mit
   der Maus ändern, nicht per Tastatur.
-- Nebenbefund (schon vor Phase 26 so): Im Original-Design greift die Pausenfarbe
-  `--break` nie, weil `applyWarmth` `--accent` inline setzt und damit überschreibt.
+- Dunkelmodus (Phase 27): Auf einem echten iPhone prüfen, ob die Statusleiste bei
+  erzwungenem „Hell“ lesbar ist (Xcode, Namir). Die Fensterfarbe der Windows-App beim Start
+  folgt dem System, nicht der gespeicherten Wahl – `electron/main.js` kennt sie beim
+  Start nicht (kurzes Aufblitzen in der falschen Farbe möglich). Hintergrundfarbe in `manifest` und
+  Capacitor-Konfiguration bleibt dunkel (Splash/Startbildschirm). Die
+  Zitat-Übersetzungszeile auf der Startseite liegt unter 4.5:1 Kontrast (war schon
+  vorher so).
 - Branches: Am 9. November aufgeräumt (siehe Phase 16). Übrig sind `main`,
   der Arbeitsbranch `claude/app-website-next-steps-…` sowie lokal
   `hallmark-coral`/`hallmark-test` – deren Ordner (`Podomoro-Timer-coral`,

@@ -2,7 +2,7 @@
 // app://-Protokoll ausgeliefert statt ueber file://, damit localStorage
 // an einen festen Origin gebunden ist und die Daten erhalten bleiben.
 
-const { app, BrowserWindow, Menu, Notification, Tray, ipcMain, nativeImage, protocol, shell } = require("electron");
+const { app, BrowserWindow, Menu, Notification, Tray, ipcMain, nativeImage, nativeTheme, protocol, shell } = require("electron");
 const { erstelleHandler } = require("./serve-dist");
 const path = require("node:path");
 
@@ -58,13 +58,19 @@ protocol.registerSchemesAsPrivileged([
   { scheme: "app", privileges: { standard: true, secure: true, supportFetchAPI: true } },
 ]);
 
+// Fensterhintergrund passend zur Darstellung (Farben wie --bg von Original in pomodoro-original.css)
+function fensterFarbe() {
+  return nativeTheme.shouldUseDarkColors ? "#1b2119" : "#f3f2ea";
+}
+
 function createWindow() {
   const win = new BrowserWindow({
     width: 1180,
     height: 820,
     minWidth: 380,
     minHeight: 520,
-    backgroundColor: "#1b2119",
+    // Hintergrund bis zum ersten Zeichnen: nach dem System (die gespeicherte Wahl kennt erst die Seite)
+    backgroundColor: fensterFarbe(),
     title: "Fokus",
     icon: path.join(ICONS, DESIGN_ICON.original),
     autoHideMenuBar: true,
@@ -170,6 +176,15 @@ if (!app.requestSingleInstanceLock()) {
       aktuellesIcon = path.join(ICONS, DESIGN_ICON[design]);
       win.setIcon(aktuellesIcon);
       if (tray) tray.setImage(trayBild());
+    });
+
+    // Die Seite meldet die Darstellung (Hell/Dunkel/System, js/design-boot.js): Fensterrahmen und
+    // Systemdialoge folgen ihr, "system" gibt die Wahl an Windows zurück.
+    ipcMain.on("fokus-theme", (e, wahl) => {
+      if (!["system", "light", "dark"].includes(wahl)) return;
+      nativeTheme.themeSource = wahl;
+      const win = BrowserWindow.fromWebContents(e.sender);
+      if (win) win.setBackgroundColor(fensterFarbe());
     });
 
     hauptfenster = createWindow();
