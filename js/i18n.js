@@ -32,6 +32,9 @@ const I18N = {
     "start.shotStats": "Statistik mit Verlauf über 12 Wochen",
     "start.shotPhone": "Timer auf dem Handy",
     "start.source": "Quellcode auf GitHub",
+    "legal.link": "Datenschutz & Impressum",
+    "legal.title": "Datenschutzerklärung und Impressum",
+    "legal.back": "Zurück",
 
     // Seitenmenü
     "menu.open": "Menü öffnen",
@@ -307,7 +310,15 @@ const I18N = {
     "acc.err.sameEmail": "Das ist schon deine E-Mail-Adresse.",
     "acc.err.notSignedIn": "Du bist nicht mehr angemeldet. Bitte melde dich neu an.",
     "acc.err.reauth": "Bitte melde dich ab und neu an, dann versuche es nochmals.",
-    "acc.err.otherMsg": "Das hat nicht geklappt: {msg}"
+    "acc.err.otherMsg": "Das hat nicht geklappt: {msg}",
+    "acc.deleteAccount": "Konto löschen",
+    "acc.deleteWarn": "Dein Konto und alle Daten in der Cloud werden auf allen Geräten gelöscht. Das lässt sich nicht rückgängig machen. Behältst du die Daten auf diesem Gerät, werden sie bei einer späteren Anmeldung in ein neues Konto hochgeladen.",
+    "acc.deleteKeepLocal": "Daten auf diesem Gerät behalten",
+    "acc.deleteConfirm": "Konto endgültig löschen",
+    "acc.deleteAsk": "Konto {email} wirklich löschen? Alle Daten in der Cloud gehen verloren. Das lässt sich nicht rückgängig machen.",
+    "acc.deleting": "Konto wird gelöscht …",
+    "acc.deleted": "Dein Konto wurde gelöscht.",
+    "acc.err.noDeleteFn": "Löschen ist auf dem Server noch nicht eingerichtet. Bitte supabase/delete_account.sql ausführen."
   },
 
   en: {
@@ -335,6 +346,9 @@ const I18N = {
     "start.shotStats": "Statistics with a 12-week history",
     "start.shotPhone": "Timer on a phone",
     "start.source": "Source code on GitHub",
+    "legal.link": "Privacy & legal notice",
+    "legal.title": "Privacy policy and legal notice",
+    "legal.back": "Back",
 
     "menu.open": "Open menu",
     "nav.timer": "Timer",
@@ -603,7 +617,15 @@ const I18N = {
     "acc.err.sameEmail": "That is already your email address.",
     "acc.err.notSignedIn": "You are no longer signed in. Please sign in again.",
     "acc.err.reauth": "Please sign out and sign in again, then try once more.",
-    "acc.err.otherMsg": "That didn't work: {msg}"
+    "acc.err.otherMsg": "That didn't work: {msg}",
+    "acc.deleteAccount": "Delete account",
+    "acc.deleteWarn": "Your account and all data in the cloud will be deleted on all devices. This cannot be undone. If you keep the data on this device, it will be uploaded to a new account when you sign in later.",
+    "acc.deleteKeepLocal": "Keep data on this device",
+    "acc.deleteConfirm": "Delete account permanently",
+    "acc.deleteAsk": "Really delete the account {email}? All data in the cloud will be lost. This cannot be undone.",
+    "acc.deleting": "Deleting account …",
+    "acc.deleted": "Your account has been deleted.",
+    "acc.err.noDeleteFn": "Deleting is not set up on the server yet. Please run supabase/delete_account.sql."
   },
 
   fr: {
@@ -631,6 +653,9 @@ const I18N = {
     "start.shotStats": "Statistiques avec historique sur 12 semaines",
     "start.shotPhone": "Minuteur sur téléphone",
     "start.source": "Code source sur GitHub",
+    "legal.link": "Confidentialité & mentions légales",
+    "legal.title": "Politique de confidentialité et mentions légales",
+    "legal.back": "Retour",
 
     "menu.open": "Ouvrir le menu",
     "nav.timer": "Minuteur",
@@ -899,7 +924,15 @@ const I18N = {
     "acc.err.sameEmail": "C’est déjà ton adresse e-mail.",
     "acc.err.notSignedIn": "Tu n’es plus connecté. Reconnecte-toi.",
     "acc.err.reauth": "Déconnecte-toi puis reconnecte-toi, puis réessaie.",
-    "acc.err.otherMsg": "Cela n’a pas fonctionné : {msg}"
+    "acc.err.otherMsg": "Cela n’a pas fonctionné : {msg}",
+    "acc.deleteAccount": "Supprimer le compte",
+    "acc.deleteWarn": "Ton compte et toutes les données dans le cloud seront supprimés sur tous les appareils. Cette action est irréversible. Si tu gardes les données sur cet appareil, elles seront envoyées vers un nouveau compte lors d’une prochaine connexion.",
+    "acc.deleteKeepLocal": "Garder les données sur cet appareil",
+    "acc.deleteConfirm": "Supprimer définitivement le compte",
+    "acc.deleteAsk": "Vraiment supprimer le compte {email} ? Toutes les données dans le cloud seront perdues. Cette action est irréversible.",
+    "acc.deleting": "Suppression du compte …",
+    "acc.deleted": "Ton compte a été supprimé.",
+    "acc.err.noDeleteFn": "La suppression n’est pas encore configurée sur le serveur. Exécute supabase/delete_account.sql."
   },
 
   it: {
@@ -927,6 +960,9 @@ const I18N = {
     "start.shotStats": "Statistiche con andamento di 12 settimane",
     "start.shotPhone": "Timer sul telefono",
     "start.source": "Codice sorgente su GitHub",
+    "legal.link": "Privacy & note legali",
+    "legal.title": "Informativa sulla privacy e note legali",
+    "legal.back": "Indietro",
 
     "menu.open": "Apri il menu",
     "nav.timer": "Timer",
@@ -1195,7 +1231,15 @@ const I18N = {
     "acc.err.sameEmail": "Questo è già il tuo indirizzo e-mail.",
     "acc.err.notSignedIn": "Non sei più connesso. Accedi di nuovo.",
     "acc.err.reauth": "Esci e accedi di nuovo, poi riprova.",
-    "acc.err.otherMsg": "Non ha funzionato: {msg}"
+    "acc.err.otherMsg": "Non ha funzionato: {msg}",
+    "acc.deleteAccount": "Elimina account",
+    "acc.deleteWarn": "Il tuo account e tutti i dati nel cloud verranno eliminati su tutti i dispositivi. L’operazione non può essere annullata. Se mantieni i dati su questo dispositivo, verranno caricati in un nuovo account al prossimo accesso.",
+    "acc.deleteKeepLocal": "Mantieni i dati su questo dispositivo",
+    "acc.deleteConfirm": "Elimina account definitivamente",
+    "acc.deleteAsk": "Eliminare davvero l’account {email}? Tutti i dati nel cloud andranno persi. L’operazione non può essere annullata.",
+    "acc.deleting": "Eliminazione dell’account …",
+    "acc.deleted": "Il tuo account è stato eliminato.",
+    "acc.err.noDeleteFn": "L’eliminazione non è ancora configurata sul server. Esegui supabase/delete_account.sql."
   },
 
   hu: {
@@ -1223,6 +1267,9 @@ const I18N = {
     "start.shotStats": "Statisztika 12 hetes áttekintéssel",
     "start.shotPhone": "Időzítő telefonon",
     "start.source": "Forráskód a GitHubon",
+    "legal.link": "Adatvédelem és impresszum",
+    "legal.title": "Adatvédelmi tájékoztató és impresszum",
+    "legal.back": "Vissza",
 
     "menu.open": "Menü megnyitása",
     "nav.timer": "Időzítő",
@@ -1491,7 +1538,15 @@ const I18N = {
     "acc.err.sameEmail": "Ez már a te e-mail-címed.",
     "acc.err.notSignedIn": "Már nem vagy bejelentkezve. Jelentkezz be újra.",
     "acc.err.reauth": "Jelentkezz ki, majd be újra, és próbáld meg ismét.",
-    "acc.err.otherMsg": "Ez nem sikerült: {msg}"
+    "acc.err.otherMsg": "Ez nem sikerült: {msg}",
+    "acc.deleteAccount": "Fiók törlése",
+    "acc.deleteWarn": "A fiókod és minden felhőben tárolt adatod minden eszközön törlődik. Ez nem vonható vissza. Ha megtartod az adatokat ezen az eszközön, egy későbbi bejelentkezéskor feltöltődnek egy új fiókba.",
+    "acc.deleteKeepLocal": "Adatok megtartása ezen az eszközön",
+    "acc.deleteConfirm": "Fiók végleges törlése",
+    "acc.deleteAsk": "Biztosan törlöd a(z) {email} fiókot? Minden felhőben tárolt adat elvész. Ez nem vonható vissza.",
+    "acc.deleting": "Fiók törlése …",
+    "acc.deleted": "A fiókod törlődött.",
+    "acc.err.noDeleteFn": "A törlés még nincs beállítva a szerveren. Futtasd a supabase/delete_account.sql fájlt."
   }
 };
 

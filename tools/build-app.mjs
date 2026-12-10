@@ -41,7 +41,7 @@ for (const entry of COPY) {
   await cp(join(root, entry), join(dist, entry), { recursive: true });
 }
 
-for (const page of ["pages/index.html", "pages/pomodoro.html"]) {
+for (const page of ["pages/index.html", "pages/pomodoro.html", "pages/datenschutz.html"]) {
   const file = join(dist, page);
   const html = await readFile(file, "utf8");
   const ohneSW = html.replace(SW_BLOCK, "\n");

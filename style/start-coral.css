@@ -43,3 +43,10 @@ h1 { font-weight: 600; letter-spacing: -.03em; }
 
 .lang-switch { border-radius: var(--radius-stock); font-weight: 500; }
 .lang-switch:hover, .lang-switch[aria-expanded="true"] { border-color: var(--color-rule-2); }
+
+/* Datenschutzseite: Text in der Coral-Tinte, Rueck-Link wie die übrigen Bedienelemente */
+.legal p, .legal li { color: var(--color-ink-2); }
+.legal .legal-meta, .legal .legal-note { color: var(--muted); }
+.legal h2 { font-weight: 500; letter-spacing: -.01em; }
+.legal code { border-radius: var(--radius-stock); }
+.legal-back { font-weight: 500; transition: color var(--dur-short) var(--ease-out); }

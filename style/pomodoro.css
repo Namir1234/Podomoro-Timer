@@ -1086,6 +1086,16 @@ body.zen .subject-row { width: min(100%, 420px); }
 .account-row[aria-expanded="true"] .account-row-chev { transform: rotate(90deg); }
 .account-change { margin-top: var(--space-md); }
 .account-change .btn { display: block; width: 100%; margin-top: var(--space-xs); }
+/* Konto löschen: rot statt Akzent, damit es sich klar von den anderen Aktionen abhebt */
+.account-row.danger, .account-row.danger .account-row-icon { color: var(--color-error); }
+.account-row.danger:hover { background: color-mix(in srgb, var(--color-error) 10%, transparent); }
+.account-row.danger:hover .account-row-icon, .account-row.danger[aria-expanded="true"] .account-row-icon { color: var(--color-error); }
+.account-row.danger:focus-visible { outline-color: var(--color-error); }
+.account-warn { color: var(--text); line-height: 1.5; }
+.account-form label.account-check { flex-direction: row; align-items: center; gap: var(--space-xs); color: var(--text); cursor: pointer; }
+.account-check input[type="checkbox"] { width: 18px; height: 18px; padding: 0; flex: none; accent-color: var(--color-error); cursor: pointer; }
+.btn.danger { background: var(--color-error); color: var(--color-accent-ink); }
+.btn.danger:focus-visible, .account-check input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .modal button:disabled { background: var(--inset); border-color: var(--border); color: var(--muted); cursor: not-allowed; }
 
 /* Schmale Bildschirme: Moduswahl und Vorlagen passen in eine Zeile */

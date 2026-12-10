@@ -107,3 +107,25 @@ footer a:hover { color: var(--text); }
   .shots-row { grid-template-columns: 1fr; }
   .shot-phone { max-width: 240px; }
 }
+
+/* ===== Datenschutz und Impressum (pages/datenschutz.html) ===== */
+.legal-wrap { width: 100%; max-width: 720px; margin: 0 auto; }
+.legal-back {
+  display: inline-flex; align-items: center; gap: 8px; margin-bottom: 28px;
+  color: var(--muted); font-size: .9rem; font-weight: 600; text-decoration: none;
+}
+.legal-back .icon { width: 16px; height: 16px; opacity: .7; }
+.legal-back:hover { color: var(--text); }
+.legal h1 { font-size: 2rem; line-height: 1.2; }
+.legal h2 { font-size: 1.1rem; font-weight: 600; margin: 32px 0 10px; }
+.legal p, .legal li { line-height: 1.65; font-size: .98rem; }
+.legal p + p { margin-top: 10px; }
+.legal ul { margin: 8px 0 10px 1.3em; }
+.legal li + li { margin-top: 4px; }
+.legal code { font-size: .88em; padding: 1px 5px; border-radius: 6px; background: var(--secondary); }
+.legal-meta, .legal-note { color: var(--muted); font-size: .88rem; margin-top: 8px; }
+.legal-note { font-style: italic; }
+.legal-meta + p:not(.legal-note), .legal-note + p { margin-top: 20px; }
+@media (max-width: 760px) {
+  .legal h1 { font-size: 1.6rem; }
+}

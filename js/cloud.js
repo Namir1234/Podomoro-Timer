@@ -33,6 +33,8 @@ const cloud = (() => {
   const handlers = new Map();   // key -> Funktion, die einen neuen Stand gleich anzeigt (aus pomodoro.js)
   let channel = null;           // Realtime-Kanal für Änderungen anderer Geräte
   const sent = new Map();       // key -> eigene hochgeladene Stände, deren Echo noch aussteht
+  let holding = false;          // während Konto-Löschen: keine Uploads, pending bleibt liegen
+  let wiping = false;           // Konto gelöscht, lokale Daten entfernt: nichts mehr speichern
 
   /* ---------- Hilfsfunktionen ---------- */
   const syncs = key => key.startsWith("pomo_") && !key.startsWith("pomo__") && !DEVICE_ONLY.has(key);
@@ -69,14 +71,15 @@ const cloud = (() => {
 
   /* ---------- Hochladen ---------- */
   function push(key, value) {
-    if (!enabled || !syncs(key)) return;
+    if (!enabled || wiping || !syncs(key)) return;
     pending.set(key, value);
     clearTimeout(timer);
-    if (started) timer = setTimeout(flush, FAST.has(key) ? 150 : 1000);
+    if (started && !holding) timer = setTimeout(flush, FAST.has(key) ? 150 : 1000);
   }
 
   async function upload() {
     clearTimeout(timer); timer = null;
+    if (holding || wiping) return;   // Konto wird gerade gelöscht (deleteAccount)
     if (!(await currentUser())) {
       // Offline mit abgelaufenem Token: merken und später nochmals versuchen.
       if (hasStoredLogin()) markDirty([...pending.keys()]);
@@ -265,6 +268,48 @@ const cloud = (() => {
     if (error) throw error;
   }
 
+  // Konto samt Cloud-Daten löschen (Funktion delete_account aus supabase/delete_account.sql).
+  // keepLocal: Die Daten auf diesem Gerät bleiben; bei einem späteren Login in ein
+  // anderes Konto werden sie dorthin hochgeladen. Sonst werden alle pomo_-Keys gelöscht.
+  async function deleteAccount(password, keepLocal) {
+    await verifyPassword(password);
+    // Während des Löschens nichts hochladen, sonst entstehen danach neue Zeilen.
+    // pending bleibt erhalten, falls das Löschen scheitert.
+    holding = true;
+    clearTimeout(timer); timer = null;
+    await chain;   // ein schon laufender Upload soll vorher fertig sein
+    try {
+      const { error } = await client.rpc("delete_account");
+      if (error) throw error;
+    } catch (e) {
+      // Nichts ist gelöscht: offene Änderungen vormerken und wie gewohnt weiter abgleichen.
+      holding = false;
+      if (pending.size) { markDirty([...pending.keys()]); flush(); }
+      subscribe();
+      throw e;
+    }
+    // Gelöscht: offene Uploads verwerfen und aufräumen wie beim Abmelden, aber ohne Upload
+    pending.clear();
+    unsubscribe();
+    try { await client.auth.signOut({ scope: "local" }); } catch {}
+    user = null;
+    setDirty([]);
+    sent.clear();
+    startState = new Map();
+    try { sessionStorage.removeItem(RELOAD_KEY); } catch {}
+    try { localStorage.removeItem(AUTH_KEY); } catch {}
+    if (!keepLocal) {
+      // Ab hier schreibt die App nichts mehr in den Speicher (auch nicht beim Entladen, siehe save in pomodoro.js).
+      wiping = true;
+      try {
+        for (const key of Object.keys(localStorage)) if (key.startsWith("pomo_")) localStorage.removeItem(key);
+      } catch {}
+      location.reload();
+      return;
+    }
+    holding = false;
+  }
+
   // Lokale Daten bleiben auf dem Gerät, sie werden nur nicht mehr abgeglichen.
   async function signOut() {
     await flush();
@@ -295,8 +340,11 @@ const cloud = (() => {
       not_signed_in: "acc.err.notSignedIn",
       reauthentication_needed: "acc.err.reauth",
       session_not_found: "acc.err.notSignedIn",
+      "28000": "acc.err.notSignedIn",
       "42P01": "acc.err.table",
-      PGRST205: "acc.err.table"
+      PGRST205: "acc.err.table",
+      "42883": "acc.err.noDeleteFn",
+      PGRST202: "acc.err.noDeleteFn"
     };
     if (keys[e?.code]) return t(keys[e.code]);
     if (e?.name === "AuthRetryableFetchError" || e instanceof TypeError || e?.status === 0) {
@@ -320,8 +368,12 @@ const cloud = (() => {
     if (!email) showChange(null);
   }
 
-  // Nur eines der beiden Änderungs-Formulare ist offen; nochmals klicken schliesst es.
-  const changeForms = { email: ["accountEmailToggle", "accountEmailForm"], pw: ["accountPwToggle", "accountPwForm"] };
+  // Nur eines der Änderungs-Formulare ist offen; nochmals klicken schliesst es.
+  const changeForms = {
+    email: ["accountEmailToggle", "accountEmailForm"],
+    pw: ["accountPwToggle", "accountPwForm"],
+    del: ["accountDeleteToggle", "accountDeleteForm"]
+  };
   function showChange(which) {
     for (const [key, [toggle, form]] of Object.entries(changeForms)) {
       const on = key === which;
@@ -424,6 +476,18 @@ const cloud = (() => {
         setMsg(t("acc.pwChanged"), true);
       });
     };
+    el("accountDeleteForm").onsubmit = e => {
+      e.preventDefault();
+      // Zweite Bestätigung, weil sich das nicht rückgängig machen lässt
+      if (!confirm(t("acc.deleteAsk", { email: user?.email || "" }))) return;
+      const keepLocal = el("accountDeleteKeepLocal").checked;
+      run(async () => {
+        setMsg(t("acc.deleting"), true);
+        await deleteAccount(el("accountDeletePw").value, keepLocal);
+        showChange(null);
+        setMsg(t("acc.deleted"), true);
+      });
+    };
     el("accountSignOut").onclick = () => run(async () => {
       await signOut();
       setMsg(t("acc.signedOut"), true);
@@ -453,5 +517,5 @@ const cloud = (() => {
 
   const onRemote = (key, fn) => handlers.set(key, fn);
 
-  return { enabled, push, flush, onRemote, signIn, signUp, signOut, resendConfirmation, changePassword, changeEmail, pullAll, get user() { return user; } };
+  return { enabled, push, flush, onRemote, signIn, signUp, signOut, resendConfirmation, changePassword, changeEmail, deleteAccount, pullAll, get user() { return user; }, get wiping() { return wiping; } };
 })();

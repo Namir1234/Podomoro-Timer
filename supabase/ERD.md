@@ -131,6 +131,23 @@ create policy "own rows" on user_data
 dass jemand eine Zeile mit fremder `user_id` einfügt. Fehlt die zweite Hälfte, kann man
 in andere Konten schreiben.
 
+## Konto löschen (RPC)
+
+Aus der App heraus löscht man das eigene Konto über die Funktion `public.delete_account()`
+aus [`delete_account.sql`](delete_account.sql) (einmal im SQL-Editor ausführen). Die App
+ruft sie mit `client.rpc("delete_account")` auf, nachdem das Passwort nochmals geprüft wurde.
+
+- Sie läuft als `security definer`, weil die App selbst nicht in `auth.users` löschen darf,
+  und mit leerem `search_path`, damit keine fremden Objekte untergeschoben werden können.
+- Sie nimmt nur `auth.uid()`, also immer das Konto der angemeldeten Person. Ohne Anmeldung
+  bricht sie mit Fehlercode `28000` ab.
+- Sie löscht zuerst die Zeilen in `user_data`, dann die Zeile in `auth.users`
+  (Identitäten und Sessions folgen per Cascade von Supabase Auth).
+- `execute` haben nur `authenticated`, nicht `anon` oder `public`.
+
+Fehlt die Funktion, antwortet PostgREST mit `PGRST202` (bzw. Postgres mit `42883`); die App
+zeigt dann einen Hinweis, `delete_account.sql` auszuführen.
+
 ## Konten auswerten
 
 Im SQL-Editor des Dashboards. Über den anon-Key geht das nicht — `auth.users` ist von

@@ -115,7 +115,9 @@ const wrapQuote = s => t("q.wrap", { t: s });
 const DEFAULTS = { focus: 25, focusSec: 0, short: 5, shortSec: 0, long: 15, longSec: 0, rounds: 4, sound: 1, notify: 1, useSeconds: false, goal: 4 };
 const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
 // cloud.push lädt die Änderung hoch, wenn jemand angemeldet ist (sonst passiert nichts).
-const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} cloud.push(key, value); };
+// Nach dem Löschen des Kontos ohne "Daten behalten" (cloud.wiping) wird nichts mehr
+// gespeichert, auch nicht beim Entladen (saveOver bei pagehide/visibilitychange).
+const save = (key, value) => { if (cloud.wiping) return; try { localStorage.setItem(key, JSON.stringify(value)); } catch {} cloud.push(key, value); };
 
 let settings = { ...DEFAULTS, ...load("pomo_settings", {}) };
 let sessions = load("pomo_sessions", []);       // [{date:"2026-10-06", ts:..., min:25, subject:"...", over: Minuten länger gearbeitet}]

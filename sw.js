@@ -1,10 +1,11 @@
-const CACHE_NAME = "fokus-cache-v47";
+const CACHE_NAME = "fokus-cache-v49";
 
 const ASSETS = [
   "./",
   "./manifest.json",
   "./pages/index.html",
   "./pages/pomodoro.html",
+  "./pages/datenschutz.html",
   "./style/start.css",
   "./style/start-coral.css",
   "./style/pomodoro.css",

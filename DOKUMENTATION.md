@@ -1,11 +1,11 @@
 # Projektdokumentation – Fokus Pomodoro-Timer
 
-Stand: 11. November 2026 · Repository: https://github.com/Namir1234/Podomoro-Timer · Branch `main`
+Stand: 10. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Timer · Branch `main`
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (124 Commits,
-6. Oktober bis 11. November 2026) und wird bei jedem Commit und Push nachgeführt.
+Die Chronik weiter unten ist aus der Git-Historie erstellt (129 Commits,
+6. Oktober bis 10. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
 
@@ -17,7 +17,7 @@ Online unter **https://namir1234.github.io/Podomoro-Timer/** (GitHub Pages, Bran
 | Plattform | Technik | Start |
 | --- | --- | --- |
 | Web / PWA | HTML, CSS, JavaScript, Service Worker | `pages/index.html` öffnen |
-| Windows | Electron (eigenes `app://`-Protokoll) | `npm start`, Installer mit `npm run dist:win` |
+| Windows | Electron (eigenes `app://`-Protokoll) | `npm start`, Installer mit `npm run dist:win`, Release mit `npm run release:win` |
 | iOS | Capacitor + Xcode | `npm run ios:sync`, dann `npm run ios:open` (Mac nötig) |
 
 Daten liegen lokal im `localStorage` (Keys `pomo_*`). Optional meldet man sich
@@ -76,6 +76,18 @@ an und gleicht sie über **Supabase** zwischen Geräten ab.
 - Login und Cloud-Sync über Supabase – inklusive Feldgrössen und Design
   (nur die Menü-Einstellung bleibt pro Gerät); Bestätigungsmail lässt sich
   erneut senden; E-Mail-Adresse und Passwort lassen sich im Konto ändern
+- Konto löschen im Konto-Dialog: Passwort nochmals eingeben, Bestätigungsdialog,
+  wahlweise „lokale Daten behalten“; löscht Konto und alle Cloud-Daten
+  (Supabase-RPC `delete_account`, SQL in `supabase/delete_account.sql`)
+- Datenschutzerklärung (DSGVO und Schweizer DSG) und Impressum als eigene Seite
+  `pages/datenschutz.html` in allen 5 Sprachen (Deutsch massgeblich), verlinkt im
+  Footer der Startseite, in der Seitenleiste und im Konto-Dialog; öffentlich unter
+  https://namir1234.github.io/Podomoro-Timer/pages/datenschutz.html
+- Automatische Updates der installierten Windows-App (electron-updater über
+  GitHub Releases): sucht 10 s nach dem Start und alle 6 h, lädt im Hintergrund
+  und fragt dann „Update bereit – Neu starten / Später“ (einmal pro Version);
+  läuft ein Timer, wird erst beim Beenden installiert. Die portable `.exe`
+  wird nicht aktualisiert
 - Live-Sync zwischen Geräten (Supabase Realtime): Eine auf dem Laptop
   gestartete Session läuft auf dem Handy sofort mit und lässt sich dort
   pausieren, überspringen oder zurücksetzen; To-dos, Uhren und Statistik
@@ -95,7 +107,7 @@ an und gleicht sie über **Supabase** zwischen Geräten ab.
 
 | Ordner / Datei | Inhalt |
 | --- | --- |
-| `pages/` | `index.html` (Startseite), `pomodoro.html` (App) |
+| `pages/` | `index.html` (Startseite), `pomodoro.html` (App), `datenschutz.html` (Datenschutzerklärung und Impressum) |
 | `js/` | `pomodoro.js` (App-Logik), `i18n.js` (Übersetzungen), `cloud.js` + `cloud-config.js` (Supabase), `design-boot.js` (Design-Wahl), `vendor/supabase.js` |
 | `style/` | `tokens.css`, `base.css`, `pomodoro.css`, `pomodoro-original.css`, `start.css`, `start-coral.css`, `lang-menu.css`, Schriften |
 | `img/` | Icons, Bilder, App-Icons, `screens/` (Screenshots für Startseite und README), `doku/` (Vorher/Nachher-Bilder für diese Dokumentation) |
@@ -929,7 +941,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | 15:22 | `cff1c47` | Dokumentation nachgefuehrt: Push von README mit Animationen | claude/readme-animations-b6e314 | Doku |
 | 15:31 | `5266714` | README: Emojis entfernt, mehr Animationen | claude/readme-animations-2 | 17, +695 / −19 |
 | 15:31 | `55d089d` | Dokumentation nachgefuehrt: README ohne Emojis, mehr Animationen | claude/readme-animations-2 | Doku |
-| – | (dieser Commit) | Dokumentation nachgefuehrt: Push von README ohne Emojis | claude/readme-animations-2 | Doku |
+| 15:32 | `b0377ef` | Dokumentation nachgefuehrt: Push von README ohne Emojis | claude/readme-animations-2 | Doku |
 
 - **`9485c4e`** – Wunsch: Das README soll „richtig fancy“ werden, mit vielen Animationen.
   - GitHub erlaubt im README kein JavaScript und kein eigenes CSS. Animationen gehen
@@ -995,15 +1007,116 @@ aufräumen, vorzeigbar machen, ausbauen).
   | **Funktionen und Zyklus** | **Screenshots und Plattformen** |
   | ![Funktionen](img/doku/readme/nachher-readme-funktionen.jpg) | ![Plattformen](img/doku/readme/nachher-readme-plattformen.jpg) |
 
+### Phase 22 – Agenten-Team (10. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 19:26 | `e30afc3` | Agenten-Team und TODO.md eingerichtet | claude/project-thread-qs7qll | 7, +148 / −8 |
+| 19:28 | `7365cb0` | Dokumentation nachgefuehrt: Push des Agenten-Teams | claude/project-thread-qs7qll | Doku |
+
+- Wunsch: Ein Agenten-Team soll die App release-fertig machen und neue Funktionen bauen.
+  - Vier Agents in `.claude/agents/`: `planer` (nur lesen, plant), `entwickler`
+    (setzt um, kein Push, nichts löschen), `pruefer` (`npm test` und Review, ändert
+    nichts), `doku` (nur `DOKUMENTATION.md`, `README.md`, `TODO.md`).
+  - Ablauf pro Aufgabe: Planer → Entwickler → Prüfer → Doku. Fällt die Prüfung durch,
+    korrigiert der Entwickler. Kein Rundenlimit; nach drei erfolglosen Runden wird der
+    Lösungsweg gewechselt. Ein Commit pro Aufgabe, Push erst nach Freigabe.
+  - `TODO.md` neu mit zehn Aufgaben: vier Pflichtpunkte vor dem Release (Konto löschen,
+    Datenschutz und Impressum, Windows-Auto-Update, Barrierefreiheit) und sechs Funktionen
+    (Dark Mode, Auto-Start, Hintergrundgeräusche, Wochenziel und Erfolge, Onboarding,
+    CSV-Import). Jede Aufgabe läuft in einem eigenen Thread.
+  - `.gitignore`: statt `.claude/` jetzt `.claude/*` mit Ausnahme `!.claude/agents/`,
+    damit die Agent-Dateien im Repo landen.
+  - Keine App-Dateien geändert – darum kein neuer `CACHE_NAME`.
+  - Test in der Cloud (als root, ohne Bildschirm):
+    `npm run build && xvfb-run -a npx electron --no-sandbox tools/smoke-test.js` – grün.
+- Nach Freigabe durch Namir gepusht nach `origin/claude/project-thread-qs7qll` (nicht `main`),
+  damit die Aufgaben-Threads darauf aufbauen können.
+
+### Phase 23 – Konto in der App löschen (10. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 19:37 | `1adcede` | Konto in der App loeschen (Supabase-RPC delete_account) | claude/project-thread-u5e15p | 13, +244 / −23 |
+
+- Warum: App-Store-Pflicht – wer in der App ein Konto anlegen kann, muss es dort auch
+  löschen können (Apple-Richtlinie 5.1.1(v)). Aufgabe 1 aus `TODO.md`.
+  - Konto-Modal hat neu „Konto löschen“: Passwort wird nochmals geprüft, danach ein
+    Bestätigungsdialog mit der Option „lokale Daten behalten“.
+  - Gelöscht wird über die RPC `public.delete_account()` (neue Datei
+    `supabase/delete_account.sql`, `security definer`, leerer `search_path`, nur für
+    `authenticated`): zuerst alle Zeilen in `user_data`, dann das Konto in `auth.users`.
+    Hinweis in `supabase/schema.sql`, Abschnitt dazu in `supabase/ERD.md`.
+  - Ohne „behalten“ werden alle `pomo_*`-Keys auf dem Gerät gelöscht und die App startet
+    frisch; das Flag `cloud.wiping` verhindert, dass etwas zurückgeschrieben wird (z. B.
+    durch die Überzeit). Mit „behalten“ bleiben die Daten lokal, nur der Abgleich endet.
+  - Während der RPC pausieren die Uploads; schlägt das Löschen fehl, geht keine
+    Änderung verloren. Fehlt die Funktion in Supabase, erscheint ein verständlicher
+    Hinweis statt eines rohen Fehlers.
+  - Texte in allen 5 Sprachen, Stil in beiden Designs (Coral und Original).
+  - `CACHE_NAME` auf `fokus-cache-v48`.
+  - Test: `npm test` (Build + Electron-Smoke-Test) – grün, Prüfer bestanden.
+- Gepusht nach `origin/claude/project-thread-u5e15p` (nicht `main`).
+
+### Phase 24 – Datenschutzerklärung und Impressum (10. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 19:47 | `c6b54ed` | Datenschutzerklaerung und Impressum als eigene Seite | claude/project-thread-1ieqwc | 13, +431 / −24 |
+
+- Warum: Pflicht für den App Store (Datenschutz-URL) und nach DSGVO bzw. Schweizer DSG
+  (Informationspflicht, Impressum). Aufgabe 2 aus `TODO.md`.
+  - Neue Seite `pages/datenschutz.html`: Datenschutzerklärung und Impressum in fünf
+    Sprachfassungen (je ein `article.legal`), angezeigt wird die gewählte Sprache;
+    Deutsch ist massgeblich. Inhalt: lokale Daten (`localStorage`), optionales Konto
+    mit Cloud-Sync über Supabase, Rechte der Nutzer, Konto löschen.
+  - Persönliche Angaben als Platzhalter `[BITTE AUSFUELLEN]`: Name, Adresse,
+    Kontakt-E-Mail, Serverregion von Supabase.
+  - Verlinkt im Footer der Startseite, in der Seitenleiste (`pomodoro.html`) und im
+    Konto-Dialog; neue i18n-Schlüssel `legal.link`, `legal.title`, `legal.back`.
+  - Stil in `start.css` und `start-coral.css` (beide Designs).
+  - `tools/build-app.mjs`: CSP und Entfernen der Service-Worker-Registrierung auch für
+    die neue Seite; `sw.js`: Seite in `ASSETS`, `CACHE_NAME` auf `fokus-cache-v49`.
+  - Smoke-Test prüft, dass die Seite lädt.
+  - Test: `npm test` (Build + Electron-Smoke-Test) – grün, Prüfer bestanden nach einer
+    Korrekturrunde.
+- Gepusht nach `origin/claude/project-thread-1ieqwc` (nicht `main`).
+
+### Phase 25 – Automatische Updates für Windows (10. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 19:57 | (dieser Commit) | Windows-Auto-Update mit electron-updater ueber GitHub Releases | claude/project-thread-m5b5i4 | 7, +211 / −23 |
+
+- Warum: Bisher mussten Windows-Nutzer jede neue Version selbst herunterladen und
+  installieren. Aufgabe 3 aus `TODO.md`.
+  - Neue Abhängigkeit `electron-updater` (^6.8.11).
+  - `package.json`: `build.publish` auf GitHub (`Namir1234/Podomoro-Timer`,
+    `releaseType: draft`). Dateinamen ohne Leerzeichen (`Fokus-Setup-${version}.exe`,
+    `Fokus-${version}-portable.exe`), damit sie zu den Einträgen in `latest.yml`
+    passen. Neues Skript `release:win` (`electron-builder --win --publish always`,
+    braucht `GH_TOKEN`); `dist:win` lädt mit `--publish never` nichts hoch.
+  - Neue Datei `electron/updater.js`: läuft nur in der gepackten, installierten
+    Windows-App (NSIS), nicht in der portablen `.exe` und nicht beim Entwickeln.
+    Erste Prüfung 10 s nach dem Start, danach alle 6 h; Download im Hintergrund;
+    Fehler (offline, kein Release) nur in der Konsole. Danach Dialog „Update bereit“
+    mit „Neu starten“ / „Später“, einmal pro Version. Läuft ein Timer, kommt kein
+    Dialog – das Update wird beim Beenden installiert.
+  - `electron/main.js` startet den Updater nach `createWindow`.
+  - README: neue Dateinamen, Update-Verhalten und Ablauf für ein Release.
+  - Keine Web-Dateien geändert – darum kein neuer `CACHE_NAME`. Kein Release erstellt.
+  - Test: `npm test` (Build + Electron-Smoke-Test) – grün, Prüfer bestanden.
+- Gepusht nach `origin/claude/project-thread-m5b5i4` (nicht `main`).
+
 ---
 
 ## 4. Zahlen
 
 | | |
 | --- | --- |
-| Zeitraum | 6. Oktober – 11. November 2026 |
-| Commits | 124 (davon 2 Merges) |
-| Aktive Tage | 15 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov.) |
+| Zeitraum | 6. Oktober – 10. Dezember 2026 |
+| Commits | 129 (davon 2 Merges) |
+| Aktive Tage | 16 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
 
@@ -1019,6 +1132,21 @@ aufräumen, vorzeigbar machen, ausbauen).
 - Passwort/E-Mail ändern: mit einem echten Konto testen. In Supabase unter
   Authentication → URL Configuration muss die Seiten-URL als Redirect erlaubt
   sein, sonst führt der Bestätigungslink auf die Site URL.
+- Konto löschen: `supabase/delete_account.sql` muss einmal im Supabase-SQL-Editor
+  ausgeführt werden (sonst zeigt die App beim Löschen nur einen Hinweis); danach mit
+  einem Testkonto prüfen (Konto weg in Authentication → Users, keine Zeilen mehr in
+  `user_data`). Andere angemeldete Geräte behalten ihr Token bis zum Ablauf (~1 h);
+  deren Uploads scheitern danach.
+- Datenschutz/Impressum (`pages/datenschutz.html`): Platzhalter `[BITTE AUSFUELLEN]`
+  ausfüllen – Name, Adresse, Kontakt-E-Mail und die Supabase-Serverregion (steht im
+  Supabase-Dashboard). Der Text ist eine Vorlage und ersetzt keine Rechtsberatung;
+  die Übersetzungen (EN, FR, IT, HU) sind ungeprüft.
+- App Store Connect: Datenschutz-URL
+  https://namir1234.github.io/Podomoro-Timer/pages/datenschutz.html eintragen und die
+  Angaben unter „App Privacy“ machen.
+- Nebenbefund: `pomo_chart_range` wird mitsynchronisiert, obwohl der Kommentar in
+  `js/pomodoro.js` „nur pro Gerät“ sagt – Code oder Kommentar angleichen.
+- Der Datenschutz-Link in der Seitenleiste nutzt `user.svg`; ein eigenes Icon wäre klarer.
 - iOS-App: Live Activity, Mitteilung am Ende und Icon-Wechsel bauen in der Cloud
   fehlerfrei, sind aber noch auf keinem echten iPhone gesehen worden. Beim
   ersten Aufspielen prüfen: Zeile auf Sperrbildschirm und Dynamic Island,
@@ -1039,6 +1167,15 @@ aufräumen, vorzeigbar machen, ausbauen).
   Mitteilung kommen (läuft kein Code). Dafür bräuchte es Web-Push über einen
   Server (z.B. Supabase Edge Function).
 - Die Windows-`.exe` ist nicht signiert (SmartScreen-Warnung beim ersten Start).
+  Daran ändern auch die Auto-Updates nichts; ein Code-Signing-Zertifikat wäre
+  optional, kostet aber Geld.
+- Auto-Update Windows: Das erste Release macht Namir selbst – `version` in
+  `package.json` hochzählen, `GH_TOKEN` setzen, `npm run release:win`, dann den
+  Draft auf GitHub prüfen und veröffentlichen. Bestehende Installationen von 1.1.0
+  haben noch keinen Updater und müssen einmal von Hand aktualisiert werden. Der
+  ganze Ablauf (Prüfen, Download, Dialog, Installation beim Beenden) ist auf
+  Windows noch nicht getestet. Das Repo muss öffentlich bleiben, sonst finden die
+  Apps die Releases nicht. Die portable `.exe` bekommt keine Updates.
 - Branches: Am 9. November aufgeräumt (siehe Phase 16). Übrig sind `main`,
   der Arbeitsbranch `claude/app-website-next-steps-…` sowie lokal
   `hallmark-coral`/`hallmark-test` – deren Ordner (`Podomoro-Timer-coral`,
