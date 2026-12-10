@@ -34,6 +34,12 @@ function auswerten(befund) {
   if (!befund.schriftGeladen) fehler.push(`Schrift des Designs wurde nicht geladen: ${befund.schrift}`);
   if (!befund.localStorageOk) fehler.push("localStorage nicht verfuegbar");
   for (const src of befund.bilderKaputt) fehler.push(`Bild fehlt: ${src}`);
+  // Einfuehrung beim ersten Start
+  if (!befund.onbOffen) fehler.push("Einfuehrung: beim ersten Start nicht offen");
+  if (befund.onbRolle !== "dialog") fehler.push("Einfuehrung: kein modaler Dialog (role=dialog, aria-modal)");
+  if (befund.onbSchritte !== 3) fehler.push(`Einfuehrung: ${befund.onbSchritte} statt 3 Schritte`);
+  if (!befund.onbZu) fehler.push("Einfuehrung: nach Ueberspringen noch offen");
+  if (!befund.onbGemerkt) fehler.push("Einfuehrung: pomo_onboarded nicht gespeichert");
 }
 
 // Datenschutzseite: laedt, alle 5 Sprachen vorhanden, genau eine sichtbar

@@ -1001,6 +1001,83 @@ $("timeUpOk").onclick = closeTimeUp;
 $("timeUpModal").onclick = e => { if (e.target === $("timeUpModal")) closeTimeUp(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("timeUpModal").hidden) closeTimeUp(); });
 
+/* ============================================================
+   EINFUEHRUNG
+   ============================================================ */
+// Kurze Einführung in drei Schritten: erscheint beim ersten Start (pro Gerät, siehe
+// DEVICE_ONLY in cloud.js) und jederzeit über "Einführung" im Seitenmenü.
+const ONB_KEY = "pomo_onboarded";
+const ONB_STEPS = ["s1", "s2", "s3"];
+let onbIdx = 0;
+let onbLiveTimer = null;
+const onbOpen = () => !$("onbModal").hidden;
+const onbOnTop = () => modalStack.at(-1)?.modal === $("onbModal");
+
+// Texte des aktuellen Schritts setzen; say = Schrittwechsel für Screenreader ansagen
+function renderOnb(say) {
+  const s = ONB_STEPS[onbIdx], n = onbIdx + 1, g = ONB_STEPS.length, last = n === g;
+  const step = t("onb.step", { n, g });
+  $("onbStep").textContent = t("onb.title") + " · " + step;
+  $("onbTitle").textContent = t("onb." + s + ".title");
+  $("onbText").textContent = t("onb." + s + ".text");
+  $("onbBack").hidden = onbIdx === 0;
+  $("onbNext").textContent = t(last ? "onb.done" : "onb.next");
+  $("onbDots").replaceChildren(...ONB_STEPS.map((_, i) => {
+    const dot = document.createElement("span");
+    if (i === onbIdx) dot.className = "active";
+    return dot;
+  }));
+  // Einblenden neu auslösen (Animation nur ohne "Bewegung reduzieren", siehe CSS)
+  const body = $("onbBody");
+  body.classList.remove("onb-in");
+  void body.offsetWidth;
+  body.classList.add("onb-in");
+  if (!say) return;
+  // Wie announce(): erst leeren, dann setzen, damit jede Ansage vorgelesen wird
+  const live = $("onbLive");
+  clearTimeout(onbLiveTimer);
+  live.textContent = "";
+  onbLiveTimer = setTimeout(() => { live.textContent = step + ". " + $("onbTitle").textContent + ". " + $("onbText").textContent; }, 100);
+}
+function openOnb() {
+  onbIdx = 0;
+  $("onbLive").textContent = "";
+  renderOnb(false);   // beim Öffnen liest der Screenreader Titel und Text des Dialogs selbst
+  openModal($("onbModal"), $("onbNext"));
+}
+function closeOnb() {
+  save(ONB_KEY, true);
+  clearTimeout(onbLiveTimer);
+  closeModal($("onbModal"));
+  // Beim ersten Start gab es keinen Auslöser: Fokus an den Seiteninhalt statt ins Leere
+  if (!modalStack.length && document.activeElement === document.body) $("main").focus({ preventScroll: true });
+}
+// Schritt wechseln. Der Fokus bleibt auf dem gedrückten Knopf, damit man mit Enter
+// weiterblättern kann (der neue Inhalt kommt über #onbLive); verschwindet "Zurück"
+// auf Schritt 1, springt er auf "Weiter".
+function goOnb(delta) {
+  const next = onbIdx + delta;
+  if (next < 0) return;
+  if (next >= ONB_STEPS.length) { closeOnb(); return; }
+  onbIdx = next;
+  renderOnb(true);
+  if (!$("onbModal").contains(document.activeElement) || document.activeElement.hidden) $("onbNext").focus();
+}
+$("onbNext").onclick = () => goOnb(1);
+$("onbBack").onclick = () => goOnb(-1);
+$("onbSkip").onclick = closeOnb;
+$("onbBtn").onclick = openOnb;
+$("onbModal").onclick = e => { if (e.target === $("onbModal")) closeOnb(); };
+// In der Capture-Phase: so sieht die Abfrage den Dialogstapel, bevor andere Esc-Handler
+// (z. B. "Zeit ist um" darüber) schliessen – Esc schliesst immer nur den obersten Dialog.
+document.addEventListener("keydown", e => {
+  if (!onbOpen() || !onbOnTop()) return;
+  if (e.key === "Escape") closeOnb();
+  // Pfeile blättern; am letzten Schritt schliesst "rechts" nicht, nur der Knopf "Los geht's"
+  else if (e.key === "ArrowRight" && onbIdx < ONB_STEPS.length - 1) { e.preventDefault(); goOnb(1); }
+  else if (e.key === "ArrowLeft" && onbIdx > 0) { e.preventDefault(); goOnb(-1); }
+}, true);
+
 // Beim Starten (Klick = Erlaubnis darf gefragt werden) einmalig um System-Mitteilungen bitten
 // und den Ton für das Ende freigeben
 function askNotify() {
@@ -3798,6 +3875,7 @@ document.addEventListener("langchange", () => {
   renderToday();
   renderStats();
   if (!$("menuModal").hidden) renderMenuEdit();
+  if (onbOpen()) renderOnb(false);
   layoutBoxes.forEach(updateBoxCardsUI);
   freeHandleTitles();
   freeRenderAll();
@@ -3822,6 +3900,8 @@ renderClocks();
 renderToday();
 showTimerQuote();
 announceReady = true;
+// Erster Start auf diesem Gerät: Einführung zeigen (danach nur noch über das Seitenmenü)
+if (!load(ONB_KEY, false)) openOnb();
 
 // Änderungen von anderen Geräten gleich anzeigen (Live-Sync, siehe cloud.js).
 // Keys ohne Eintrag hier (Design, Layout, Zitate …) laden die Seite neu.

@@ -20,12 +20,42 @@ function abzeichenZaehlen() {
   return n;
 }
 
+// Einfuehrung: beim ersten Start (frisches Profil) offen, drei Schritte durchblaettern,
+// dann ueberspringen - danach zu und auf dem Geraet gemerkt.
+function einfuehrungPruefen() {
+  const modal = document.getElementById("onbModal");
+  const next = document.getElementById("onbNext");
+  const skip = document.getElementById("onbSkip");
+  if (!modal || !next || !skip) return { onbOffen: false, onbRolle: null, onbSchritte: 0, onbZu: false, onbGemerkt: false };
+  const onbOffen = !modal.hidden;
+  const onbRolle = modal.querySelector("[role=dialog]")?.getAttribute("aria-modal") === "true" ? "dialog" : null;
+  // Weiter klicken bis zum letzten Schritt ("Zurueck" sichtbar ab Schritt 2, Punkte zeigen den Schritt)
+  const schritt = () => [...modal.querySelectorAll(".onb-dots span")].findIndex((d) => d.classList.contains("active")) + 1;
+  let onbSchritte = schritt();
+  const gesamt = modal.querySelectorAll(".onb-dots span").length;
+  for (let i = 0; i < 10 && onbSchritte < gesamt; i++) {
+    next.click();
+    onbSchritte = schritt();
+  }
+  skip.click();
+  return {
+    onbOffen,
+    onbRolle,
+    onbSchritte,
+    onbZu: modal.hidden,
+    onbGemerkt: localStorage.getItem("pomo_onboarded") === "true",
+  };
+}
+
 function befundErheben() {
   const zeit = document.querySelector(".time");
   // Datenschutzseite: wie viele Sprachabschnitte sichtbar sind (genau einer erwartet)
   const legal = [...document.querySelectorAll("article.legal")];
+  // Vor den Abzeichen: die Einfuehrung liegt beim ersten Start ueber der Seite
+  const einfuehrung = einfuehrungPruefen();
   return {
     seite: location.pathname,
+    ...einfuehrung,
     legalSichtbar: legal.filter((a) => !a.hidden && a.offsetHeight > 0).map((a) => a.dataset.legal),
     legalAnzahl: legal.length,
     zeit: zeit ? zeit.textContent.trim().split("\n")[0].trim() : null,

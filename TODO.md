@@ -17,5 +17,5 @@ Ein Commit pro erledigter Aufgabe auf dem Arbeits-Branch, Push erst nach OK.
 - [x] 6. Schalter "Naechste Phase automatisch starten"
 - [x] 7. Hintergrundgeraeusche (z. B. Regen, Rauschen, Cafe) mit Lautstaerke, nur freie bzw. selbst erzeugte Klaenge
 - [x] 8. Wochenziel und Erfolge (Abzeichen)
-- [ ] 9. Onboarding-Screens beim ersten Start
+- [x] 9. Onboarding-Screens beim ersten Start
 - [ ] 10. CSV-Import (Gegenstueck zum bestehenden CSV-Export)

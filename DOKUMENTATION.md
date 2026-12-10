@@ -4,7 +4,7 @@ Stand: 10. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Ti
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (134 Commits,
+Die Chronik weiter unten ist aus der Git-Historie erstellt (135 Commits,
 6. Oktober bis 10. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
@@ -111,6 +111,10 @@ an und gleicht sie über **Supabase** zwischen Geräten ab.
   Statistik (erste Session, 10/50/100/500 Pomodoros, bester Streak 3/7/30 Tage, Wochenziel
   erreicht), rein lokal aus den Sessions berechnet. Neu freigeschaltete Abzeichen melden
   sich mit kurzer Einblendung und Screenreader-Ansage
+- Einführung beim ersten Start: kurzer Dialog in 3 Schritten (Pomodoro-Prinzip, Layout
+  anpassen mit „Felder anpassen“/„Felder anordnen“, Sync und Konto), überspringbar
+  (Überspringen, Esc, Klick daneben), mit Pfeiltasten blätterbar, barrierefrei; jederzeit
+  erneut über „Einführung“ in der Seitenleiste. Pro Gerät gemerkt (`pomo_onboarded`)
 - Live-Sync zwischen Geräten (Supabase Realtime): Eine auf dem Laptop
   gestartete Session läuft auf dem Handy sofort mit und lässt sich dort
   pausieren, überspringen oder zurücksetzen; To-dos, Uhren und Statistik
@@ -1245,7 +1249,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 
 | Zeit | Hash | Commit | Branch | Umfang |
 | --- | --- | --- | --- | --- |
-| 21:45 | (dieser Commit) | Wochenziel und Abzeichen (Erfolge) | claude/project-thread-6cejkj | 13, +319 / −26 |
+| 21:35 | `c7ef702` | Wochenziel und Abzeichen (Erfolge) | claude/project-thread-6cejkj | 13, +319 / −26 |
 
 - Warum: Neben dem Tagesziel fehlte ein längerfristiges Ziel, und erreichte Meilensteine
   waren nirgends sichtbar. Wochenziel und Abzeichen sollen dranbleiben belohnen.
@@ -1272,6 +1276,34 @@ aufräumen, vorzeigbar machen, ausbauen).
     (Ansage ging verloren), Runde 2 bestanden.
 - Gepusht nach `origin/claude/project-thread-6cejkj` (nicht `main`).
 
+### Phase 31 – Einführung beim ersten Start (10. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 21:55 | (dieser Commit) | Einfuehrung beim ersten Start | claude/project-thread-hy40g0 | 16, +305 / −14 |
+
+- Warum: Neue Nutzer sahen ohne Erklärung direkt die volle Oberfläche; dass sich Felder
+  anpassen und anordnen lassen und dass es Sync mit Konto gibt, war kaum zu entdecken.
+  Aufgabe 9 aus `TODO.md`.
+  - **Dialog `#onbModal`** mit 3 Schritten: Pomodoro-Prinzip, Layout bearbeiten („Felder
+    anpassen“/„Felder anordnen“), Sync und Konto. Erscheint beim ersten Start; Pfeiltasten
+    blättern, „Überspringen“, Esc oder Klick auf den Hintergrund schliessen ihn.
+  - Erneut aufrufbar über den neuen Knopf „Einführung“ (`#onbBtn`) in der Seitenleiste.
+  - Gemerkt in `pomo_onboarded`, gerätelokal (in `js/cloud.js` bei `DEVICE_ONLY`).
+  - Barrierefrei: `role="dialog"`, `aria-modal`, Fokusfalle über `modalStack`,
+    Live-Region `#onbLive` für den Schrittwechsel, Fokus-Rückgabe beim Schliessen; Esc wirkt
+    nur, wenn der Dialog zuoberst liegt.
+  - Beide Designs, Dunkelmodus über die bestehenden Farbvariablen; Animation nur ohne
+    `prefers-reduced-motion`.
+  - 13 neue Texte in allen 5 Sprachen (`js/i18n.js`).
+  - Smoke-Test prüft die Einführung (offen, Rolle, 3 Schritte, Überspringen, gemerkt);
+    `tools/screenshots.js` und `tools/compare-designs.js` setzen `pomo_onboarded`, damit der
+    Dialog nicht in Screenshots/Vergleichen auftaucht.
+  - `CACHE_NAME` auf `fokus-cache-v55`; `?v=` erhöht (`i18n.js` 21, `pomodoro.js` 49,
+    `pomodoro.css` 39, `pomodoro-original.css` 20).
+  - Test: `npm test` (Build + Electron-Smoke-Test) – grün, Prüfer Runde 1 bestanden.
+- Gepusht nach `origin/claude/project-thread-hy40g0` (nicht `main`).
+
 ---
 
 ## 4. Zahlen
@@ -1279,7 +1311,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | | |
 | --- | --- |
 | Zeitraum | 6. Oktober – 10. Dezember 2026 |
-| Commits | 134 (davon 2 Merges) |
+| Commits | 135 (davon 2 Merges) |
 | Aktive Tage | 16 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
@@ -1363,6 +1395,11 @@ aufräumen, vorzeigbar machen, ausbauen).
   *aktuelle* Wochenziel geprüft – Senken kann es nachträglich freischalten, Erhöhen wieder
   sperren. Eine Änderung der Einstellungen auf einem anderen Gerät ist erst nach dem
   Neuladen sichtbar.
+- Einführung (Phase 31): Bestehende Nutzer sehen sie nach dem Update einmal pro Gerät
+  (`pomo_onboarded` ist gerätelokal). Esc im Modus „Layout bearbeiten“ schliesst den Dialog
+  und beendet zugleich den Layout-Modus (wie schon bei „Menü anpassen“). Schritt 3 erwähnt
+  „Anmelden“ – der Knopf ist nur bei konfigurierter Cloud sichtbar (derzeit der Fall).
+  Mit echtem Screenreader noch nicht durchgegangen.
 - Branches: Am 9. November aufgeräumt (siehe Phase 16). Übrig sind `main`,
   der Arbeitsbranch `claude/app-website-next-steps-…` sowie lokal
   `hallmark-coral`/`hallmark-test` – deren Ordner (`Podomoro-Timer-coral`,

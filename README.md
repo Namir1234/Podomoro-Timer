@@ -52,6 +52,7 @@ ueber Supabase zwischen Geraeten ab. Derselbe Code laeuft als **Webseite**, als 
 - Deutsch, Englisch, Franzoesisch, Italienisch, Ungarisch; zwei Designs (Coral, Original)
 - Darstellung Hell, Dunkel oder wie das System, fuer beide Designs (pro Geraet gespeichert)
 - Hintergrundgeraeusche in der Fokuszeit (Regen, Cafe, weisses Rauschen, Ticken) mit Lautstaerke, selbst erzeugt ohne Audiodateien
+- Kurze Einfuehrung beim ersten Start (3 Schritte, ueberspringbar, jederzeit erneut ueber „Einfuehrung“ in der Seitenleiste)
 
 </details>
 

@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="../img/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="../style/fonts/inter.css">
 <link rel="stylesheet" href="../style/fonts/coral.css">
-<link rel="stylesheet" href="../style/pomodoro-original.css?v=19" data-design="original">
-<link rel="stylesheet" href="../style/pomodoro.css?v=38" data-design="coral">
+<link rel="stylesheet" href="../style/pomodoro-original.css?v=20" data-design="original">
+<link rel="stylesheet" href="../style/pomodoro.css?v=39" data-design="coral">
 <link rel="stylesheet" href="../style/lang-menu.css?v=3">
 <link rel="stylesheet" href="../style/uhren.css?v=1">
 <script src="../js/design-boot.js?v=4"></script>
@@ -44,6 +44,7 @@
   <div class="sidebar-foot">
     <button class="back" id="layoutEditBtn" type="button"><img class="icon" src="../img/layout.svg" alt=""><span class="label" data-i18n="side.layout">Felder anordnen</span></button>
     <button class="back" id="menuEditBtn" type="button"><img class="icon" src="../img/edit.svg" alt=""><span class="label" data-i18n="side.menu">Menü anpassen</span></button>
+    <button class="back" id="onbBtn" type="button"><img class="icon" src="../img/logo.svg" alt=""><span class="label" data-i18n="side.intro">Einführung</span></button>
     <button class="back" id="langBtn" type="button" aria-haspopup="menu" aria-expanded="false" title="Sprache wechseln" data-i18n-title="lang.change"><img class="icon" src="../img/language.svg" alt=""><span class="label" data-i18n="lang.current">Sprache: Deutsch</span></button>
     <button class="back" id="designBtn" type="button" title="Design wechseln" data-i18n-title="design.change"><img class="icon" src="../img/design.svg" alt=""><span class="label" id="designLabel">Design: Coral</span></button>
     <button class="back" id="themeBtn" type="button" aria-haspopup="menu" aria-expanded="false" title="Darstellung wechseln" data-i18n-title="theme.change"><img class="icon" src="../img/theme.svg" alt=""><span class="label" id="themeLabel">Darstellung: System</span></button>
@@ -447,11 +448,31 @@
   </div>
 </div>
 
-<script src="../js/i18n.js?v=20"></script>
+<!-- Einführung: beim ersten Start und über "Einführung" im Seitenmenü -->
+<div class="modal" id="onbModal" hidden>
+  <div class="card modal-box onb-box" role="dialog" aria-modal="true" aria-labelledby="onbTitle" aria-describedby="onbText">
+    <p class="onb-step" id="onbStep">Schritt 1 von 3</p>
+    <!-- Titel und Text setzt renderOnb() in pomodoro.js je nach Schritt -->
+    <div class="onb-body" id="onbBody">
+      <h2 id="onbTitle" tabindex="-1">Willkommen</h2>
+      <p class="onb-text" id="onbText"></p>
+    </div>
+    <div class="onb-dots" id="onbDots" aria-hidden="true"><span></span><span></span><span></span></div>
+    <!-- Ansage beim Schrittwechsel (eigene Live-Region, weil #srLive ausserhalb des Dialogs liegt) -->
+    <p class="visually-hidden" id="onbLive" aria-live="polite" aria-atomic="true"></p>
+    <div class="controls">
+      <button class="btn secondary" type="button" id="onbSkip" data-i18n="onb.skip">Überspringen</button>
+      <button class="btn secondary" type="button" id="onbBack" data-i18n="onb.back">Zurück</button>
+      <button class="btn" type="button" id="onbNext" data-i18n="onb.next">Weiter</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/i18n.js?v=21"></script>
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/cloud-config.js"></script>
 <script src="../js/cloud.js?v=6"></script>
-<script src="../js/pomodoro.js?v=48"></script>
+<script src="../js/pomodoro.js?v=49"></script>
 <script>
   // Mobile Schublade: Hamburger-Menü öffnen/schliessen
   (() => {

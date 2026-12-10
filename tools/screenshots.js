@@ -49,6 +49,7 @@ const BEISPIEL = `(() => {
   ]));
   localStorage.setItem("pomo_chart_range", "weeks");
   localStorage.setItem("pomo_lang", "de");
+  localStorage.setItem("pomo_onboarded", "true");   // Einfuehrung nicht ueber den Bildern
 })()`;
 
 const warte = ms => new Promise(r => setTimeout(r, ms));
