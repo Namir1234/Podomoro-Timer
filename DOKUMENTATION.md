@@ -1,11 +1,11 @@
 # Projektdokumentation – Fokus Pomodoro-Timer
 
-Stand: 11. November 2026 · Repository: https://github.com/Namir1234/Podomoro-Timer · Branch `main`
+Stand: 10. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Timer · Branch `main`
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (124 Commits,
-6. Oktober bis 11. November 2026) und wird bei jedem Commit und Push nachgeführt.
+Die Chronik weiter unten ist aus der Git-Historie erstellt (125 Commits,
+6. Oktober bis 10. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
 
@@ -929,7 +929,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | 15:22 | `cff1c47` | Dokumentation nachgefuehrt: Push von README mit Animationen | claude/readme-animations-b6e314 | Doku |
 | 15:31 | `5266714` | README: Emojis entfernt, mehr Animationen | claude/readme-animations-2 | 17, +695 / −19 |
 | 15:31 | `55d089d` | Dokumentation nachgefuehrt: README ohne Emojis, mehr Animationen | claude/readme-animations-2 | Doku |
-| – | (dieser Commit) | Dokumentation nachgefuehrt: Push von README ohne Emojis | claude/readme-animations-2 | Doku |
+| 15:32 | `b0377ef` | Dokumentation nachgefuehrt: Push von README ohne Emojis | claude/readme-animations-2 | Doku |
 
 - **`9485c4e`** – Wunsch: Das README soll „richtig fancy“ werden, mit vielen Animationen.
   - GitHub erlaubt im README kein JavaScript und kein eigenes CSS. Animationen gehen
@@ -995,15 +995,38 @@ aufräumen, vorzeigbar machen, ausbauen).
   | **Funktionen und Zyklus** | **Screenshots und Plattformen** |
   | ![Funktionen](img/doku/readme/nachher-readme-funktionen.jpg) | ![Plattformen](img/doku/readme/nachher-readme-plattformen.jpg) |
 
+### Phase 22 – Agenten-Team (10. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 19:30 | (dieser Commit) | Agenten-Team und TODO.md eingerichtet | claude/project-thread-qs7qll | 7, +148 / −8 |
+
+- Wunsch: Ein Agenten-Team soll die App release-fertig machen und neue Funktionen bauen.
+  - Vier Agents in `.claude/agents/`: `planer` (nur lesen, plant), `entwickler`
+    (setzt um, kein Push, nichts löschen), `pruefer` (`npm test` und Review, ändert
+    nichts), `doku` (nur `DOKUMENTATION.md`, `README.md`, `TODO.md`).
+  - Ablauf pro Aufgabe: Planer → Entwickler → Prüfer → Doku. Fällt die Prüfung durch,
+    korrigiert der Entwickler. Kein Rundenlimit; nach drei erfolglosen Runden wird der
+    Lösungsweg gewechselt. Ein Commit pro Aufgabe, Push erst nach Freigabe.
+  - `TODO.md` neu mit zehn Aufgaben: vier Pflichtpunkte vor dem Release (Konto löschen,
+    Datenschutz und Impressum, Windows-Auto-Update, Barrierefreiheit) und sechs Funktionen
+    (Dark Mode, Auto-Start, Hintergrundgeräusche, Wochenziel und Erfolge, Onboarding,
+    CSV-Import). Jede Aufgabe läuft in einem eigenen Thread.
+  - `.gitignore`: statt `.claude/` jetzt `.claude/*` mit Ausnahme `!.claude/agents/`,
+    damit die Agent-Dateien im Repo landen.
+  - Keine App-Dateien geändert – darum kein neuer `CACHE_NAME`.
+  - Test in der Cloud (als root, ohne Bildschirm):
+    `npm run build && xvfb-run -a npx electron --no-sandbox tools/smoke-test.js` – grün.
+
 ---
 
 ## 4. Zahlen
 
 | | |
 | --- | --- |
-| Zeitraum | 6. Oktober – 11. November 2026 |
-| Commits | 124 (davon 2 Merges) |
-| Aktive Tage | 15 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov.) |
+| Zeitraum | 6. Oktober – 10. Dezember 2026 |
+| Commits | 125 (davon 2 Merges) |
+| Aktive Tage | 16 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
 
