@@ -10,7 +10,12 @@ const WARTEZEIT_MS = 2000;
 
 function befundErheben() {
   const zeit = document.querySelector(".time");
+  // Datenschutzseite: wie viele Sprachabschnitte sichtbar sind (genau einer erwartet)
+  const legal = [...document.querySelectorAll("article.legal")];
   return {
+    seite: location.pathname,
+    legalSichtbar: legal.filter((a) => !a.hidden && a.offsetHeight > 0).map((a) => a.dataset.legal),
+    legalAnzahl: legal.length,
     zeit: zeit ? zeit.textContent.trim().split("\n")[0].trim() : null,
     menue: document.querySelectorAll(".sidebar nav button").length,
     // Schrift des aktiven Designs (Coral: General Sans, Original: Inter)

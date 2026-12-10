@@ -32,6 +32,9 @@ const I18N = {
     "start.shotStats": "Statistik mit Verlauf über 12 Wochen",
     "start.shotPhone": "Timer auf dem Handy",
     "start.source": "Quellcode auf GitHub",
+    "legal.link": "Datenschutz & Impressum",
+    "legal.title": "Datenschutzerklärung und Impressum",
+    "legal.back": "Zurück",
 
     // Seitenmenü
     "menu.open": "Menü öffnen",
@@ -343,6 +346,9 @@ const I18N = {
     "start.shotStats": "Statistics with a 12-week history",
     "start.shotPhone": "Timer on a phone",
     "start.source": "Source code on GitHub",
+    "legal.link": "Privacy & legal notice",
+    "legal.title": "Privacy policy and legal notice",
+    "legal.back": "Back",
 
     "menu.open": "Open menu",
     "nav.timer": "Timer",
@@ -647,6 +653,9 @@ const I18N = {
     "start.shotStats": "Statistiques avec historique sur 12 semaines",
     "start.shotPhone": "Minuteur sur téléphone",
     "start.source": "Code source sur GitHub",
+    "legal.link": "Confidentialité & mentions légales",
+    "legal.title": "Politique de confidentialité et mentions légales",
+    "legal.back": "Retour",
 
     "menu.open": "Ouvrir le menu",
     "nav.timer": "Minuteur",
@@ -951,6 +960,9 @@ const I18N = {
     "start.shotStats": "Statistiche con andamento di 12 settimane",
     "start.shotPhone": "Timer sul telefono",
     "start.source": "Codice sorgente su GitHub",
+    "legal.link": "Privacy & note legali",
+    "legal.title": "Informativa sulla privacy e note legali",
+    "legal.back": "Indietro",
 
     "menu.open": "Apri il menu",
     "nav.timer": "Timer",
@@ -1255,6 +1267,9 @@ const I18N = {
     "start.shotStats": "Statisztika 12 hetes áttekintéssel",
     "start.shotPhone": "Időzítő telefonon",
     "start.source": "Forráskód a GitHubon",
+    "legal.link": "Adatvédelem és impresszum",
+    "legal.title": "Adatvédelmi tájékoztató és impresszum",
+    "legal.back": "Vissza",
 
     "menu.open": "Menü megnyitása",
     "nav.timer": "Időzítő",

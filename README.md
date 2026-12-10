@@ -45,6 +45,8 @@ ueber Supabase zwischen Geraeten ab. Derselbe Code laeuft als **Webseite**, als 
 - Tastenkuerzel: <kbd>Leertaste</kbd> Start/Pause, <kbd>R</kbd> Reset, <kbd>N</kbd> Skip, <kbd>F</kbd> Nur Timer
 - Live-Sync zwischen Geraeten, Timer auf dem Sperrbildschirm (Handy)
 - Konto direkt in der App loeschen (samt Cloud-Daten; lokale Daten auf Wunsch behalten)
+- Datenschutzerklaerung und Impressum als eigene Seite (`pages/datenschutz.html`, 5 Sprachen),
+  online unter https://namir1234.github.io/Podomoro-Timer/pages/datenschutz.html
 - Deutsch, Englisch, Franzoesisch, Italienisch, Ungarisch; zwei Designs (Coral, Original)
 
 </details>

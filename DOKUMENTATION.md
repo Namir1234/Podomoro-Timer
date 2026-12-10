@@ -4,7 +4,7 @@ Stand: 10. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Ti
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (127 Commits,
+Die Chronik weiter unten ist aus der Git-Historie erstellt (128 Commits,
 6. Oktober bis 10. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
@@ -79,6 +79,10 @@ an und gleicht sie über **Supabase** zwischen Geräten ab.
 - Konto löschen im Konto-Dialog: Passwort nochmals eingeben, Bestätigungsdialog,
   wahlweise „lokale Daten behalten“; löscht Konto und alle Cloud-Daten
   (Supabase-RPC `delete_account`, SQL in `supabase/delete_account.sql`)
+- Datenschutzerklärung (DSGVO und Schweizer DSG) und Impressum als eigene Seite
+  `pages/datenschutz.html` in allen 5 Sprachen (Deutsch massgeblich), verlinkt im
+  Footer der Startseite, in der Seitenleiste und im Konto-Dialog; öffentlich unter
+  https://namir1234.github.io/Podomoro-Timer/pages/datenschutz.html
 - Live-Sync zwischen Geräten (Supabase Realtime): Eine auf dem Laptop
   gestartete Session läuft auf dem Handy sofort mit und lässt sich dort
   pausieren, überspringen oder zurücksetzen; To-dos, Uhren und Statistik
@@ -98,7 +102,7 @@ an und gleicht sie über **Supabase** zwischen Geräten ab.
 
 | Ordner / Datei | Inhalt |
 | --- | --- |
-| `pages/` | `index.html` (Startseite), `pomodoro.html` (App) |
+| `pages/` | `index.html` (Startseite), `pomodoro.html` (App), `datenschutz.html` (Datenschutzerklärung und Impressum) |
 | `js/` | `pomodoro.js` (App-Logik), `i18n.js` (Übersetzungen), `cloud.js` + `cloud-config.js` (Supabase), `design-boot.js` (Design-Wahl), `vendor/supabase.js` |
 | `style/` | `tokens.css`, `base.css`, `pomodoro.css`, `pomodoro-original.css`, `start.css`, `start-coral.css`, `lang-menu.css`, Schriften |
 | `img/` | Icons, Bilder, App-Icons, `screens/` (Screenshots für Startseite und README), `doku/` (Vorher/Nachher-Bilder für diese Dokumentation) |
@@ -1028,7 +1032,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 
 | Zeit | Hash | Commit | Branch | Umfang |
 | --- | --- | --- | --- | --- |
-| 19:37 | (dieser Commit) | Konto in der App loeschen (Supabase-RPC delete_account) | claude/project-thread-u5e15p | 13, +244 / −23 |
+| 19:37 | `1adcede` | Konto in der App loeschen (Supabase-RPC delete_account) | claude/project-thread-u5e15p | 13, +244 / −23 |
 
 - Warum: App-Store-Pflicht – wer in der App ein Konto anlegen kann, muss es dort auch
   löschen können (Apple-Richtlinie 5.1.1(v)). Aufgabe 1 aus `TODO.md`.
@@ -1049,6 +1053,30 @@ aufräumen, vorzeigbar machen, ausbauen).
   - Test: `npm test` (Build + Electron-Smoke-Test) – grün, Prüfer bestanden.
 - Gepusht nach `origin/claude/project-thread-u5e15p` (nicht `main`).
 
+### Phase 24 – Datenschutzerklärung und Impressum (10. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 19:55 | (dieser Commit) | Datenschutzerklaerung und Impressum als eigene Seite | claude/project-thread-1ieqwc | 13, +431 / −24 |
+
+- Warum: Pflicht für den App Store (Datenschutz-URL) und nach DSGVO bzw. Schweizer DSG
+  (Informationspflicht, Impressum). Aufgabe 2 aus `TODO.md`.
+  - Neue Seite `pages/datenschutz.html`: Datenschutzerklärung und Impressum in fünf
+    Sprachfassungen (je ein `article.legal`), angezeigt wird die gewählte Sprache;
+    Deutsch ist massgeblich. Inhalt: lokale Daten (`localStorage`), optionales Konto
+    mit Cloud-Sync über Supabase, Rechte der Nutzer, Konto löschen.
+  - Persönliche Angaben als Platzhalter `[BITTE AUSFUELLEN]`: Name, Adresse,
+    Kontakt-E-Mail, Serverregion von Supabase.
+  - Verlinkt im Footer der Startseite, in der Seitenleiste (`pomodoro.html`) und im
+    Konto-Dialog; neue i18n-Schlüssel `legal.link`, `legal.title`, `legal.back`.
+  - Stil in `start.css` und `start-coral.css` (beide Designs).
+  - `tools/build-app.mjs`: CSP und Entfernen der Service-Worker-Registrierung auch für
+    die neue Seite; `sw.js`: Seite in `ASSETS`, `CACHE_NAME` auf `fokus-cache-v49`.
+  - Smoke-Test prüft, dass die Seite lädt.
+  - Test: `npm test` (Build + Electron-Smoke-Test) – grün, Prüfer bestanden nach einer
+    Korrekturrunde.
+- Gepusht nach `origin/claude/project-thread-1ieqwc` (nicht `main`).
+
 ---
 
 ## 4. Zahlen
@@ -1056,7 +1084,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | | |
 | --- | --- |
 | Zeitraum | 6. Oktober – 10. Dezember 2026 |
-| Commits | 127 (davon 2 Merges) |
+| Commits | 128 (davon 2 Merges) |
 | Aktive Tage | 16 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
@@ -1078,6 +1106,16 @@ aufräumen, vorzeigbar machen, ausbauen).
   einem Testkonto prüfen (Konto weg in Authentication → Users, keine Zeilen mehr in
   `user_data`). Andere angemeldete Geräte behalten ihr Token bis zum Ablauf (~1 h);
   deren Uploads scheitern danach.
+- Datenschutz/Impressum (`pages/datenschutz.html`): Platzhalter `[BITTE AUSFUELLEN]`
+  ausfüllen – Name, Adresse, Kontakt-E-Mail und die Supabase-Serverregion (steht im
+  Supabase-Dashboard). Der Text ist eine Vorlage und ersetzt keine Rechtsberatung;
+  die Übersetzungen (EN, FR, IT, HU) sind ungeprüft.
+- App Store Connect: Datenschutz-URL
+  https://namir1234.github.io/Podomoro-Timer/pages/datenschutz.html eintragen und die
+  Angaben unter „App Privacy“ machen.
+- Nebenbefund: `pomo_chart_range` wird mitsynchronisiert, obwohl der Kommentar in
+  `js/pomodoro.js` „nur pro Gerät“ sagt – Code oder Kommentar angleichen.
+- Der Datenschutz-Link in der Seitenleiste nutzt `user.svg`; ein eigenes Icon wäre klarer.
 - iOS-App: Live Activity, Mitteilung am Ende und Icon-Wechsel bauen in der Cloud
   fehlerfrei, sind aber noch auf keinem echten iPhone gesehen worden. Beim
   ersten Aufspielen prüfen: Zeile auf Sperrbildschirm und Dynamic Island,

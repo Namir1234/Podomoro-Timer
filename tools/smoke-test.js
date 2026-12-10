@@ -33,7 +33,17 @@ function auswerten(befund) {
   for (const src of befund.bilderKaputt) fehler.push(`Bild fehlt: ${src}`);
 }
 
-function abschliessen(befund) {
+// Datenschutzseite: laedt, alle 5 Sprachen vorhanden, genau eine sichtbar
+function auswertenLegal(befund) {
+  if (befund.legalAnzahl !== 5) fehler.push(`Datenschutz: ${befund.legalAnzahl} statt 5 Sprachabschnitte`);
+  if (befund.legalSichtbar.length !== 1) {
+    fehler.push(`Datenschutz: sichtbare Abschnitte ${JSON.stringify(befund.legalSichtbar)} statt genau einem`);
+  }
+  if (!befund.schriftGeladen) fehler.push(`Datenschutz: Schrift nicht geladen: ${befund.schrift}`);
+  for (const src of befund.bilderKaputt) fehler.push(`Datenschutz: Bild fehlt: ${src}`);
+}
+
+function abschliessen(befund, legal) {
   if (fehler.length) {
     console.error("Test fehlgeschlagen:");
     for (const f of fehler) console.error("  -", f);
@@ -42,7 +52,8 @@ function abschliessen(befund) {
   }
   console.log(
     `Test ok: Zeitanzeige ${befund.zeit}, ${befund.menue} Menuepunkte, ` +
-      "Schrift und Bilder geladen, Speicher nutzbar."
+      "Schrift und Bilder geladen, Speicher nutzbar. " +
+      `Datenschutzseite ok (Abschnitt ${legal.legalSichtbar[0]}).`
   );
   app.exit(0);
 }
@@ -75,16 +86,33 @@ app.whenReady().then(async () => {
     app.exit(1);
   }, ABBRUCH_MS);
 
-  ipcMain.once(BEFUND_KANAL, (_e, nachricht) => {
-    clearTimeout(abbruch);
-    if (nachricht.fehler) {
-      fehler.push(`Pruefung in der Seite scheiterte: ${nachricht.fehler}`);
-      abschliessen({});
-      return;
-    }
-    auswerten(nachricht.befund);
-    abschliessen(nachricht.befund);
-  });
+  // Jede Seite meldet sich einmal ueber den Preload; erst Timer, dann Datenschutz
+  const melden = () =>
+    new Promise((resolve) => {
+      ipcMain.once(BEFUND_KANAL, (_e, nachricht) => resolve(nachricht));
+    });
 
+  let warten = melden();
   await win.loadURL("app://fokus/pages/pomodoro.html");
+  let nachricht = await warten;
+  if (nachricht.fehler) {
+    clearTimeout(abbruch);
+    fehler.push(`Pruefung in der Seite scheiterte: ${nachricht.fehler}`);
+    abschliessen({}, {});
+    return;
+  }
+  const befund = nachricht.befund;
+  auswerten(befund);
+
+  warten = melden();
+  await win.loadURL("app://fokus/pages/datenschutz.html");
+  nachricht = await warten;
+  clearTimeout(abbruch);
+  if (nachricht.fehler) {
+    fehler.push(`Pruefung auf der Datenschutzseite scheiterte: ${nachricht.fehler}`);
+    abschliessen({}, {});
+    return;
+  }
+  auswertenLegal(nachricht.befund);
+  abschliessen(befund, nachricht.befund);
 });
