@@ -4,7 +4,7 @@ Stand: 10. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Ti
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (129 Commits,
+Die Chronik weiter unten ist aus der Git-Historie erstellt (130 Commits,
 6. Oktober bis 10. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
@@ -88,6 +88,11 @@ an und gleicht sie über **Supabase** zwischen Geräten ab.
   und fragt dann „Update bereit – Neu starten / Später“ (einmal pro Version);
   läuft ein Timer, wird erst beim Beenden installiert. Die portable `.exe`
   wird nicht aktualisiert
+- Barrierefreiheit: Tastaturbedienung mit sichtbarem Fokusrahmen (auch Original-Design
+  und Startseite), Sprunglink „Zum Inhalt“ auf allen Seiten, Uhr-Reiter mit Pfeiltasten,
+  Dialoge mit Fokusfalle und Fokus-Rückgabe, Screenreader-Ansagen bei Start/Pause und
+  Phasenwechsel, beschriftete Knöpfe und Gruppen, Tagesziel als Fortschrittsbalken,
+  besserer Kontrast im Original-Design, weniger Bewegung bei „Bewegung reduzieren“
 - Live-Sync zwischen Geräten (Supabase Realtime): Eine auf dem Laptop
   gestartete Session läuft auf dem Handy sofort mit und lässt sich dort
   pausieren, überspringen oder zurücksetzen; To-dos, Uhren und Statistik
@@ -1086,7 +1091,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 
 | Zeit | Hash | Commit | Branch | Umfang |
 | --- | --- | --- | --- | --- |
-| 19:57 | (dieser Commit) | Windows-Auto-Update mit electron-updater ueber GitHub Releases | claude/project-thread-m5b5i4 | 7, +211 / −23 |
+| 19:54 | `a154237` | Windows-Auto-Update mit electron-updater ueber GitHub Releases | claude/project-thread-m5b5i4 | 7, +211 / −23 |
 
 - Warum: Bisher mussten Windows-Nutzer jede neue Version selbst herunterladen und
   installieren. Aufgabe 3 aus `TODO.md`.
@@ -1108,6 +1113,33 @@ aufräumen, vorzeigbar machen, ausbauen).
   - Test: `npm test` (Build + Electron-Smoke-Test) – grün, Prüfer bestanden.
 - Gepusht nach `origin/claude/project-thread-m5b5i4` (nicht `main`).
 
+### Phase 26 – Barrierefreiheit (10. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 20:10 | (dieser Commit) | Barrierefreiheit: Labels, Tastatur, Fokus, Kontrast, Ansagen | claude/project-thread-8qzh2l | 15, +364 / −96 |
+
+- Warum: Die App soll auch mit Tastatur und Screenreader bedienbar und gut lesbar sein
+  (WCAG, App-Store-Prüfung). Aufgabe 4 aus `TODO.md`.
+  - Kontrast im Original-Design: neue Variable `--accent-text` (`#86a861`) für Text in
+    Akzentfarbe; `--on-accent` (Text auf Akzentflächen) wird per `setOnAccent` je nach
+    Helligkeit der Akzentfarbe auf Weiss oder `#1b2119` gesetzt.
+  - Fokusrahmen (`:focus-visible`) für Schalter im Original-Design, Eingabefelder,
+    `clock-set-val` und die Startseite.
+  - `prefers-reduced-motion` jetzt auch auf Startseite und Datenschutz-Seite.
+  - Screenreader: Live-Region `#srLive` sagt nur Start, Pause und Phasenwechsel an
+    (nicht jede Sekunde). `aria-pressed` für Umschalter, `aria-current` im Menü,
+    Gruppenlabels; Knöpfe in Listen tragen den Namen des Eintrags (z. B. „To-do … löschen“).
+  - Uhr-Reiter Pomodoro/Timer/Stoppuhr als `tablist` mit Pfeiltasten (roving tabindex,
+    `tabpanel`); Tagesziel als `progressbar`.
+  - Dialoge über `openModal`/`closeModal`: Fokusfalle, Esc, Fokus geht zurück zum
+    auslösenden Knopf. Mobile Schublade ist geschlossen `inert`.
+  - Sprunglink „Zum Inhalt“ auf allen drei Seiten (Start, Timer, Datenschutz).
+  - 11 neue i18n-Schlüssel `a11y.*` in allen 5 Sprachen.
+  - `CACHE_NAME` auf `fokus-cache-v50`.
+  - Test: `npm test` (Build + Electron-Smoke-Test) – grün, Prüfer bestanden.
+- Gepusht nach `origin/claude/project-thread-8qzh2l` (nicht `main`).
+
 ---
 
 ## 4. Zahlen
@@ -1115,7 +1147,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | | |
 | --- | --- |
 | Zeitraum | 6. Oktober – 10. Dezember 2026 |
-| Commits | 129 (davon 2 Merges) |
+| Commits | 130 (davon 2 Merges) |
 | Aktive Tage | 16 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
@@ -1176,6 +1208,12 @@ aufräumen, vorzeigbar machen, ausbauen).
   ganze Ablauf (Prüfen, Download, Dialog, Installation beim Beenden) ist auf
   Windows noch nicht getestet. Das Repo muss öffentlich bleiben, sonst finden die
   Apps die Releases nicht. Die portable `.exe` bekommt keine Updates.
+- Barrierefreiheit: Mit echten Screenreadern (NVDA unter Windows, VoiceOver auf
+  iPhone/Mac) hat Namir noch nicht geprüft – Ansagen, Dialoge und Uhr-Reiter
+  einmal durchgehen. Die Feldgrösse im Modus „Layout bearbeiten“ lässt sich nur mit
+  der Maus ändern, nicht per Tastatur.
+- Nebenbefund (schon vor Phase 26 so): Im Original-Design greift die Pausenfarbe
+  `--break` nie, weil `applyWarmth` `--accent` inline setzt und damit überschreibt.
 - Branches: Am 9. November aufgeräumt (siehe Phase 16). Übrig sind `main`,
   der Arbeitsbranch `claude/app-website-next-steps-…` sowie lokal
   `hallmark-coral`/`hallmark-test` – deren Ordner (`Podomoro-Timer-coral`,

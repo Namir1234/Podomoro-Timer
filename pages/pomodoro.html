@@ -11,15 +11,17 @@
 <link rel="apple-touch-icon" href="../img/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="../style/fonts/inter.css">
 <link rel="stylesheet" href="../style/fonts/coral.css">
-<link rel="stylesheet" href="../style/pomodoro-original.css?v=16" data-design="original">
-<link rel="stylesheet" href="../style/pomodoro.css?v=35" data-design="coral">
+<link rel="stylesheet" href="../style/pomodoro-original.css?v=17" data-design="original">
+<link rel="stylesheet" href="../style/pomodoro.css?v=36" data-design="coral">
 <link rel="stylesheet" href="../style/lang-menu.css?v=3">
 <link rel="stylesheet" href="../style/uhren.css?v=1">
 <script src="../js/design-boot.js?v=3"></script>
 </head>
 <body>
 
-<button class="hamburger" id="hamburgerBtn" type="button" aria-label="Menü öffnen" data-i18n-aria="menu.open" aria-expanded="false">
+<a class="skip-link" href="#main" data-i18n="a11y.skip">Zum Inhalt springen</a>
+
+<button class="hamburger" id="hamburgerBtn" type="button" aria-label="Menü öffnen" data-i18n-aria="menu.open" aria-expanded="false" aria-controls="sidebar">
   <span></span><span></span><span></span>
 </button>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
@@ -33,8 +35,8 @@
 
 <aside class="sidebar" id="sidebar">
   <h1><img class="icon" src="../img/logo.svg" alt=""><span class="label">Fokus</span></h1>
-  <nav>
-    <button data-page="timer" class="active"><img class="icon" src="../img/timer.svg" alt=""><span class="label" data-i18n="nav.timer">Timer</span></button>
+  <nav aria-label="Hauptmenü" data-i18n-aria="a11y.nav">
+    <button data-page="timer" class="active" aria-current="page"><img class="icon" src="../img/timer.svg" alt=""><span class="label" data-i18n="nav.timer">Timer</span></button>
     <button data-page="todo"><img class="icon" src="../img/todo.svg" alt=""><span class="label" data-i18n="nav.todo">To-do</span></button>
     <button data-page="stats"><img class="icon" src="../img/stats.svg" alt=""><span class="label" data-i18n="nav.stats">Statistik</span></button>
     <button data-page="zitate"><img class="icon" src="../img/quote.svg" alt=""><span class="label" data-i18n="nav.quotes">Zitate</span></button>
@@ -49,7 +51,9 @@
   </div>
 </aside>
 
-<main>
+<main id="main" tabindex="-1">
+  <!-- Ansagen für Screenreader: nur bei Start, Pause und Phasenwechsel (nicht jede Sekunde) -->
+  <p id="srLive" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
 
   <!-- ================= TIMER ================= -->
   <section id="timer" class="page active">
@@ -58,9 +62,9 @@
         <span class="page-badge">Fokus</span>
         <!-- Umschalter: Pomodoro, eigene Timer, Stoppuhren -->
         <div class="ttabs" role="tablist" aria-label="Uhr wählen" data-i18n-aria="ttab.aria">
-          <button type="button" role="tab" class="active" data-ttab="timerCanvas" data-i18n="ttab.pomodoro">Pomodoro</button>
-          <button type="button" role="tab" data-ttab="clockTimerCanvas" data-i18n="ttab.timer">Timer</button>
-          <button type="button" role="tab" data-ttab="clockWatchCanvas" data-i18n="ttab.watch">Stoppuhr</button>
+          <button type="button" role="tab" class="active" id="ttab-timerCanvas" aria-controls="timerCanvas" aria-selected="true" data-ttab="timerCanvas" data-i18n="ttab.pomodoro">Pomodoro</button>
+          <button type="button" role="tab" id="ttab-clockTimerCanvas" aria-controls="clockTimerCanvas" aria-selected="false" tabindex="-1" data-ttab="clockTimerCanvas" data-i18n="ttab.timer">Timer</button>
+          <button type="button" role="tab" id="ttab-clockWatchCanvas" aria-controls="clockWatchCanvas" aria-selected="false" tabindex="-1" data-ttab="clockWatchCanvas" data-i18n="ttab.watch">Stoppuhr</button>
         </div>
       </div>
       <div class="page-topbar-actions">
@@ -84,12 +88,12 @@
     </div>
 
     <!-- Freies Layout: Felder ohne Spalten frei platzierbar (siehe "FREIES LAYOUT" in pomodoro.js) -->
-    <div class="free-canvas tview active" id="timerCanvas">
+    <div class="free-canvas tview active" id="timerCanvas" role="tabpanel" aria-labelledby="ttab-timerCanvas">
     <div class="card" data-card-id="timer-clock" data-title-key="card.timer">
-      <div class="modes">
-        <button data-mode="focus" class="active" data-i18n="mode.focus">Fokus</button>
-        <button data-mode="short" data-i18n="mode.short">Kurze Pause</button>
-        <button data-mode="long" data-i18n="mode.long">Lange Pause</button>
+      <div class="modes" role="group" aria-label="Phase wählen" data-i18n-aria="a11y.modes">
+        <button type="button" data-mode="focus" class="active" aria-pressed="true" data-i18n="mode.focus">Fokus</button>
+        <button type="button" data-mode="short" aria-pressed="false" data-i18n="mode.short">Kurze Pause</button>
+        <button type="button" data-mode="long" aria-pressed="false" data-i18n="mode.long">Lange Pause</button>
       </div>
 
       <div class="ring-wrap">
@@ -109,7 +113,7 @@
         <button class="btn secondary" id="skipBtn" data-i18n="btn.skip">Skip</button>
       </div>
 
-      <div class="dots" id="dots"></div>
+      <div class="dots" id="dots" role="img"></div>
 
       <div class="subject-row">
         <label for="subject" data-i18n="subject.label">Fach / Thema:</label>
@@ -121,9 +125,9 @@
     <div class="card" data-card-id="timer-settings" data-title-key="card.settings">
       <h2><img class="icon" src="../img/settings.svg" alt=""><span data-i18n="card.settings">Zeiten einstellen</span></h2>
       <div class="presets">
-        <button type="button" data-preset="25,5,15"><span data-i18n="preset.classic">Klassisch</span><small>25 / 5</small></button>
-        <button type="button" data-preset="50,10,30"><span data-i18n="preset.deep">Deep Work</span><small>50 / 10</small></button>
-        <button type="button" data-preset="15,3,10"><span data-i18n="preset.short">Kurz</span><small>15 / 3</small></button>
+        <button type="button" data-preset="25,5,15" aria-pressed="false"><span data-i18n="preset.classic">Klassisch</span><small>25 / 5</small></button>
+        <button type="button" data-preset="50,10,30" aria-pressed="false"><span data-i18n="preset.deep">Deep Work</span><small>50 / 10</small></button>
+        <button type="button" data-preset="15,3,10" aria-pressed="false"><span data-i18n="preset.short">Kurz</span><small>15 / 3</small></button>
       </div>
       <div class="steppers" id="steppers">
         <div class="step-row" data-key="focus"><span data-i18n="mode.focus">Fokus</span><button type="button" data-d="-1" aria-label="weniger" data-i18n-aria="step.less">−</button><input class="step-val" data-field="min" type="text" inputmode="numeric" aria-label="Minuten" data-i18n-aria="step.min"><span class="sec-part"><span class="colon">:</span><input class="step-val sec" data-field="sec" type="text" inputmode="numeric" aria-label="Sekunden" data-i18n-aria="step.sec"></span><button type="button" data-d="1" aria-label="mehr" data-i18n-aria="step.more">+</button></div>
@@ -149,8 +153,8 @@
           <div><strong id="tStreak">0</strong><span data-i18n="today.streak">Tage Streak</span></div>
         </div>
         <div class="goal">
-          <div class="goal-head"><span data-i18n="today.goal">Tagesziel</span><span id="goalCount">0 / 4</span></div>
-          <div class="goal-bar"><div class="goal-fill" id="goalFill"></div></div>
+          <div class="goal-head"><span id="goalLabel" data-i18n="today.goal">Tagesziel</span><span id="goalCount">0 / 4</span></div>
+          <div class="goal-bar" id="goalBar" role="progressbar" aria-valuemin="0" aria-labelledby="goalLabel"><div class="goal-fill" id="goalFill"></div></div>
           <div class="goal-ctrl"><button type="button" id="goalMinus" aria-label="weniger" data-i18n-aria="step.less">−</button><span><span data-i18n="today.goalLabel">Ziel:</span> <output id="goalVal">4</output> <span data-i18n="today.sessions">Sessions</span></span><button type="button" id="goalPlus" aria-label="mehr" data-i18n-aria="step.more">+</button></div>
         </div>
       </div>
@@ -163,7 +167,7 @@
     </div><!-- /.free-canvas -->
 
     <!-- Eigene Timer (Umschalter "Timer") -->
-    <div class="free-canvas tview" id="clockTimerCanvas">
+    <div class="free-canvas tview" id="clockTimerCanvas" role="tabpanel" aria-labelledby="ttab-clockTimerCanvas">
     <div class="card" data-card-id="clock-timers" data-title-key="ttab.timer">
       <div class="clock-add"><button class="btn" type="button" id="addClockTimer" data-i18n="clocks.addTimer">+ Timer</button></div>
       <ul class="clock-list" id="clockTimerList"></ul>
@@ -171,7 +175,7 @@
     </div><!-- /.free-canvas -->
 
     <!-- Stoppuhren (Umschalter "Stoppuhr") -->
-    <div class="free-canvas tview" id="clockWatchCanvas">
+    <div class="free-canvas tview" id="clockWatchCanvas" role="tabpanel" aria-labelledby="ttab-clockWatchCanvas">
     <div class="card" data-card-id="clock-watches" data-title-key="ttab.watch">
       <div class="clock-add"><button class="btn" type="button" id="addClockWatch" data-i18n="clocks.addWatch">+ Stoppuhr</button></div>
       <ul class="clock-list" id="clockWatchList"></ul>
@@ -222,11 +226,11 @@
     <div class="card" data-card-id="stats-chart" data-title-key="stats.chart">
       <h2 id="chartTitle" data-i18n="stats.chart">Letzte 7 Tage (Minuten)</h2>
       <div class="modes chart-range" id="chartRange" role="group" aria-label="Zeitraum" data-i18n-aria="stats.range">
-        <button type="button" data-range="days" class="active" data-i18n="stats.rDays">7 Tage</button>
-        <button type="button" data-range="weeks" data-i18n="stats.rWeeks">12 Wochen</button>
-        <button type="button" data-range="months" data-i18n="stats.rMonths">12 Monate</button>
+        <button type="button" data-range="days" class="active" aria-pressed="true" data-i18n="stats.rDays">7 Tage</button>
+        <button type="button" data-range="weeks" aria-pressed="false" data-i18n="stats.rWeeks">12 Wochen</button>
+        <button type="button" data-range="months" aria-pressed="false" data-i18n="stats.rMonths">12 Monate</button>
       </div>
-      <div class="chart" id="chart"></div>
+      <div class="chart" id="chart" role="group" aria-labelledby="chartTitle"></div>
     </div>
 
     <div class="card" data-card-id="stats-subjects" data-title-key="stats.subjects">
@@ -247,10 +251,10 @@
 
   <!-- ================= ZITATE ================= -->
   <section id="zitate" class="page">
-    <div class="qtabs">
-      <button class="active" data-qtab="general" data-i18n="q.tabGeneral">Allgemein</button>
-      <button data-qtab="monks" data-i18n="q.tabMonks">Mönche</button>
-      <button data-qtab="revo" data-i18n="q.tabRevo">Revolutionäre</button>
+    <div class="qtabs" role="group" aria-label="Art der Zitate" data-i18n-aria="a11y.qtabs">
+      <button type="button" class="active" aria-pressed="true" data-qtab="general" data-i18n="q.tabGeneral">Allgemein</button>
+      <button type="button" aria-pressed="false" data-qtab="monks" data-i18n="q.tabMonks">Mönche</button>
+      <button type="button" aria-pressed="false" data-qtab="revo" data-i18n="q.tabRevo">Revolutionäre</button>
     </div>
 
     <!-- Allgemein -->
@@ -269,8 +273,8 @@
           <button class="btn" type="submit" data-i18n="btn.add">Hinzufügen</button>
         </form>
         <div class="chips">
-          <button class="active" data-filter="all" data-i18n="q.selection">Auswahl</button>
-          <button data-filter="fav" data-i18n="q.favs">★ Favoriten</button>
+          <button type="button" class="active" aria-pressed="true" data-filter="all" data-i18n="q.selection">Auswahl</button>
+          <button type="button" aria-pressed="false" data-filter="fav" data-i18n="q.favs">★ Favoriten</button>
           <button type="button" class="shuffle" id="shuffleQuotes" data-i18n="q.shuffle">Neue Auswahl</button>
         </div>
         <div class="quote-list" id="quoteList"></div>
@@ -411,11 +415,11 @@
   </div>
 </div>
 
-<script src="../js/i18n.js?v=17"></script>
+<script src="../js/i18n.js?v=18"></script>
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/cloud-config.js"></script>
-<script src="../js/cloud.js?v=4"></script>
-<script src="../js/pomodoro.js?v=45"></script>
+<script src="../js/cloud.js?v=5"></script>
+<script src="../js/pomodoro.js?v=46"></script>
 <script>
   // Mobile Schublade: Hamburger-Menü öffnen/schliessen
   (() => {
@@ -423,29 +427,52 @@
     const sidebar = document.getElementById("sidebar");
     const overlay = document.getElementById("sidebarOverlay");
     if (!btn || !sidebar || !overlay) return;
+    // Nur auf schmalen Bildschirmen ist das Menü eine Schublade (gleiche Grenze wie im CSS)
+    const mobile = matchMedia("(max-width: 720px)");
+    const isOpen = () => sidebar.classList.contains("open");
 
-    function closeDrawer() {
+    // Geschlossene Schublade per Tab und Screenreader nicht erreichbar; Knopf-Beschriftung passend
+    function sync() {
+      sidebar.inert = mobile.matches && !isOpen();
+      const key = isOpen() ? "a11y.menuClose" : "menu.open";
+      btn.dataset.i18nAria = key;
+      btn.setAttribute("aria-label", t(key));
+    }
+    function closeDrawer(refocus) {
+      const was = isOpen();
       sidebar.classList.remove("open");
       overlay.classList.remove("show");
       btn.setAttribute("aria-expanded", "false");
+      sync();
+      if (was && refocus && mobile.matches) btn.focus();
     }
     function openDrawer() {
       sidebar.classList.add("open");
       overlay.classList.add("show");
       btn.setAttribute("aria-expanded", "true");
+      sync();
+      sidebar.querySelector("nav button:not([hidden])")?.focus();
     }
 
     btn.addEventListener("click", () => {
-      sidebar.classList.contains("open") ? closeDrawer() : openDrawer();
+      isOpen() ? closeDrawer(true) : openDrawer();
     });
-    overlay.addEventListener("click", closeDrawer);
+    overlay.addEventListener("click", () => closeDrawer(true));
     sidebar.addEventListener("click", (e) => {
       // Die Sprachauswahl öffnet ein Menü – die Schublade bleibt dafür offen
-      if (e.target.closest("nav button, .back") && !e.target.closest("#langBtn, #designBtn")) closeDrawer();
+      if (e.target.closest("nav button, .back") && !e.target.closest("#langBtn, #designBtn")) {
+        const inside = sidebar.contains(document.activeElement);
+        closeDrawer(false);
+        // Fokus nicht in der nun gesperrten Schublade lassen (ein geöffneter Dialog hat ihn schon)
+        if (inside && mobile.matches) document.getElementById("main").focus({ preventScroll: true });
+      }
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeDrawer();
+      // Esc nur dann zurück zum Hamburger, wenn kein Dialog offen ist (der gibt den Fokus selbst zurück)
+      if (e.key === "Escape") closeDrawer(!document.querySelector(".modal:not([hidden])"));
     });
+    mobile.addEventListener("change", sync);
+    sync();
   })();
 
   if ("serviceWorker" in navigator) {

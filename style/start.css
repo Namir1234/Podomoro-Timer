@@ -7,6 +7,7 @@
   --text: #ebe9df;
   --muted: #9aa088;
   --accent: #5f7d47;
+  --accent-text: #86a861;   /* Akzent als kleine Schrift (Kontrast >= 4.5:1) */
   --radius: 16px;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -57,7 +58,7 @@ h1 .icon { width: 40px; height: 40px; vertical-align: -6px; margin-right: 12px; 
 }
 .quote blockquote { font-size: .95rem; line-height: 1.6; font-weight: 600; }
 .quote .trans { margin-top: 8px; color: var(--muted); font-size: .85rem; line-height: 1.5; }
-.quote cite { display: block; margin-top: 10px; color: var(--accent); font-style: normal; font-size: .8rem; font-weight: 600; }
+.quote cite { display: block; margin-top: 10px; color: var(--accent-text); font-style: normal; font-size: .8rem; font-weight: 600; }
 .quote .next {
   margin-top: 14px; padding: 6px 14px; border-radius: 999px; cursor: pointer;
   background: var(--secondary); border: 1px solid var(--border);
@@ -129,3 +130,14 @@ footer a:hover { color: var(--text); }
 @media (max-width: 760px) {
   .legal h1 { font-size: 1.6rem; }
 }
+
+/* ===== Barrierefreiheit: Tastatur-Rahmen, Sprunglink, weniger Bewegung ===== */
+:focus-visible { outline: 2px solid #86a861; outline-offset: 2px; }
+#main:focus { outline: none; }
+.skip-link {
+  position: absolute; left: 16px; top: -200px; z-index: 1000;
+  padding: 10px 16px; border-radius: 999px; border: 1px solid var(--accent);
+  background: var(--card); color: var(--text); font-weight: 600; text-decoration: none;
+}
+.skip-link:focus { top: 16px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }

@@ -10,12 +10,14 @@
 <link rel="apple-touch-icon" href="../img/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="../style/fonts/inter.css">
 <link rel="stylesheet" href="../style/fonts/coral.css">
-<link rel="stylesheet" href="../style/start.css?v=8">
-<link rel="stylesheet" href="../style/start-coral.css?v=2" data-design="coral">
+<link rel="stylesheet" href="../style/start.css?v=9">
+<link rel="stylesheet" href="../style/start-coral.css?v=3" data-design="coral">
 <link rel="stylesheet" href="../style/lang-menu.css?v=3">
 <script src="../js/design-boot.js?v=3"></script>
 </head>
 <body class="legal-page">
+
+<a class="skip-link" href="#main" data-i18n="a11y.skip">Zum Inhalt springen</a>
 <!--
   VORLAGE – kein Ersatz fuer eine Rechtsberatung.
   Alle Stellen mit [BITTE AUSFUELLEN] vor der Veroeffentlichung durch echte Angaben ersetzen
@@ -28,7 +30,7 @@
 <button class="lang-switch" id="langSwitch" type="button" aria-haspopup="menu" aria-expanded="false" title="Sprache wechseln" data-i18n-title="lang.change"><img class="icon" src="../img/language.svg" alt=""><span data-lang-name>Deutsch</span><span class="caret" aria-hidden="true">▾</span></button>
 </div>
 
-<main class="legal-wrap">
+<main id="main" tabindex="-1" class="legal-wrap">
 <a class="legal-back" id="legalBack" href="index.html"><img class="icon" src="../img/back.svg" alt=""><span data-i18n="legal.back">Zurück</span></a>
 
 <!-- ================= DEUTSCH ================= -->
@@ -246,7 +248,7 @@
 </article>
 </main>
 
-<script src="../js/i18n.js?v=17"></script>
+<script src="../js/i18n.js?v=18"></script>
 <script>
   // Nur den Abschnitt in der aktuellen Sprache zeigen (Deutsch als Rueckfall)
   function showLegal() {

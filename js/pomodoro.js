@@ -146,9 +146,10 @@ function updatePageTimerState() {
 
 document.querySelectorAll("nav button").forEach(btn => {
   btn.onclick = () => {
-    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll("nav button").forEach(b => { b.classList.remove("active"); b.removeAttribute("aria-current"); });
     document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
     btn.classList.add("active");
+    btn.setAttribute("aria-current", "page");
     $(btn.dataset.page).classList.add("active");
     updatePageTimerState();
     if (btn.dataset.page === "stats") renderStats();
@@ -286,7 +287,22 @@ function applyWarmth(frac) {
     const [g, r] = vars[v];
     const c = g.map((x, i) => Math.round(x + (r[i] - x) * t));
     document.body.style.setProperty(v, `rgb(${c[0]},${c[1]},${c[2]})`);
+    if (v === "--accent") setOnAccent(c);
   }
+}
+
+// Original: Schrift auf Akzent-Flächen hell oder dunkel, je nachdem was mehr Kontrast gibt
+// (die Akzentfarbe wandert gegen Ende ins Rote). Coral hat dafür eigene Werte (tokens.css).
+const ON_ACCENT_DARK = [27, 33, 25];   // #1b2119
+function luminance(rgb) {
+  const [r, g, b] = rgb.map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function setOnAccent(rgb) {
+  if (design !== "original") { document.body.style.removeProperty("--on-accent"); return; }
+  const l = luminance(rgb);
+  const white = 1.05 / (l + 0.05), dark = (l + 0.05) / (luminance(ON_ACCENT_DARK) + 0.05);
+  document.body.style.setProperty("--on-accent", white >= dark ? "#fff" : "#1b2119");
 }
 
 // Ring wird mit der genauen Restzeit (inkl. Millisekunden) gezeichnet → läuft gleichmässig statt im Sekundentakt
@@ -316,12 +332,16 @@ function draw() {
   document.body.classList.toggle("pause", mode !== "focus");
   document.body.classList.toggle("overtime", !!over);
   if (!blinkTick) document.title = (running || over ? digits + " · " : "") + t("doc.title");
-  document.querySelectorAll(".modes button[data-mode]").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+  document.querySelectorAll(".modes button[data-mode]").forEach(b => {
+    b.classList.toggle("active", b.dataset.mode === mode);
+    b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+  });
   $("startBtn").textContent = t(over ? (mode === "focus" ? "btn.toBreak" : "btn.toFocus")
     : running ? "btn.pause" : (remaining < totalSec ? "btn.resume" : "btn.start"));
   // Während der Überzeit nach dem Fokus ist die Runde schon geschafft
   const doneDots = focusDone + (over && mode === "focus" ? 1 : 0);
   $("dots").innerHTML = Array.from({ length: settings.rounds }, (_, i) => `<div class="dot ${i < doneDots ? "done" : ""}"></div>`).join("");
+  $("dots").setAttribute("aria-label", t("a11y.rounds", { n: Math.min(doneDots, settings.rounds), r: settings.rounds }));
   $("cycleHint").textContent = t("cycle", { r: settings.rounds, f: fmtDur("focus"), s: fmtDur("short"), l: fmtDur("long") });
   drawLock();
   syncNativeNotify();
@@ -474,6 +494,18 @@ if (lockCan && !iosApp) {
   act("seekforward", null);
 }
 
+// Screenreader-Ansage (#srLive): nur bei Start, Pause und Phasenwechsel, nie im Sekundentakt.
+// Erst leeren, dann setzen, damit auch dieselbe Ansage zweimal hintereinander vorgelesen wird.
+let announceReady = false;   // beim Laden der Seite nichts ansagen
+let announceTimer = null;
+function announce(text) {
+  const el = $("srLive");
+  if (!el || !announceReady) return;
+  clearTimeout(announceTimer);
+  el.textContent = "";
+  announceTimer = setTimeout(() => { el.textContent = text; }, 100);
+}
+
 // Nach einer Fokus-Runde: kurze Pause, nach der letzten Runde des Zyklus die lange Pause
 function afterFocus() {
   focusDone++;
@@ -482,6 +514,7 @@ function afterFocus() {
 }
 
 function setMode(m) {
+  const changed = m !== mode;
   stop();
   recordOver();
   mode = m;
@@ -489,6 +522,8 @@ function setMode(m) {
   remaining = totalSec;
   saveTimer();
   draw();
+  // Nur bei echtem Wechsel (Reset oder geänderte Zeiten rufen setMode mit derselben Phase auf)
+  if (changed) announce(t("a11y.phase", { phase: t("mode." + m), time: fmt(remaining) }));
 }
 
 function stop() {
@@ -523,6 +558,7 @@ function start(end) {
   ringFrame = requestAnimationFrame(animateRing);
   if (!end) saveTimer();
   draw();
+  if (!end) announce(t("a11y.started", { phase: t("mode." + mode), time: fmt(remaining) }));
 }
 
 function pause() {
@@ -530,6 +566,7 @@ function pause() {
   remaining = Math.max(0, Math.round((endTime - Date.now()) / 1000));
   saveTimer();
   draw();
+  announce(t("a11y.paused", { time: fmt(remaining) }));
 }
 
 // Phase abgelaufen: speichern, Popup zeigen und die Überzeit mitzählen
@@ -649,6 +686,45 @@ function beep() {
   } catch {}
 }
 
+/* Dialoge (.modal): Fokus beim Öffnen hinein, Tab bleibt im Dialog, beim Schliessen zurück
+   auf den Auslöser. Auch von cloud.js (Konto-Dialog) verwendet. Esc regelt jeder Dialog selbst. */
+const modalStack = [];   // [{ modal, back }] – offene Dialoge, der letzte liegt oben
+function modalFocusables(modal) {
+  return [...modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+    .filter(el => el.getClientRects().length && !el.closest("[hidden]"));
+}
+function openModal(modal, first) {
+  if (!modalStack.some(m => m.modal === modal)) modalStack.push({ modal, back: document.activeElement });
+  modal.hidden = false;
+  (first || modalFocusables(modal)[0])?.focus();
+}
+function closeModal(modal) {
+  modal.hidden = true;
+  const i = modalStack.findIndex(m => m.modal === modal);
+  if (i < 0) return;
+  const top = i === modalStack.length - 1;
+  const { back } = modalStack.splice(i, 1)[0];
+  if (!top) return;   // darunter liegt noch ein Dialog: Fokus bleibt dort
+  if (modalStack.length) { modalFocusables(modalStack.at(-1).modal)[0]?.focus(); return; }
+  back?.focus?.();
+  // Auslöser nicht mehr erreichbar (z. B. in der geschlossenen Handy-Schublade): Hamburger bzw. Inhalt
+  if (back && document.activeElement !== back) {
+    const ham = $("hamburgerBtn");
+    (ham && ham.getClientRects().length ? ham : $("main"))?.focus({ preventScroll: true });
+  }
+}
+document.addEventListener("keydown", e => {
+  if (e.key !== "Tab" || !modalStack.length) return;
+  const { modal } = modalStack.at(-1);
+  if (modal.hidden) return;
+  const list = modalFocusables(modal);
+  if (!list.length) { e.preventDefault(); return; }
+  const first = list[0], last = list.at(-1);
+  if (!modal.contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+  else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+
 // Popup "Zeit ist um" – für Pomodoro, Timer und mehrere gleichzeitig abgelaufene Timer.
 // Ist die App nicht im Vordergrund (minimiert, anderer Tab, anderes Programm),
 // kommt zusätzlich eine System-Mitteilung (falls erlaubt).
@@ -659,8 +735,7 @@ function showTimeUp(lines) {
     li.textContent = line;
     list.append(li);
   }
-  $("timeUpModal").hidden = false;
-  $("timeUpOk").focus();
+  openModal($("timeUpModal"), $("timeUpOk"));
   navigator.vibrate?.([300, 150, 300]);
   if (document.hidden || !document.hasFocus()) {
     window.fokusApp?.timeUp();   // Windows-App: Fenster nach vorne holen
@@ -707,7 +782,7 @@ function systemNotify(lines) {
     navigator.serviceWorker?.ready.then(reg => reg.showNotification(t("done.title"), opts)).catch(() => {});
   }
 }
-const closeTimeUp = () => { $("timeUpModal").hidden = true; $("timeUpList").replaceChildren(); stopBlink(); };
+const closeTimeUp = () => { closeModal($("timeUpModal")); $("timeUpList").replaceChildren(); stopBlink(); };
 $("timeUpOk").onclick = closeTimeUp;
 $("timeUpModal").onclick = e => { if (e.target === $("timeUpModal")) closeTimeUp(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("timeUpModal").hidden) closeTimeUp(); });
@@ -780,7 +855,10 @@ function showSteppers() {
     if (secInput) secInput.value = String(settings[key + "Sec"] || 0).padStart(2, "0");
   });
   const current = `${settings.focus},${settings.short},${settings.long}`;
-  document.querySelectorAll(".presets button").forEach(b => b.classList.toggle("active", b.dataset.preset === current));
+  document.querySelectorAll(".presets button").forEach(b => {
+    b.classList.toggle("active", b.dataset.preset === current);
+    b.setAttribute("aria-pressed", String(b.dataset.preset === current));
+  });
 }
 
 function commitKey(key) {
@@ -885,7 +963,10 @@ function renderChart(days) {
   const key = { days: "stats.chart", weeks: "stats.chartWeeks", months: "stats.chartMonths" }[chartRange];
   $("chartTitle").dataset.i18n = key;
   $("chartTitle").textContent = t(key);
-  $("chartRange").querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.range === chartRange));
+  $("chartRange").querySelectorAll("button").forEach(b => {
+    b.classList.toggle("active", b.dataset.range === chartRange);
+    b.setAttribute("aria-pressed", String(b.dataset.range === chartRange));
+  });
   const bars = chartBuckets(days);
   const max = Math.max(...bars.map(d => d.val), chartRange === "days" ? 1 : 0.1);
   $("chart").classList.toggle("dense", bars.length > 7);
@@ -1048,8 +1129,8 @@ function renderQuoteList() {
     : quoteBatch.map(id => all.find(q => q.id === id)).filter(Boolean);
   $("quoteList").innerHTML = list.length ? list.map(q => `
     <div class="q">
-      <button class="fav ${favs.includes(q.id) ? "on" : ""}" data-id="${q.id}" title="${esc(t("q.fav"))}">${favs.includes(q.id) ? "★" : "☆"}</button>
-      ${q.custom ? `<button class="qdel" data-id="${q.id}" title="${esc(t("q.delOwn"))}" aria-label="${esc(t("btn.delete"))}">✕</button>` : ""}
+      <button type="button" class="fav ${favs.includes(q.id) ? "on" : ""}" data-id="${q.id}" title="${esc(t("q.fav"))}" aria-label="${esc(t("q.fav"))}" aria-pressed="${favs.includes(q.id)}">${favs.includes(q.id) ? "★" : "☆"}</button>
+      ${q.custom ? `<button type="button" class="qdel" data-id="${q.id}" title="${esc(t("q.delOwn"))}" aria-label="${esc(t("a11y.item", { action: t("btn.delete"), name: q.t }))}">✕</button>` : ""}
       ${esc(wrapQuote(q.t))}<small>– ${esc(q.a)}</small>
     </div>`).join("") : `<p style="color:var(--muted)">${esc(t("q.noFavs"))}</p>`;
   $("quoteList").querySelectorAll(".fav").forEach(b => b.onclick = () => {
@@ -1057,6 +1138,8 @@ function renderQuoteList() {
     favs = favs.includes(id) ? favs.filter(f => f !== id) : [...favs, id];
     save("pomo_favs", favs);
     renderQuoteList();
+    // Liste wird neu gezeichnet: Fokus auf denselben Stern zurück (falls noch sichtbar)
+    $("quoteList").querySelector(`.fav[data-id="${id}"]`)?.focus();
   });
   $("quoteList").querySelectorAll(".qdel").forEach(b => b.onclick = () => {
     const id = b.dataset.id;
@@ -1081,23 +1164,29 @@ $("quoteAddForm").onsubmit = e => {
   renderQuoteList();
 };
 
+function markFilter() {
+  document.querySelectorAll(".chips button[data-filter]").forEach(x => {
+    x.classList.toggle("active", x.dataset.filter === filter);
+    x.setAttribute("aria-pressed", String(x.dataset.filter === filter));
+  });
+}
 document.querySelectorAll(".chips button[data-filter]").forEach(b => b.onclick = () => {
-  document.querySelectorAll(".chips button[data-filter]").forEach(x => x.classList.remove("active"));
-  b.classList.add("active"); filter = b.dataset.filter; renderQuoteList();
+  filter = b.dataset.filter; markFilter(); renderQuoteList();
 });
 $("nextQuote").onclick = showQuote;
 $("shuffleQuotes").onclick = () => {
   shuffleQuoteBatch();
   filter = "all";
-  document.querySelectorAll(".chips button[data-filter]").forEach(x => x.classList.toggle("active", x.dataset.filter === "all"));
+  markFilter();
   renderQuoteList();
 };
 
 // Umschalten zwischen den drei Zitat-Arten auf der einen Zitate-Seite
 document.querySelectorAll(".qtabs button").forEach(b => b.onclick = () => {
-  document.querySelectorAll(".qtabs button").forEach(x => x.classList.remove("active"));
+  document.querySelectorAll(".qtabs button").forEach(x => { x.classList.remove("active"); x.setAttribute("aria-pressed", "false"); });
   document.querySelectorAll(".qview").forEach(v => v.classList.remove("active"));
   b.classList.add("active");
+  b.setAttribute("aria-pressed", "true");
   $("qview-" + b.dataset.qtab).classList.add("active");
 });
 
@@ -1204,8 +1293,8 @@ function renderTodos() {
         <label><input type="checkbox" ${td.done ? "checked" : ""}><span>${esc(td.text)}</span></label>
         ${todoTime(td)}
         ${dueBadge(td)}
-        ${td.done ? "" : `<button class="todo-focus" title="${esc(t("todo.focus"))}" aria-label="${esc(t("todo.focus"))}">▶</button>`}
-        <button class="todo-del" title="${esc(t("btn.delete"))}" aria-label="${esc(t("btn.delete"))}">✕</button>
+        ${td.done ? "" : `<button type="button" class="todo-focus" title="${esc(t("todo.focus"))}" aria-label="${esc(t("a11y.item", { action: t("todo.focus"), name: td.text }))}">▶</button>`}
+        <button type="button" class="todo-del" title="${esc(t("btn.delete"))}" aria-label="${esc(t("a11y.item", { action: t("btn.delete"), name: td.text }))}">✕</button>
       </li>`).join("")
     : `<li class="empty">${esc(t("todo.empty"))}</li>`;
   $("todoList").querySelectorAll("li[data-id]").forEach(li => {
@@ -1249,6 +1338,10 @@ function renderToday() {
   $("goalVal").textContent = goal;
   $("goalCount").textContent = `${todays.length} / ${goal}`;
   $("goalFill").style.width = Math.min(100, todays.length / goal * 100) + "%";
+  const bar = $("goalBar");
+  bar.setAttribute("aria-valuemax", goal);
+  bar.setAttribute("aria-valuenow", Math.min(todays.length, goal));
+  bar.setAttribute("aria-valuetext", t("a11y.goalText", { n: todays.length, g: goal }));
 }
 
 $("goalMinus").onclick = () => { settings.goal = Math.max((settings.goal || 4) - 1, 1); save("pomo_settings", settings); renderToday(); };
@@ -1384,7 +1477,7 @@ function renderClockList(type) {
     const laps = c.laps || [];
     return `
       <li class="clock-item ${timer ? "is-timer" : "is-watch"} ${c.start ? "running" : ""} ${clockDone(c) ? "done" : ""} ${c.id === zenClockId ? "zen-target" : ""}" data-id="${c.id}">
-        <button class="clock-zen" type="button" title="${esc(t("clocks.max"))}" aria-label="${esc(t("clocks.max"))}"><img class="icon" src="../img/expand.svg" alt=""></button>
+        <button class="clock-zen" type="button" title="${esc(t("clocks.max"))}" aria-label="${esc(t("a11y.item", { action: t("clocks.max"), name: c.name }))}"><img class="icon" src="../img/expand.svg" alt=""></button>
         <div class="clock-zen-name">${esc(c.name)}</div>
         ${timer ? `<div class="modes clock-presets">${CLOCK_PRESETS.map(sec => `<button type="button" data-sec="${sec}" class="${c.dur === sec ? "active" : ""}">${esc(sec < 60 ? t("dur.sec", { n: sec }) : t("dur.min", { n: sec / 60 }))}</button>`).join("")}</div>` : ""}
         <div class="ring-wrap ${timer && idle ? "an-off" : ""}">
@@ -1409,7 +1502,7 @@ function renderClockList(type) {
         <div class="subject-row clock-name-row">
           <label for="clockName${c.id}">${esc(t("clocks.name"))}</label>
           <input class="clock-name" id="clockName${c.id}" type="text" maxlength="40" value="${esc(c.name)}">
-          <button class="todo-del clock-del" type="button" title="${esc(t("btn.delete"))}" aria-label="${esc(t("btn.delete"))}">✕</button>
+          <button class="todo-del clock-del" type="button" title="${esc(t("btn.delete"))}" aria-label="${esc(t("a11y.item", { action: t("btn.delete"), name: c.name }))}">✕</button>
         </div>
       </li>`;
   }).join("") : `<li class="empty">${esc(t(emptyKey))}</li>`;
@@ -1465,12 +1558,25 @@ function setTimerTab(id) {
     const on = b.dataset.ttab === id;
     b.classList.toggle("active", on);
     b.setAttribute("aria-selected", String(on));
+    b.tabIndex = on ? 0 : -1;   // nur der gewählte Reiter ist per Tab erreichbar, die anderen per Pfeiltaste
   });
   document.querySelectorAll(".tview").forEach(v => v.classList.toggle("active", v.id === id));
   document.body.classList.toggle("tab-pomodoro", id === "timerCanvas");
   try { localStorage.setItem(TTAB_KEY, id); } catch {}
 }
 document.querySelectorAll(".ttabs button").forEach(b => b.onclick = () => setTimerTab(b.dataset.ttab));
+// Pfeil links/rechts (sowie Pos1/Ende) wechseln den Reiter, wie bei Tabs üblich
+document.querySelector(".ttabs").addEventListener("keydown", e => {
+  const tabs = [...document.querySelectorAll(".ttabs button")];
+  const i = tabs.indexOf(document.activeElement);
+  if (i < 0) return;
+  const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+  if (next === undefined) return;
+  e.preventDefault();
+  const b = tabs[(next + tabs.length) % tabs.length];
+  setTimerTab(b.dataset.ttab);
+  b.focus();
+});
 let savedTimerTab = null;
 try { savedTimerTab = localStorage.getItem(TTAB_KEY); } catch {}
 setTimerTab(savedTimerTab || "timerCanvas");
@@ -1515,17 +1621,22 @@ function renderMenuEdit() {
         </span>
       </li>`;
   }).join("");
+  // Die Liste wird nach jeder Änderung neu gezeichnet: Fokus auf das passende neue Element setzen
   $("menuEditList").querySelectorAll("input").forEach(cb => cb.onchange = () => {
-    menuCfg[+cb.dataset.i].visible = cb.checked; saveMenu();
+    const i = +cb.dataset.i;
+    menuCfg[i].visible = cb.checked; saveMenu();
+    $("menuEditList").querySelector(`input[data-i="${i}"]`)?.focus();
   });
   $("menuEditList").querySelectorAll("[data-move]").forEach(btn => btn.onclick = () => {
-    const i = +btn.dataset.i, j = i + +btn.dataset.move;
+    const i = +btn.dataset.i, d = +btn.dataset.move, j = i + d;
     [menuCfg[i], menuCfg[j]] = [menuCfg[j], menuCfg[i]]; saveMenu();
+    const list = $("menuEditList");
+    (list.querySelector(`[data-move="${d}"][data-i="${j}"]:not([disabled])`) || list.querySelector(`[data-move="${-d}"][data-i="${j}"]`))?.focus();
   });
 }
 
-const closeMenuModal = () => { $("menuModal").hidden = true; };
-$("menuEditBtn").onclick = () => { renderMenuEdit(); $("menuModal").hidden = false; };
+const closeMenuModal = () => { closeModal($("menuModal")); };
+$("menuEditBtn").onclick = () => { renderMenuEdit(); openModal($("menuModal"), $("menuEditList").querySelector("input:not([disabled])")); };
 $("menuDone").onclick = closeMenuModal;
 $("menuModal").onclick = e => { if (e.target === $("menuModal")) closeMenuModal(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("menuModal").hidden) closeMenuModal(); });
@@ -3358,6 +3469,7 @@ clockCheckDone(true);
 renderClocks();
 renderToday();
 showTimerQuote();
+announceReady = true;
 
 // Änderungen von anderen Geräten gleich anzeigen (Live-Sync, siehe cloud.js).
 // Keys ohne Eintrag hier (Design, Layout, Zitate …) laden die Seite neu.

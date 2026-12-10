@@ -47,6 +47,7 @@ ueber Supabase zwischen Geraeten ab. Derselbe Code laeuft als **Webseite**, als 
 - Konto direkt in der App loeschen (samt Cloud-Daten; lokale Daten auf Wunsch behalten)
 - Datenschutzerklaerung und Impressum als eigene Seite (`pages/datenschutz.html`, 5 Sprachen),
   online unter https://namir1234.github.io/Podomoro-Timer/pages/datenschutz.html
+- Barrierefrei: ganz per Tastatur bedienbar, sichtbarer Fokus, Screenreader-Ansagen, guter Kontrast
 - Deutsch, Englisch, Franzoesisch, Italienisch, Ungarisch; zwei Designs (Coral, Original)
 
 </details>

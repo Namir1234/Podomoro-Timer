@@ -412,8 +412,14 @@ const cloud = (() => {
   function initUi() {
     const modal = el("accountModal");
     if (!modal) return;
-    const open = () => { setMsg(""); showResend(false); showChange(null); renderAccount(); modal.hidden = false; (user ? el("accountClose") : el("accountEmail")).focus(); };
-    const close = () => { modal.hidden = true; };
+    // openModal/closeModal aus pomodoro.js: Fokus im Dialog halten und danach zurück zum Konto-Knopf
+    const open = () => {
+      setMsg(""); showResend(false); showChange(null); renderAccount();
+      const first = user ? el("accountClose") : el("accountEmail");
+      if (typeof openModal === "function") openModal(modal, first);
+      else { modal.hidden = false; first.focus(); }
+    };
+    const close = () => { if (typeof closeModal === "function") closeModal(modal); else modal.hidden = true; };
     const creds = () => [el("accountEmail").value.trim(), el("accountPassword").value];
 
     el("accountBtn").hidden = false;

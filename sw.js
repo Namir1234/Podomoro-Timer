@@ -1,4 +1,4 @@
-const CACHE_NAME = "fokus-cache-v49";
+const CACHE_NAME = "fokus-cache-v50";
 
 const ASSETS = [
   "./",

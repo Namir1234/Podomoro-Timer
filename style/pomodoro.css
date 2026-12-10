@@ -406,7 +406,8 @@ h2 .icon { width: 18px; height: 18px; margin-right: var(--space-xs); opacity: .8
   background: transparent; border: 0; border-radius: var(--radius-input); color: var(--text); cursor: text;
 }
 .clock-set-val:hover { background: var(--inset); }
-.clock-set-val:focus { background: var(--inset); box-shadow: var(--press-groove); outline: none; }
+.clock-set-val:focus { background: var(--inset); box-shadow: var(--press-groove); }
+.clock-set-val:focus:not(:focus-visible) { outline: none; }
 .clock-name-row .clock-name { flex: 1; min-width: 0; }
 .clock-name-row .clock-del { flex-shrink: 0; }
 .clock-item .controls { flex-wrap: wrap; }
