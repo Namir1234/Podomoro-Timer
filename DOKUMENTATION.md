@@ -4,7 +4,7 @@ Stand: 10. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Ti
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (128 Commits,
+Die Chronik weiter unten ist aus der Git-Historie erstellt (129 Commits,
 6. Oktober bis 10. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
@@ -17,7 +17,7 @@ Online unter **https://namir1234.github.io/Podomoro-Timer/** (GitHub Pages, Bran
 | Plattform | Technik | Start |
 | --- | --- | --- |
 | Web / PWA | HTML, CSS, JavaScript, Service Worker | `pages/index.html` öffnen |
-| Windows | Electron (eigenes `app://`-Protokoll) | `npm start`, Installer mit `npm run dist:win` |
+| Windows | Electron (eigenes `app://`-Protokoll) | `npm start`, Installer mit `npm run dist:win`, Release mit `npm run release:win` |
 | iOS | Capacitor + Xcode | `npm run ios:sync`, dann `npm run ios:open` (Mac nötig) |
 
 Daten liegen lokal im `localStorage` (Keys `pomo_*`). Optional meldet man sich
@@ -83,6 +83,11 @@ an und gleicht sie über **Supabase** zwischen Geräten ab.
   `pages/datenschutz.html` in allen 5 Sprachen (Deutsch massgeblich), verlinkt im
   Footer der Startseite, in der Seitenleiste und im Konto-Dialog; öffentlich unter
   https://namir1234.github.io/Podomoro-Timer/pages/datenschutz.html
+- Automatische Updates der installierten Windows-App (electron-updater über
+  GitHub Releases): sucht 10 s nach dem Start und alle 6 h, lädt im Hintergrund
+  und fragt dann „Update bereit – Neu starten / Später“ (einmal pro Version);
+  läuft ein Timer, wird erst beim Beenden installiert. Die portable `.exe`
+  wird nicht aktualisiert
 - Live-Sync zwischen Geräten (Supabase Realtime): Eine auf dem Laptop
   gestartete Session läuft auf dem Handy sofort mit und lässt sich dort
   pausieren, überspringen oder zurücksetzen; To-dos, Uhren und Statistik
@@ -1057,7 +1062,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 
 | Zeit | Hash | Commit | Branch | Umfang |
 | --- | --- | --- | --- | --- |
-| 19:55 | (dieser Commit) | Datenschutzerklaerung und Impressum als eigene Seite | claude/project-thread-1ieqwc | 13, +431 / −24 |
+| 19:47 | `c6b54ed` | Datenschutzerklaerung und Impressum als eigene Seite | claude/project-thread-1ieqwc | 13, +431 / −24 |
 
 - Warum: Pflicht für den App Store (Datenschutz-URL) und nach DSGVO bzw. Schweizer DSG
   (Informationspflicht, Impressum). Aufgabe 2 aus `TODO.md`.
@@ -1077,6 +1082,32 @@ aufräumen, vorzeigbar machen, ausbauen).
     Korrekturrunde.
 - Gepusht nach `origin/claude/project-thread-1ieqwc` (nicht `main`).
 
+### Phase 25 – Automatische Updates für Windows (10. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 19:57 | (dieser Commit) | Windows-Auto-Update mit electron-updater ueber GitHub Releases | claude/project-thread-m5b5i4 | 7, +211 / −23 |
+
+- Warum: Bisher mussten Windows-Nutzer jede neue Version selbst herunterladen und
+  installieren. Aufgabe 3 aus `TODO.md`.
+  - Neue Abhängigkeit `electron-updater` (^6.8.11).
+  - `package.json`: `build.publish` auf GitHub (`Namir1234/Podomoro-Timer`,
+    `releaseType: draft`). Dateinamen ohne Leerzeichen (`Fokus-Setup-${version}.exe`,
+    `Fokus-${version}-portable.exe`), damit sie zu den Einträgen in `latest.yml`
+    passen. Neues Skript `release:win` (`electron-builder --win --publish always`,
+    braucht `GH_TOKEN`); `dist:win` lädt mit `--publish never` nichts hoch.
+  - Neue Datei `electron/updater.js`: läuft nur in der gepackten, installierten
+    Windows-App (NSIS), nicht in der portablen `.exe` und nicht beim Entwickeln.
+    Erste Prüfung 10 s nach dem Start, danach alle 6 h; Download im Hintergrund;
+    Fehler (offline, kein Release) nur in der Konsole. Danach Dialog „Update bereit“
+    mit „Neu starten“ / „Später“, einmal pro Version. Läuft ein Timer, kommt kein
+    Dialog – das Update wird beim Beenden installiert.
+  - `electron/main.js` startet den Updater nach `createWindow`.
+  - README: neue Dateinamen, Update-Verhalten und Ablauf für ein Release.
+  - Keine Web-Dateien geändert – darum kein neuer `CACHE_NAME`. Kein Release erstellt.
+  - Test: `npm test` (Build + Electron-Smoke-Test) – grün, Prüfer bestanden.
+- Gepusht nach `origin/claude/project-thread-m5b5i4` (nicht `main`).
+
 ---
 
 ## 4. Zahlen
@@ -1084,7 +1115,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | | |
 | --- | --- |
 | Zeitraum | 6. Oktober – 10. Dezember 2026 |
-| Commits | 128 (davon 2 Merges) |
+| Commits | 129 (davon 2 Merges) |
 | Aktive Tage | 16 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
@@ -1136,6 +1167,15 @@ aufräumen, vorzeigbar machen, ausbauen).
   Mitteilung kommen (läuft kein Code). Dafür bräuchte es Web-Push über einen
   Server (z.B. Supabase Edge Function).
 - Die Windows-`.exe` ist nicht signiert (SmartScreen-Warnung beim ersten Start).
+  Daran ändern auch die Auto-Updates nichts; ein Code-Signing-Zertifikat wäre
+  optional, kostet aber Geld.
+- Auto-Update Windows: Das erste Release macht Namir selbst – `version` in
+  `package.json` hochzählen, `GH_TOKEN` setzen, `npm run release:win`, dann den
+  Draft auf GitHub prüfen und veröffentlichen. Bestehende Installationen von 1.1.0
+  haben noch keinen Updater und müssen einmal von Hand aktualisiert werden. Der
+  ganze Ablauf (Prüfen, Download, Dialog, Installation beim Beenden) ist auf
+  Windows noch nicht getestet. Das Repo muss öffentlich bleiben, sonst finden die
+  Apps die Releases nicht. Die portable `.exe` bekommt keine Updates.
 - Branches: Am 9. November aufgeräumt (siehe Phase 16). Übrig sind `main`,
   der Arbeitsbranch `claude/app-website-next-steps-…` sowie lokal
   `hallmark-coral`/`hallmark-test` – deren Ordner (`Podomoro-Timer-coral`,

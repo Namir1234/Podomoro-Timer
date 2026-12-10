@@ -8,7 +8,8 @@
   "scripts": {
     "build": "node tools/build-app.mjs",
     "start": "npm run build && electron .",
-    "dist:win": "npm run build && electron-builder --win",
+    "dist:win": "npm run build && electron-builder --win --publish never",
+    "release:win": "npm run build && electron-builder --win --publish always",
     "ios:sync": "npm run build && cap sync ios",
     "ios:open": "cap open ios",
     "test": "npm run build && electron tools/smoke-test.js",
@@ -17,7 +18,8 @@
   },
   "dependencies": {
     "@capacitor/core": "^7.4.4",
-    "@capacitor/ios": "^7.4.4"
+    "@capacitor/ios": "^7.4.4",
+    "electron-updater": "^6.8.11"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.4",
@@ -35,6 +37,14 @@
     "directories": {
       "output": "release"
     },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Namir1234",
+        "repo": "Podomoro-Timer",
+        "releaseType": "draft"
+      }
+    ],
     "win": {
       "target": [
         "nsis",
@@ -45,7 +55,11 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "shortcutName": "Fokus"
+      "shortcutName": "Fokus",
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable.${ext}"
     }
   },
   "allowScripts": {

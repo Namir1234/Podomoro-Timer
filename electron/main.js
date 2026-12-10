@@ -174,6 +174,9 @@ if (!app.requestSingleInstanceLock()) {
 
     hauptfenster = createWindow();
 
+    // Updates ueber GitHub-Releases (nur installierte Windows-App, siehe updater.js)
+    require("./updater").starteAutoUpdate({ timerLaeuft: () => timerLaeuft });
+
     app.on("activate", () => {
       if (BrowserWindow.getAllWindows().length === 0) hauptfenster = createWindow();
     });

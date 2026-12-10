@@ -188,11 +188,31 @@ abgeglichen.
 ```
 npm start        # App starten
 npm test         # prueft, dass die Oberflaeche wirklich rendert
-npm run dist:win # Installer und portable .exe nach release/
+npm run dist:win # Installer und portable .exe nach release/ (ohne Upload)
+npm run release:win # baut und laedt als Draft-Release auf GitHub hoch
 ```
 
-`release/Fokus Setup 1.1.0.exe` installiert die App, `release/Fokus 1.1.0.exe`
+`release/Fokus-Setup-1.1.0.exe` installiert die App, `release/Fokus-1.1.0-portable.exe`
 laeuft ohne Installation.
+
+**Automatische Updates:** Die installierte App (`Fokus-Setup-…exe`) sucht
+10 Sekunden nach dem Start und danach alle 6 Stunden auf GitHub Releases nach
+einer neuen Version und laedt sie im Hintergrund. Danach fragt sie „Update
+bereit – Neu starten / Spaeter“ (einmal pro Version). Laeuft gerade ein Timer,
+kommt keine Frage; das Update wird dann beim Beenden installiert. Die portable
+`.exe` bekommt keine Updates – sie muss von Hand neu heruntergeladen werden.
+
+**Neues Release veroeffentlichen:**
+
+1. `version` in `package.json` hochzaehlen (z. B. `1.1.0` → `1.2.0`).
+2. Ein GitHub-Token mit Schreibrecht aufs Repo setzen:
+   `set GH_TOKEN=…` (Windows-cmd) bzw. `export GH_TOKEN=…`.
+3. `npm run release:win` – baut Installer, portable `.exe` und `latest.yml`
+   und laedt sie als **Draft** auf GitHub hoch.
+4. Auf GitHub unter *Releases* den Draft pruefen und veroeffentlichen. Erst
+   dann sehen ihn die installierten Apps.
+
+Das Repo muss oeffentlich bleiben, sonst finden die Apps die Releases nicht.
 
 Die Seiten werden ueber ein eigenes `app://`-Protokoll ausgeliefert, nicht
 ueber `file://`. Das gibt der App einen festen Origin, damit der
@@ -202,6 +222,8 @@ ueber `file://`. Das gibt der App einen festen Origin, damit der
 > Die `.exe` ist nicht signiert. Windows SmartScreen zeigt darum beim ersten
 > Start eine Warnung; ueber „Weitere Informationen“ → „Trotzdem ausfuehren“
 > laesst sie sich starten.
+> Auch Updates aendern daran nichts: ohne Code-Signing-Zertifikat (kostet
+> Geld) bleibt die Warnung.
 
 </details>
 
