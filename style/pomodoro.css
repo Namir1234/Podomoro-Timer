@@ -295,6 +295,25 @@ input::placeholder { color: var(--muted); }
 .toggle input:focus-visible + .switch { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .toggle input:checked + .switch { background: var(--accent); border-color: var(--accent); }
 .toggle input:checked + .switch::after { transform: translateX(20px); background: var(--on-accent); }
+
+/* Hintergrundgeraeusch: Auswahl, Vorhoeren, Lautstaerke */
+.noise-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); margin-top: var(--space-md); font-size: var(--text-sm); }
+.noise-row + .noise-row { margin-top: var(--space-xs); }
+.noise-row label { white-space: nowrap; }
+.noise-row select { flex: 1 1 8rem; min-width: 0; width: auto; }
+.noise-row[hidden] { display: none; }
+.noise-row input[type="range"] { flex: 1 1 8rem; min-width: 0; width: auto; padding: 0; border: 0; background: transparent; accent-color: var(--accent); cursor: pointer; height: 24px; }
+.noise-row input[type="range"]:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.noise-preview {
+  flex-shrink: 0; min-height: 36px; padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--border); background: transparent;
+  color: var(--text); border-radius: var(--radius-input); cursor: pointer; font: inherit; font-weight: 500;
+  transition: border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.noise-preview:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.noise-preview:active:not(:disabled) { background: var(--hover); }
+.noise-preview[aria-pressed="true"] { border-color: var(--accent); background: var(--hover); }
+.noise-preview:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.noise-preview:disabled { opacity: .5; cursor: not-allowed; }
 .hint { color: var(--muted); font-size: var(--text-sm); margin-top: var(--space-sm); line-height: 1.5; }
 
 /* ===== Statistik: Zahlen wie auf einem Flaschenetikett, durch Linien getrennt ===== */

@@ -18,6 +18,8 @@ function befundErheben() {
     legalAnzahl: legal.length,
     zeit: zeit ? zeit.textContent.trim().split("\n")[0].trim() : null,
     menue: document.querySelectorAll(".sidebar nav button").length,
+    // Hintergrundgeraeusch: Auswahl mit allen Sorten (Aus, Regen, Cafe, Rauschen, Ticken)
+    noiseOptionen: document.querySelectorAll("#setNoise option").length,
     // Schrift des aktiven Designs (Coral: General Sans, Original: Inter)
     schrift: getComputedStyle(document.body).fontFamily.split(",")[0].trim().replace(/["']/g, ""),
     schriftGeladen: (() => {

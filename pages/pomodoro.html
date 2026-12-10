@@ -138,6 +138,22 @@
       </div>
       <label class="toggle"><input type="checkbox" id="setSeconds"><span class="switch"></span><span data-i18n="toggle.seconds">Sekunden einstellen</span></label>
       <label class="toggle"><input type="checkbox" id="setSound"><span class="switch"></span><span data-i18n="toggle.sound">Ton am Ende</span></label>
+      <div class="noise-row">
+        <label for="setNoise" data-i18n="noise.label">Hintergrundgeräusch</label>
+        <select id="setNoise">
+          <option value="off" data-i18n="noise.off">Aus</option>
+          <option value="rain" data-i18n="noise.rain">Regen</option>
+          <option value="cafe" data-i18n="noise.cafe">Café</option>
+          <option value="white" data-i18n="noise.white">Weisses Rauschen</option>
+          <option value="tick" data-i18n="noise.tick">Uhr-Ticken</option>
+        </select>
+        <button type="button" id="noisePreview" class="noise-preview" aria-pressed="false" data-i18n="noise.preview">Vorhören</button>
+      </div>
+      <div class="noise-row" id="noiseVolRow">
+        <label for="setNoiseVol" data-i18n="noise.vol">Lautstärke</label>
+        <input type="range" id="setNoiseVol" min="0" max="100" step="5">
+      </div>
+      <p class="hint" data-i18n="noise.hint">Läuft nur während der Fokuszeit.</p>
       <label class="toggle"><input type="checkbox" id="setAutoBreak"><span class="switch"></span><span data-i18n="toggle.autoBreak">Pausen automatisch starten</span></label>
       <label class="toggle"><input type="checkbox" id="setAutoFocus"><span class="switch"></span><span data-i18n="toggle.autoFocus">Fokus automatisch starten</span></label>
       <label class="toggle"><input type="checkbox" id="setNotify"><span class="switch"></span><span data-i18n="toggle.notify">Mitteilung im Hintergrund</span></label>

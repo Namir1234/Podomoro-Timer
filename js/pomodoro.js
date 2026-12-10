@@ -112,7 +112,7 @@ function authorText(q) {
 const monkAuthor = q => `${q.a} (${[q.r, ...noteText(q.n)].join(", ")})`;
 const wrapQuote = s => t("q.wrap", { t: s });
 
-const DEFAULTS = { focus: 25, focusSec: 0, short: 5, shortSec: 0, long: 15, longSec: 0, rounds: 4, sound: 1, notify: 1, autoBreak: 0, autoFocus: 0, useSeconds: false, goal: 4 };
+const DEFAULTS = { focus: 25, focusSec: 0, short: 5, shortSec: 0, long: 15, longSec: 0, rounds: 4, sound: 1, notify: 1, autoBreak: 0, autoFocus: 0, useSeconds: false, goal: 4, noise: "off", noiseVol: 40 };
 const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
 // cloud.push lädt die Änderung hoch, wenn jemand angemeldet ist (sonst passiert nichts).
 // Nach dem Löschen des Kontos ohne "Daten behalten" (cloud.wiping) wird nichts mehr
@@ -565,6 +565,7 @@ function stop() {
   clearInterval(tick);
   clearTimeout(endTimer);
   cancelAnimationFrame(ringFrame);
+  if (!noisePreviewTimer) noiseStop();   // laufendes Vorhoeren endet von selbst
 }
 
 // Ein einzelner Timeout genau aufs Ende: Im Hintergrund drosselt der Browser setInterval
@@ -593,6 +594,7 @@ function start(end) {
   if (!end) saveTimer();
   draw();
   if (!end) announce(t("a11y.started", { phase: t("mode." + mode), time: fmt(remaining) }));
+  noiseSync();
 }
 
 function pause() {
@@ -734,6 +736,138 @@ function beep() {
       o.start(ctx.currentTime + delay); o.stop(ctx.currentTime + delay + 0.18);
     });
   } catch {}
+}
+
+/* Hintergrundgeraeusch waehrend der Fokuszeit: alles mit Web Audio erzeugt, keine Audiodateien.
+   Jede Sorte ist ein kurzer, nahtlos geloopter Puffer plus Filter. Laeuft nur, solange der
+   Timer in der Fokusphase laeuft (noiseSync), oder 4 s zum Vorhoeren in den Einstellungen. */
+const NOISE_KINDS = ["off", "rain", "cafe", "white", "tick"];
+const NOISE_TRIM = { rain: 1, cafe: 2, white: 0.45, tick: 1.4 };   // Sorten etwa gleich laut
+const noiseBuffers = {};
+let noiseSrc = null, noiseGain = null, noiseKind = null, noisePreviewTimer = null;
+
+// Auf Spitze 1 bringen
+function normalize(data) {
+  let peak = 0;
+  for (let i = 0; i < data.length; i++) peak = Math.max(peak, Math.abs(data[i]));
+  for (let i = 0; i < data.length; i++) data[i] /= peak || 1;
+}
+
+// Brown-Rauschen (weich, tief)
+function brownNoise(data) {
+  let last = 0;
+  for (let i = 0; i < data.length; i++) data[i] = last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+  normalize(data);
+}
+
+// Pink-Rauschen (rauschend wie Regen; Naeherung nach Paul Kellet)
+function pinkNoise(data) {
+  let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+  for (let i = 0; i < data.length; i++) {
+    const w = Math.random() * 2 - 1;
+    b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759;
+    b2 = 0.96900 * b2 + w * 0.1538520; b3 = 0.86650 * b3 + w * 0.3104856;
+    b4 = 0.55000 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.0168980;
+    data[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362;
+    b6 = w * 0.115926;
+  }
+  normalize(data);
+}
+
+// Puffer je Sorte einmal erzeugen und merken
+function noiseBuffer(kind) {
+  if (noiseBuffers[kind]) return noiseBuffers[kind];
+  const ctx = audioCtx, rate = ctx.sampleRate;
+  const len = Math.round(rate * (kind === "tick" ? 1 : 3));
+  const buf = ctx.createBuffer(1, len, rate);
+  const data = buf.getChannelData(0);
+  if (kind === "tick") {
+    // 5 ms Klick am Anfang (abklingender Sinus), danach Stille → einmal pro Sekunde
+    const n = Math.round(rate * 0.005);
+    for (let i = 0; i < n; i++) data[i] = Math.sin(2 * Math.PI * 1500 * i / rate) * Math.exp(-i / (n / 5));
+  } else {
+    // Etwas laenger erzeugen und das Ueberstehende in den Anfang ueberblenden:
+    // so geht das Pufferende nahtlos in den Anfang ueber, beim Loopen knackt nichts.
+    const fade = Math.round(rate * 0.05);
+    const raw = new Float32Array(len + fade);
+    if (kind === "white") for (let i = 0; i < raw.length; i++) raw[i] = Math.random() * 2 - 1;
+    else if (kind === "rain") pinkNoise(raw);
+    else brownNoise(raw);
+    for (let i = 0; i < len; i++) data[i] = raw[i];
+    for (let i = 0; i < fade; i++) { const w = i / fade; data[i] = raw[i] * w + raw[len + i] * (1 - w); }
+  }
+  return (noiseBuffers[kind] = buf);
+}
+
+function noiseLevel(kind = noiseKind) {
+  return (Math.max(0, Math.min(100, +settings.noiseVol || 0)) / 100) ** 2 * 0.4 * (NOISE_TRIM[kind] || 1);
+}
+
+function noisePlay(kind) {
+  noiseStop(true);
+  if (!NOISE_KINDS.includes(kind) || kind === "off") return;
+  try {
+    unlockAudio();
+    const ctx = audioCtx, now = ctx.currentTime;
+    const src = ctx.createBufferSource(), gain = ctx.createGain();
+    src.buffer = noiseBuffer(kind);
+    src.loop = true;
+    let node = src;
+    const filter = (type, freq, q) => {
+      const f = ctx.createBiquadFilter();
+      f.type = type; f.frequency.value = freq; if (q) f.Q.value = q;
+      node.connect(f); node = f;
+    };
+    if (kind === "rain") { filter("highpass", 400); filter("lowpass", 6000); }
+    if (kind === "cafe") {
+      filter("bandpass", 600, 0.7);
+      // Langsames An- und Abschwellen wie Stimmengemurmel
+      const swell = ctx.createGain(), lfo = ctx.createOscillator(), depth = ctx.createGain();
+      swell.gain.value = 0.75; depth.gain.value = 0.25;
+      lfo.frequency.value = 0.2;
+      lfo.connect(depth); depth.connect(swell.gain);
+      node.connect(swell); node = swell;
+      lfo.start(now);
+      src.addEventListener("ended", () => { try { lfo.stop(); } catch {} });
+    }
+    node.connect(gain);
+    gain.connect(ctx.destination);
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.setTargetAtTime(noiseLevel(kind), now, 0.3);
+    src.start(now);
+    noiseSrc = src; noiseGain = gain; noiseKind = kind;
+  } catch {}
+}
+
+// Ausblenden und danach stoppen. Die Knoten werden lokal gemerkt, damit das verzoegerte
+// Stoppen nie eine inzwischen neu gestartete Quelle trifft.
+function noiseStop(fast) {
+  const src = noiseSrc, gain = noiseGain;
+  noiseSrc = noiseGain = noiseKind = null;
+  if (!src) return;
+  try {
+    const now = audioCtx.currentTime;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setValueAtTime(gain.gain.value, now);
+    gain.gain.setTargetAtTime(0, now, fast ? 0.05 : 0.15);
+    src.stop(now + (fast ? 0.2 : 0.6));
+    setTimeout(() => { try { gain.disconnect(); } catch {} }, fast ? 300 : 700);
+  } catch {}
+}
+
+// Passend zum Timer an- oder ausschalten; waehrend des Vorhoerens nichts tun
+function noiseSync() {
+  if (noisePreviewTimer) return;
+  const want = running && mode === "focus" && settings.noise !== "off" ? settings.noise : null;
+  if (!want) return noiseStop();
+  if (noiseSrc && noiseKind === want) return;
+  noisePlay(want);
+}
+
+// Lautstaerke live nachfuehren
+function noiseSetVol() {
+  if (!noiseGain) return;
+  try { noiseGain.gain.setTargetAtTime(noiseLevel(), audioCtx.currentTime, 0.1); } catch {}
 }
 
 /* Dialoge (.modal): Fokus beim Öffnen hinein, Tab bleibt im Dialog, beim Schliessen zurück
@@ -965,6 +1099,53 @@ $("setSeconds").onchange = e => {
 
 $("setSound").checked = !!+settings.sound;
 $("setSound").onchange = e => { settings.sound = e.target.checked ? 1 : 0; save("pomo_settings", settings); };
+
+// Hintergrundgeraeusch: Sorte, Lautstaerke, 4 s vorhoeren
+if (!NOISE_KINDS.includes(settings.noise)) settings.noise = "off";
+const noiseVolText = () => new Intl.NumberFormat(locale(), { style: "percent" }).format((+settings.noiseVol || 0) / 100);
+function showNoiseSetting() {
+  const off = settings.noise === "off";
+  $("setNoise").value = settings.noise;
+  $("setNoiseVol").value = settings.noiseVol;
+  $("setNoiseVol").setAttribute("aria-valuetext", noiseVolText());
+  $("noiseVolRow").hidden = off;
+  $("noisePreview").disabled = off;
+  const on = !!noisePreviewTimer;
+  $("noisePreview").setAttribute("aria-pressed", on ? "true" : "false");
+  $("noisePreview").dataset.i18n = on ? "noise.stop" : "noise.preview";
+  $("noisePreview").textContent = t($("noisePreview").dataset.i18n);
+}
+function endNoisePreview() {
+  if (!noisePreviewTimer) return;
+  clearTimeout(noisePreviewTimer);
+  noisePreviewTimer = null;
+  noiseSync();   // laeuft der Fokus mit derselben Sorte, klingt es einfach weiter
+  showNoiseSetting();
+}
+$("setNoise").onchange = e => {
+  settings.noise = NOISE_KINDS.includes(e.target.value) ? e.target.value : "off";
+  save("pomo_settings", settings);
+  if (noisePreviewTimer) {
+    // Beim Vorhoeren gleich die neue Sorte hoeren (oder bei "Aus" beenden)
+    if (settings.noise === "off") endNoisePreview(); else noisePlay(settings.noise);
+  } else noiseSync();
+  showNoiseSetting();
+};
+$("setNoiseVol").oninput = e => {
+  settings.noiseVol = +e.target.value;
+  e.target.setAttribute("aria-valuetext", noiseVolText());
+  noiseSetVol();
+};
+$("setNoiseVol").onchange = () => save("pomo_settings", settings);
+$("noisePreview").onclick = () => {
+  if (noisePreviewTimer) return endNoisePreview();
+  if (settings.noise === "off") return;
+  noisePlay(settings.noise);
+  noisePreviewTimer = setTimeout(endNoisePreview, 4000);
+  showNoiseSetting();
+};
+showNoiseSetting();
+document.addEventListener("langchange", showNoiseSetting);
 $("setAutoBreak").checked = !!+settings.autoBreak;
 $("setAutoBreak").onchange = e => { settings.autoBreak = e.target.checked ? 1 : 0; save("pomo_settings", settings); };
 $("setAutoFocus").checked = !!+settings.autoFocus;

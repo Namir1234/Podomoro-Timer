@@ -4,7 +4,7 @@ Stand: 10. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Ti
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (132 Commits,
+Die Chronik weiter unten ist aus der Git-Historie erstellt (133 Commits,
 6. Oktober bis 10. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
@@ -102,6 +102,10 @@ an und gleicht sie über **Supabase** zwischen Geräten ab.
   „Fokus automatisch starten“ (Standard aus, im Cloud-Sync). Ist ein Schalter an, folgt
   die nächste Phase ohne Popup und ohne Überzeit; im Hintergrund kommt eine
   Mitteilung „Weiter geht’s automatisch.“
+- Hintergrundgeräusche während der Fokuszeit: Regen, Café, weisses Rauschen oder
+  Ticken, mit Lautstärkeregler und 4 s Vorhören (Einstellungen, Karte Timer). Rein im
+  Browser erzeugt (Web Audio, keine Audiodateien/Lizenzen); still in Pausen und Überzeit;
+  Einstellung im Cloud-Sync
 - Live-Sync zwischen Geräten (Supabase Realtime): Eine auf dem Laptop
   gestartete Session läuft auf dem Handy sofort mit und lässt sich dort
   pausieren, überspringen oder zurücksetzen; To-dos, Uhren und Statistik
@@ -1182,7 +1186,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 
 | Zeit | Hash | Commit | Branch | Umfang |
 | --- | --- | --- | --- | --- |
-| 20:33 | (dieser Commit) | Naechste Phase automatisch starten (Pause/Fokus getrennt) | claude/project-thread-f5y4rl | 6, +80 / −6 |
+| 20:33 | `fbd8214` | Naechste Phase automatisch starten (Pause/Fokus getrennt) | claude/project-thread-f5y4rl | 6, +80 / −6 |
 
 - Warum: Bisher musste man nach jeder Phase das Popup schliessen und die nächste Phase
   selbst starten. Wer durcharbeiten will, soll das abschalten können – getrennt für
@@ -1207,6 +1211,31 @@ aufräumen, vorzeigbar machen, ausbauen).
     grün. Prüfer bestanden.
 - Gepusht nach `origin/claude/project-thread-f5y4rl` (nicht `main`).
 
+### Phase 29 – Hintergrundgeräusche (10. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 21:26 | (dieser Commit) | Hintergrundgeraeusche in der Fokuszeit | claude/project-thread-z0g5x9 | 11, +326 / −6 |
+
+- Warum: Ruhigeres Fokussieren mit einem gleichmässigen Hintergrundklang – ohne fremde
+  Audiodateien und deren Lizenzen. Aufgabe 7 aus `TODO.md`.
+  - Alle Klänge entstehen per Web Audio in `js/pomodoro.js`: **Regen** (Pink-Rauschen,
+    Hochpass 400 Hz / Tiefpass 6 kHz), **Café** (Brown-Rauschen, Bandpass, langsames
+    An-/Abschwellen), **weisses Rauschen** und **Ticken** (1-s-Loop).
+  - Einstellungen (`pages/pomodoro.html`, Karte Timer nach „Ton am Ende“): Auswahl
+    `#setNoise` (Aus + 4 Klänge), Lautstärkeregler und Knopf zum Vorhören (4 s).
+    Gespeichert als `noise` / `noiseVol` in `pomo_settings` (ältere Stände bleiben
+    kompatibel), Cloud-Sync über die bestehenden Einstellungen.
+  - Läuft nur, solange die Fokusphase läuft; in Pausen, bei Pause/Stopp und in der
+    Überzeit ist es still.
+  - Barrierefreiheit: Labels, `aria-valuetext` am Regler, `aria-pressed` am Vorhören-Knopf.
+    Styling für beide Designs in Hell und Dunkel (`style/pomodoro.css`,
+    `style/pomodoro-original.css`). Neue Texte in allen 5 Sprachen (`js/i18n.js`).
+  - Smoke-Test (`tools/smoke-test.js`, `tools/smoke-preload.js`) prüft die 5 Optionen in
+    `#setNoise`.
+  - `CACHE_NAME` auf `fokus-cache-v53`.
+  - Test: `npm test` (Build + Electron-Smoke-Test) – grün, Prüfer bestanden.
+
 ---
 
 ## 4. Zahlen
@@ -1214,7 +1243,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | | |
 | --- | --- |
 | Zeitraum | 6. Oktober – 10. Dezember 2026 |
-| Commits | 132 (davon 2 Merges) |
+| Commits | 133 (davon 2 Merges) |
 | Aktive Tage | 16 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
@@ -1290,6 +1319,10 @@ aufräumen, vorzeigbar machen, ausbauen).
   gestartete Phase wird erst beim Zurückkehren in die App sichtbar, und ihr Ende wird
   nicht nativ gemeldet (Live Activity/Mitteilung), solange die App schläft. Dafür müsste
   das native Plugin die Folgephase selbst planen.
+- Hintergrundgeräusche (Phase 29): Auf iOS verstummt das Geräusch, sobald die App im
+  Hintergrund ist oder das Gerät gesperrt wird (kein nativer Audio-Background-Mode).
+  Die Klangbalance (Lautstärke der vier Klänge zueinander, Charakter von Regen/Café)
+  sollte Namir einmal gegenhören.
 - Branches: Am 9. November aufgeräumt (siehe Phase 16). Übrig sind `main`,
   der Arbeitsbranch `claude/app-website-next-steps-…` sowie lokal
   `hallmark-coral`/`hallmark-test` – deren Ordner (`Podomoro-Timer-coral`,
