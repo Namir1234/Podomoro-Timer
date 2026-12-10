@@ -4,7 +4,7 @@ Stand: 10. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Ti
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (125 Commits,
+Die Chronik weiter unten ist aus der Git-Historie erstellt (126 Commits,
 6. Oktober bis 10. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
@@ -999,7 +999,8 @@ aufräumen, vorzeigbar machen, ausbauen).
 
 | Zeit | Hash | Commit | Branch | Umfang |
 | --- | --- | --- | --- | --- |
-| 19:30 | (dieser Commit) | Agenten-Team und TODO.md eingerichtet | claude/project-thread-qs7qll | 7, +148 / −8 |
+| 19:26 | `e30afc3` | Agenten-Team und TODO.md eingerichtet | claude/project-thread-qs7qll | 7, +148 / −8 |
+| 19:28 | (dieser Commit) | Dokumentation nachgefuehrt: Push des Agenten-Teams | claude/project-thread-qs7qll | Doku |
 
 - Wunsch: Ein Agenten-Team soll die App release-fertig machen und neue Funktionen bauen.
   - Vier Agents in `.claude/agents/`: `planer` (nur lesen, plant), `entwickler`
@@ -1017,6 +1018,8 @@ aufräumen, vorzeigbar machen, ausbauen).
   - Keine App-Dateien geändert – darum kein neuer `CACHE_NAME`.
   - Test in der Cloud (als root, ohne Bildschirm):
     `npm run build && xvfb-run -a npx electron --no-sandbox tools/smoke-test.js` – grün.
+- Nach Freigabe durch Namir gepusht nach `origin/claude/project-thread-qs7qll` (nicht `main`),
+  damit die Aufgaben-Threads darauf aufbauen können.
 
 ---
 
@@ -1025,7 +1028,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | | |
 | --- | --- |
 | Zeitraum | 6. Oktober – 10. Dezember 2026 |
-| Commits | 125 (davon 2 Merges) |
+| Commits | 126 (davon 2 Merges) |
 | Aktive Tage | 16 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
