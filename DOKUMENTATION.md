@@ -4,7 +4,7 @@ Stand: 10. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Ti
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (131 Commits,
+Die Chronik weiter unten ist aus der Git-Historie erstellt (132 Commits,
 6. Oktober bis 10. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
@@ -98,6 +98,10 @@ an und gleicht sie über **Supabase** zwischen Geräten ab.
   (`prefers-color-scheme`) auch während die App offen ist. Umschalter in der
   Seitenleiste und auf Start-/Datenschutzseite; pro Gerät gespeichert (`pomo_theme`,
   nicht im Cloud-Sync), ohne Aufblitzen beim Laden; die Windows-App zieht mit
+- Nächste Phase automatisch starten: zwei Schalter „Pausen automatisch starten“ und
+  „Fokus automatisch starten“ (Standard aus, im Cloud-Sync). Ist ein Schalter an, folgt
+  die nächste Phase ohne Popup und ohne Überzeit; im Hintergrund kommt eine
+  Mitteilung „Weiter geht’s automatisch.“
 - Live-Sync zwischen Geräten (Supabase Realtime): Eine auf dem Laptop
   gestartete Session läuft auf dem Handy sofort mit und lässt sich dort
   pausieren, überspringen oder zurücksetzen; To-dos, Uhren und Statistik
@@ -1149,7 +1153,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 
 | Zeit | Hash | Commit | Branch | Umfang |
 | --- | --- | --- | --- | --- |
-| 20:40 | (dieser Commit) | Dunkelmodus: Hell/Dunkel/System fuer beide Designs | claude/project-thread-yf6fr2 | 19, +375 / −68 |
+| 20:26 | `c167569` | Dunkelmodus: Hell/Dunkel/System fuer beide Designs | claude/project-thread-yf6fr2 | 19, +375 / −68 |
 
 - Warum: Bisher gab es nur dunkle Oberflächen; viele Nutzer arbeiten tagsüber lieber
   hell oder wollen, dass die App der Systemeinstellung folgt. Aufgabe 5 aus `TODO.md`.
@@ -1174,6 +1178,35 @@ aufräumen, vorzeigbar machen, ausbauen).
   - Test: `npm test` (Build + Electron-Smoke-Test) – grün, Prüfer bestanden.
 - Gepusht nach `origin/claude/project-thread-yf6fr2` (nicht `main`).
 
+### Phase 28 – Nächste Phase automatisch starten (10. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 20:33 | (dieser Commit) | Naechste Phase automatisch starten (Pause/Fokus getrennt) | claude/project-thread-f5y4rl | 6, +80 / −6 |
+
+- Warum: Bisher musste man nach jeder Phase das Popup schliessen und die nächste Phase
+  selbst starten. Wer durcharbeiten will, soll das abschalten können – getrennt für
+  Pausen und Fokus. Aufgabe 6 aus `TODO.md`.
+  - Zwei neue Schalter in den Einstellungen (`pages/pomodoro.html`): „Pausen automatisch
+    starten“ (`setAutoBreak`) und „Fokus automatisch starten“ (`setAutoFocus`). Gespeichert
+    in `pomo_settings.autoBreak` / `autoFocus`, Standard aus, synchronisiert mit der Cloud.
+  - `finish()` in `js/pomodoro.js`: Ist der Schalter für die nächste Phase an (kurze bzw.
+    lange Pause nach derselben Regel wie `afterFocus`), startet sie sofort – ohne Popup
+    „Zeit ist um!“ und ohne Überzeit, mit Ton und Screenreader-Ansage. Die neue Endzeit
+    rechnet ab dem alten Ende (`since`), nicht ab „jetzt“: So bleiben Hintergrund-Tabs
+    (gedrosselte Timer) und mehrere Geräte auf derselben Endzeit.
+  - War die App länger weg als die nächste Phase dauert, bleibt es beim bisherigen
+    Verhalten (Popup und Überzeit bzw. nach 60 min direkt zur nächsten Phase).
+  - Ist das Fenster versteckt oder ohne Fokus, kommt eine Systemmitteilung mit dem
+    bisherigen Text und „Weiter geht’s automatisch.“; kein Modal.
+  - 3 neue i18n-Schlüssel (`toggle.autoBreak`, `toggle.autoFocus`, `done.autoNext`) in
+    allen 5 Sprachen.
+  - `CACHE_NAME` auf `fokus-cache-v52`.
+  - Test: `npm test` (Build + Electron-Smoke-Test) – grün; Browsertest (Playwright) aller
+    Fälle – beide aus, nur Pause, nur Fokus, beide an mit langer Pause, App war weg –
+    grün. Prüfer bestanden.
+- Gepusht nach `origin/claude/project-thread-f5y4rl` (nicht `main`).
+
 ---
 
 ## 4. Zahlen
@@ -1181,7 +1214,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | | |
 | --- | --- |
 | Zeitraum | 6. Oktober – 10. Dezember 2026 |
-| Commits | 131 (davon 2 Merges) |
+| Commits | 132 (davon 2 Merges) |
 | Aktive Tage | 16 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
@@ -1253,6 +1286,10 @@ aufräumen, vorzeigbar machen, ausbauen).
   Capacitor-Konfiguration bleibt dunkel (Splash/Startbildschirm). Die
   Zitat-Übersetzungszeile auf der Startseite liegt unter 4.5:1 Kontrast (war schon
   vorher so).
+- Auto-Start (Phase 28), iOS: Im Hintergrund schläft JavaScript – die automatisch
+  gestartete Phase wird erst beim Zurückkehren in die App sichtbar, und ihr Ende wird
+  nicht nativ gemeldet (Live Activity/Mitteilung), solange die App schläft. Dafür müsste
+  das native Plugin die Folgephase selbst planen.
 - Branches: Am 9. November aufgeräumt (siehe Phase 16). Übrig sind `main`,
   der Arbeitsbranch `claude/app-website-next-steps-…` sowie lokal
   `hallmark-coral`/`hallmark-test` – deren Ordner (`Podomoro-Timer-coral`,

@@ -112,7 +112,7 @@ function authorText(q) {
 const monkAuthor = q => `${q.a} (${[q.r, ...noteText(q.n)].join(", ")})`;
 const wrapQuote = s => t("q.wrap", { t: s });
 
-const DEFAULTS = { focus: 25, focusSec: 0, short: 5, shortSec: 0, long: 15, longSec: 0, rounds: 4, sound: 1, notify: 1, useSeconds: false, goal: 4 };
+const DEFAULTS = { focus: 25, focusSec: 0, short: 5, shortSec: 0, long: 15, longSec: 0, rounds: 4, sound: 1, notify: 1, autoBreak: 0, autoFocus: 0, useSeconds: false, goal: 4 };
 const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
 // cloud.push lädt die Änderung hoch, wenn jemand angemeldet ist (sonst passiert nichts).
 // Nach dem Löschen des Kontos ohne "Daten behalten" (cloud.wiping) wird nichts mehr
@@ -622,6 +622,22 @@ function finish() {
   }
   // Schon lange vorbei (App war zu): ohne Überzeit gleich zur nächsten Phase
   if (Date.now() - since >= OVER_MAX_MIN * 60000) return mode === "focus" ? afterFocus() : setMode("focus");
+  // Naechste Phase automatisch starten (Schalter in den Einstellungen): ohne Popup und Ueberzeit.
+  // Endzeit ab dem alten Ende (since), damit alle Geraete dieselbe Endzeit rechnen.
+  // focusDone ist hier noch nicht hochgezaehlt (macht afterFocus) → gleiche Regel wie dort.
+  const next = mode === "focus" ? (focusDone + 1 >= settings.rounds ? "long" : "short") : "focus";
+  const nextEnd = since + phaseSec(next) * 1000;
+  if (+settings[next === "focus" ? "autoFocus" : "autoBreak"] && nextEnd > Date.now()) {
+    const doneText = t(mode === "focus" ? "done.focus" : "done.break");
+    beep();
+    if (mode === "focus") afterFocus(); else setMode("focus");
+    remaining = Math.round((nextEnd - Date.now()) / 1000);
+    start(nextEnd);   // mit Endzeit: speichert und sagt nichts an → hier selbst
+    saveTimer();
+    announce(t("a11y.started", { phase: t("mode." + mode), time: fmt(remaining) }));
+    if (document.hidden || !document.hasFocus()) systemNotify([doneText, t("done.autoNext")]);
+    return;
+  }
   beep();
   showTimeUp([t(mode === "focus" ? "done.focus" : "done.break"), t("done.over")]);
   over = { since, mode };
@@ -949,6 +965,10 @@ $("setSeconds").onchange = e => {
 
 $("setSound").checked = !!+settings.sound;
 $("setSound").onchange = e => { settings.sound = e.target.checked ? 1 : 0; save("pomo_settings", settings); };
+$("setAutoBreak").checked = !!+settings.autoBreak;
+$("setAutoBreak").onchange = e => { settings.autoBreak = e.target.checked ? 1 : 0; save("pomo_settings", settings); };
+$("setAutoFocus").checked = !!+settings.autoFocus;
+$("setAutoFocus").onchange = e => { settings.autoFocus = e.target.checked ? 1 : 0; save("pomo_settings", settings); };
 
 showSteppers();
 
