@@ -16,6 +16,6 @@ Ein Commit pro erledigter Aufgabe auf dem Arbeits-Branch, Push erst nach OK.
 - [x] 5. Dark Mode, der dem System folgt (`prefers-color-scheme`), fuer beide Designs, mit Umschalter Hell / Dunkel / System
 - [x] 6. Schalter "Naechste Phase automatisch starten"
 - [x] 7. Hintergrundgeraeusche (z. B. Regen, Rauschen, Cafe) mit Lautstaerke, nur freie bzw. selbst erzeugte Klaenge
-- [ ] 8. Wochenziel und Erfolge (Abzeichen)
+- [x] 8. Wochenziel und Erfolge (Abzeichen)
 - [ ] 9. Onboarding-Screens beim ersten Start
 - [ ] 10. CSV-Import (Gegenstueck zum bestehenden CSV-Export)

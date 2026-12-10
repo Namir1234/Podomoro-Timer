@@ -354,6 +354,24 @@ input:focus:not(:focus-visible), select:focus:not(:focus-visible) { outline: non
 .stat .num { font-size: var(--text-3xl); font-weight: 800; color: var(--accent); line-height: 1.1; }
 .stat .desc { color: var(--muted); font-size: var(--text-sm); margin-top: var(--space-2xs); }
 
+/* ===== Erfolge (Abzeichen) ===== */
+.badge-grid { list-style: none; margin: var(--space-sm) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-xs); }
+.badge { display: flex; align-items: flex-start; gap: var(--space-sm); padding: var(--space-sm); border: 1px solid var(--accent); border-radius: 14px; background: var(--inset); color: var(--text); }
+.badge-sym { flex: none; font-size: 1.6rem; line-height: 1; }
+.badge-text { display: flex; flex-direction: column; gap: var(--space-2xs); min-width: 0; }
+.badge-name { font-weight: 600; font-size: var(--text-sm); color: var(--text); overflow-wrap: anywhere; }
+.badge-desc { font-size: var(--text-xs); color: var(--muted); line-height: 1.35; overflow-wrap: anywhere; }
+/* Gesperrt: nur Symbol und Rahmen gedaempft, der Text bleibt gut lesbar */
+.badge.locked { border-color: var(--border); border-style: dashed; background: transparent; }
+.badge.locked .badge-sym { filter: grayscale(1); opacity: .45; }
+@media (max-width: 720px) { .badge-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Kurzer Hinweis bei neuem Abzeichen */
+.badge-toast { position: fixed; left: 50%; bottom: var(--space-lg); transform: translateX(-50%); z-index: 1000; max-width: min(420px, calc(100vw - 2 * var(--space-md))); padding: var(--space-sm) var(--space-md); background: var(--card); color: var(--text); border: 1px solid var(--accent); border-radius: 14px; box-shadow: 0 6px 24px rgba(0, 0, 0, .25); font-weight: 600; font-size: var(--text-sm); white-space: pre-line; text-align: center; animation: badge-toast-in .25s ease-out; }
+.badge-toast[hidden] { display: none; }
+@keyframes badge-toast-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .badge-toast { animation: none; } }
+
 .chart { display: flex; align-items: flex-end; gap: var(--space-xs); height: 160px; margin-top: var(--space-xs); }
 .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
 .bar { width: 100%; background: var(--accent); border-radius: 8px 8px 4px 4px; min-height: 2px; transition: height .5s; }
@@ -495,6 +513,9 @@ h2 .icon { margin-right: var(--space-xs); width: 18px; height: 18px; }
 .goal-ctrl { display: flex; align-items: center; justify-content: center; gap: var(--space-md); margin-top: var(--space-sm); font-size: var(--text-sm); color: var(--muted); }
 .goal-ctrl button { width: 32px; height: 32px; border: 1px solid var(--border); background: var(--inset); color: var(--text); border-radius: 8px; cursor: pointer; font-size: 1.1rem; line-height: 1; }
 .goal-ctrl button:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Wochenziel unter dem Tagesziel, durch eine Linie getrennt */
+.week-goal { padding-top: var(--space-md); border-top: 1px solid var(--border); }
 
 .quote-card blockquote { font-size: var(--text-lg); line-height: 1.45; font-weight: 500; }
 .quote-card cite { display: block; margin-top: var(--space-sm); color: var(--accent); font-style: normal; font-weight: 600; font-size: var(--text-sm); }

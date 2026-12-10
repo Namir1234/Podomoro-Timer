@@ -4,7 +4,7 @@ Stand: 10. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Ti
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (133 Commits,
+Die Chronik weiter unten ist aus der Git-Historie erstellt (134 Commits,
 6. Oktober bis 10. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
@@ -106,6 +106,11 @@ an und gleicht sie über **Supabase** zwischen Geräten ab.
   Ticken, mit Lautstärkeregler und 4 s Vorhören (Einstellungen, Karte Timer). Rein im
   Browser erzeugt (Web Audio, keine Audiodateien/Lizenzen); still in Pausen und Überzeit;
   Einstellung im Cloud-Sync
+- Wochenziel und Abzeichen: Wochenziel (Pomodoros pro Woche, Standard 20, 1–100, Woche
+  ab Montag, im Cloud-Sync) mit Fortschrittsbalken unter dem Tagesziel; 9 Abzeichen in der
+  Statistik (erste Session, 10/50/100/500 Pomodoros, bester Streak 3/7/30 Tage, Wochenziel
+  erreicht), rein lokal aus den Sessions berechnet. Neu freigeschaltete Abzeichen melden
+  sich mit kurzer Einblendung und Screenreader-Ansage
 - Live-Sync zwischen Geräten (Supabase Realtime): Eine auf dem Laptop
   gestartete Session läuft auf dem Handy sofort mit und lässt sich dort
   pausieren, überspringen oder zurücksetzen; To-dos, Uhren und Statistik
@@ -1215,7 +1220,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 
 | Zeit | Hash | Commit | Branch | Umfang |
 | --- | --- | --- | --- | --- |
-| 21:26 | (dieser Commit) | Hintergrundgeraeusche in der Fokuszeit | claude/project-thread-z0g5x9 | 11, +326 / −6 |
+| 21:26 | `f498afe` | Hintergrundgeraeusche in der Fokuszeit | claude/project-thread-z0g5x9 | 11, +326 / −6 |
 
 - Warum: Ruhigeres Fokussieren mit einem gleichmässigen Hintergrundklang – ohne fremde
   Audiodateien und deren Lizenzen. Aufgabe 7 aus `TODO.md`.
@@ -1236,6 +1241,37 @@ aufräumen, vorzeigbar machen, ausbauen).
   - `CACHE_NAME` auf `fokus-cache-v53`.
   - Test: `npm test` (Build + Electron-Smoke-Test) – grün, Prüfer bestanden.
 
+### Phase 30 – Wochenziel und Abzeichen (10. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 21:45 | (dieser Commit) | Wochenziel und Abzeichen (Erfolge) | claude/project-thread-6cejkj | 13, +319 / −26 |
+
+- Warum: Neben dem Tagesziel fehlte ein längerfristiges Ziel, und erreichte Meilensteine
+  waren nirgends sichtbar. Wochenziel und Abzeichen sollen dranbleiben belohnen.
+  Aufgabe 8 aus `TODO.md`.
+  - **Wochenziel:** neue Einstellung `settings.weekGoal` (Standard 20, erlaubt 1–100),
+    Woche beginnt am Montag; gespeichert in `pomo_settings` und damit im Cloud-Sync.
+    Anzeige unter dem Tagesziel mit Fortschrittsbalken (`#weekGoalBar`).
+  - **Abzeichen:** 9 Stück – erste Session, 10/50/100/500 Pomodoros, bester Streak
+    3/7/30 Tage, Wochenziel (je) erreicht. Neue Karte `stats-badges` in der Statistik
+    mit Zähler und Raster (gesperrte Abzeichen abgeblendet, Status für Screenreader).
+    Rein lokal aus `pomo_sessions` berechnet, nichts Zusätzliches gespeichert.
+  - Ein neu freigeschaltetes Abzeichen erscheint als kurze Einblendung (Toast) mit
+    Screenreader-Ansage – nur bei echtem Abschluss einer Session, nicht beim Laden oder Sync.
+  - `announce()` hängt gleichzeitige Ansagen jetzt an, statt die frühere zu verwerfen
+    (Prüfer-Mangel aus Runde 1: die Abzeichen-Ansage ging neben der Phasen-Ansage verloren).
+  - Aufgeräumt: gemeinsame Helfer `sumFor`, `calcStreak` und `weekStartKey` statt
+    doppeltem Code in Statistik und „Heute“.
+  - Neue Texte in allen 5 Sprachen (`js/i18n.js`), Styling für beide Designs
+    (`style/pomodoro.css`, `style/pomodoro-original.css`).
+  - Smoke-Test (`tools/smoke-test.js`, `tools/smoke-preload.js`) prüft das Abzeichen-Raster
+    und `#weekGoalBar`.
+  - `CACHE_NAME` auf `fokus-cache-v54`.
+  - Test: `npm test` (Build + Electron-Smoke-Test) – grün. Prüfer: Runde 1 durchgefallen
+    (Ansage ging verloren), Runde 2 bestanden.
+- Gepusht nach `origin/claude/project-thread-6cejkj` (nicht `main`).
+
 ---
 
 ## 4. Zahlen
@@ -1243,7 +1279,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | | |
 | --- | --- |
 | Zeitraum | 6. Oktober – 10. Dezember 2026 |
-| Commits | 133 (davon 2 Merges) |
+| Commits | 134 (davon 2 Merges) |
 | Aktive Tage | 16 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
@@ -1323,6 +1359,10 @@ aufräumen, vorzeigbar machen, ausbauen).
   Hintergrund ist oder das Gerät gesperrt wird (kein nativer Audio-Background-Mode).
   Die Klangbalance (Lautstärke der vier Klänge zueinander, Charakter von Regen/Café)
   sollte Namir einmal gegenhören.
+- Wochenziel/Abzeichen (Phase 30): Das Abzeichen „Wochenziel erreicht“ wird gegen das
+  *aktuelle* Wochenziel geprüft – Senken kann es nachträglich freischalten, Erhöhen wieder
+  sperren. Eine Änderung der Einstellungen auf einem anderen Gerät ist erst nach dem
+  Neuladen sichtbar.
 - Branches: Am 9. November aufgeräumt (siehe Phase 16). Übrig sind `main`,
   der Arbeitsbranch `claude/app-website-next-steps-…` sowie lokal
   `hallmark-coral`/`hallmark-test` – deren Ordner (`Podomoro-Timer-coral`,

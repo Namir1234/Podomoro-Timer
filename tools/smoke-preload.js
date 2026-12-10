@@ -8,6 +8,18 @@ const { ipcRenderer } = require("electron");
 const BEFUND_KANAL = "fokus-test-befund";
 const WARTEZEIT_MS = 2000;
 
+// Die Statistik rendert erst beim Oeffnen der Seite (renderStats): kurz hin
+// und zurueck wechseln und die Abzeichen zaehlen.
+function abzeichenZaehlen() {
+  const statsBtn = document.querySelector('.sidebar nav button[data-page="stats"]');
+  const timerBtn = document.querySelector('.sidebar nav button[data-page="timer"]');
+  if (!statsBtn) return -1;
+  statsBtn.click();
+  const n = document.querySelectorAll("#badgeGrid li").length;
+  if (timerBtn) timerBtn.click();
+  return n;
+}
+
 function befundErheben() {
   const zeit = document.querySelector(".time");
   // Datenschutzseite: wie viele Sprachabschnitte sichtbar sind (genau einer erwartet)
@@ -20,6 +32,9 @@ function befundErheben() {
     menue: document.querySelectorAll(".sidebar nav button").length,
     // Hintergrundgeraeusch: Auswahl mit allen Sorten (Aus, Regen, Cafe, Rauschen, Ticken)
     noiseOptionen: document.querySelectorAll("#setNoise option").length,
+    // Erfolge: Karte mit allen Abzeichen und Wochenziel-Balken
+    abzeichen: abzeichenZaehlen(),
+    wochenziel: !!document.querySelector("#weekGoalBar[role=progressbar]"),
     // Schrift des aktiven Designs (Coral: General Sans, Original: Inter)
     schrift: getComputedStyle(document.body).fontFamily.split(",")[0].trim().replace(/["']/g, ""),
     schriftGeladen: (() => {

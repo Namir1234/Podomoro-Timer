@@ -112,7 +112,7 @@ function authorText(q) {
 const monkAuthor = q => `${q.a} (${[q.r, ...noteText(q.n)].join(", ")})`;
 const wrapQuote = s => t("q.wrap", { t: s });
 
-const DEFAULTS = { focus: 25, focusSec: 0, short: 5, shortSec: 0, long: 15, longSec: 0, rounds: 4, sound: 1, notify: 1, autoBreak: 0, autoFocus: 0, useSeconds: false, goal: 4, noise: "off", noiseVol: 40 };
+const DEFAULTS = { focus: 25, focusSec: 0, short: 5, shortSec: 0, long: 15, longSec: 0, rounds: 4, sound: 1, notify: 1, autoBreak: 0, autoFocus: 0, useSeconds: false, goal: 4, weekGoal: 20, noise: "off", noiseVol: 40 };
 const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
 // cloud.push lädt die Änderung hoch, wenn jemand angemeldet ist (sonst passiert nichts).
 // Nach dem Löschen des Kontos ohne "Daten behalten" (cloud.wiping) wird nichts mehr
@@ -128,6 +128,31 @@ let customQuotes = load("pomo_custom_quotes", []);   // eigene Zitate [{ id, t, 
 const $ = id => document.getElementById(id);
 const dayKey = d => { const x = new Date(d); return x.getFullYear() + "-" + String(x.getMonth()+1).padStart(2,"0") + "-" + String(x.getDate()).padStart(2,"0"); };
 const round1 = n => Math.round(n * 10) / 10;
+// "2026-10-06" → lokales Datum (new Date("…") wuerde UTC nehmen)
+const parseDay = k => { const [y, m, d] = String(k).split("-").map(Number); return new Date(y, m - 1, d); };
+// Fokus-Minuten eines Tages
+const sumFor = key => sessions.filter(s => s.date === key).reduce((a, s) => a + s.min, 0);
+// Montag der Woche von d als Tag-Schluessel (wie im Wochen-Diagramm)
+function weekStartKey(d = new Date()) {
+  const x = new Date(d); x.setHours(0, 0, 0, 0);
+  x.setDate(x.getDate() - (x.getDay() + 6) % 7);
+  return dayKey(x);
+}
+// Minuten pro Tag als Map (einmal pro Durchlauf, statt fuer jeden Tag alle Sessions zu filtern)
+function minutesByDay() {
+  const m = new Map();
+  sessions.forEach(s => m.set(s.date, (m.get(s.date) || 0) + s.min));
+  return m;
+}
+// Streak: aufeinanderfolgende Tage mit mind. 1 Session (heute zaehlt, wenn schon gelernt)
+function calcStreak() {
+  const byDay = minutesByDay();
+  let streak = 0;
+  const d = new Date();
+  if (!byDay.get(dayKey(d))) d.setDate(d.getDate() - 1);
+  while (byDay.get(dayKey(d)) > 0) { streak++; d.setDate(d.getDate() - 1); }
+  return streak;
+}
 // Dauer einer Phase ("focus", "short", "long") in Sekunden
 const phaseSec = m => settings[m] * 60 + settings[m + "Sec"];
 const fmtDur = m => [settings[m] && t("dur.min", { n: settings[m] }), settings[m + "Sec"] && t("dur.sec", { n: settings[m + "Sec"] })].filter(Boolean).join(" ");
@@ -532,12 +557,15 @@ if (lockCan && !iosApp) {
 // Erst leeren, dann setzen, damit auch dieselbe Ansage zweimal hintereinander vorgelesen wird.
 let announceReady = false;   // beim Laden der Seite nichts ansagen
 let announceTimer = null;
+let announcePending = "";   // noch nicht ausgegebener Text: kommt im selben Durchlauf eine
+                            // zweite Ansage (z. B. Abzeichen + Phasenwechsel), wird angehaengt
 function announce(text) {
   const el = $("srLive");
   if (!el || !announceReady) return;
   clearTimeout(announceTimer);
   el.textContent = "";
-  announceTimer = setTimeout(() => { el.textContent = text; }, 100);
+  announcePending = announcePending ? announcePending.replace(/[^.!?。]$/, "$&.") + " " + text : text;
+  announceTimer = setTimeout(() => { el.textContent = announcePending; announcePending = ""; }, 100);
 }
 
 // Nach einer Fokus-Runde: kurze Pause, nach der letzten Runde des Zyklus die lange Pause
@@ -612,7 +640,9 @@ function finish() {
   const entry = { date: dayKey(since), ts: since, min: round1(phaseSec(mode) / 60) };
   // Ist die App auf mehreren Geräten offen, läuft die Phase überall ab: nur einmal zählen.
   if (mode === "focus") {
+    const badgesBefore = earnedBadges();
     if (!sessions.some(s => s.ts === since)) sessions.push({ ...entry, subject: $("subject").value.trim() || NO_SUBJECT });
+    showNewBadges(badgesBefore);
     save("pomo_subject", $("subject").value.trim());
     save("pomo_sessions", sessions);
     updateSubjectList();
@@ -1213,6 +1243,75 @@ function renderChart(days) {
     </div>`).join("");
 }
 
+/* ---------- Erfolge (Abzeichen) ----------
+   Werden bei jedem Rendern aus den Sessions berechnet (kein eigener Speicher-Key).
+   Jede Session in pomo_sessions ist eine Fokus-Runde (Pausen stehen in pomo_breaks). */
+const BADGES = [
+  { id: "first", key: "first", sym: "\u{1F331}", test: st => st.total >= 1 },
+  { id: "p10", key: "pomo", n: 10, sym: "\u{1F345}", test: st => st.total >= 10 },
+  { id: "p50", key: "pomo", n: 50, sym: "\u{1F949}", test: st => st.total >= 50 },
+  { id: "p100", key: "pomo", n: 100, sym: "\u{1F948}", test: st => st.total >= 100 },
+  { id: "p500", key: "pomo", n: 500, sym: "\u{1F947}", test: st => st.total >= 500 },
+  { id: "s3", key: "streak", n: 3, sym: "\u{1F525}", test: st => st.bestStreak >= 3 },
+  { id: "s7", key: "streak", n: 7, sym: "\u{2B50}", test: st => st.bestStreak >= 7 },
+  { id: "s30", key: "streak", n: 30, sym: "\u{1F451}", test: st => st.bestStreak >= 30 },
+  { id: "week", key: "week", sym: "\u{1F3AF}", test: st => st.bestWeek >= (settings.weekGoal || 20) }
+];
+const badgeName = b => t("badge." + b.key + ".name", { n: b.n });
+const badgeDesc = b => t("badge." + b.key + ".desc", { n: b.n, g: settings.weekGoal || 20 });
+
+// Kennzahlen fuer die Abzeichen: Anzahl Sessions, bester Streak aller Zeiten, beste Woche (ab Montag)
+function badgeStats() {
+  const byDay = minutesByDay();
+  const countByDay = new Map();
+  sessions.forEach(s => countByDay.set(s.date, (countByDay.get(s.date) || 0) + 1));
+  const days = [...byDay.keys()].filter(k => byDay.get(k) > 0 && !isNaN(parseDay(k))).sort();
+  let bestStreak = 0, run = 0, prev = "";
+  days.forEach(k => {
+    const next = prev && parseDay(prev); if (next) next.setDate(next.getDate() + 1);
+    run = next && dayKey(next) === k ? run + 1 : 1;
+    bestStreak = Math.max(bestStreak, run);
+    prev = k;
+  });
+  const byWeek = new Map();
+  countByDay.forEach((n, k) => {
+    const d = parseDay(k); if (isNaN(d)) return;
+    const w = weekStartKey(d);
+    byWeek.set(w, (byWeek.get(w) || 0) + n);
+  });
+  return { total: sessions.length, bestStreak, bestWeek: Math.max(0, ...byWeek.values()) };
+}
+function earnedBadges() {
+  const st = badgeStats();
+  return new Set(BADGES.filter(b => b.test(st)).map(b => b.id));
+}
+
+function renderBadges() {
+  const got = earnedBadges();
+  $("badgeCount").textContent = t("badge.count", { n: got.size, g: BADGES.length });
+  $("badgeGrid").innerHTML = BADGES.map(b => {
+    const on = got.has(b.id);
+    return `<li class="badge${on ? "" : " locked"}"><span class="badge-sym" aria-hidden="true">${b.sym}</span><span class="badge-text"><strong class="badge-name">${esc(badgeName(b))}</strong><span class="badge-desc">${esc(badgeDesc(b))}</span><span class="visually-hidden">${esc(t(on ? "badge.unlocked" : "badge.locked"))}</span></span></li>`;
+  }).join("");
+}
+
+// Neue Abzeichen nach einer Fokus-Runde melden: Ansage fuer Screenreader + kurzer Hinweis
+let badgeToastTimer = null;
+function showNewBadges(before) {
+  if (!announceReady) return;   // beim Laden der Seite (abgelaufene Runde) nichts melden
+  const now = earnedBadges();
+  const fresh = BADGES.filter(b => !before.has(b.id) && now.has(b.id));
+  if (!fresh.length) return;
+  const text = fresh.map(b => t("badge.new", { name: badgeName(b) })).join(" ");
+  announce(text);
+  const el = $("badgeToast");
+  if (!el) return;
+  el.textContent = fresh.map(b => b.sym + " " + t("badge.new", { name: badgeName(b) })).join("\n");
+  el.hidden = false;
+  clearTimeout(badgeToastTimer);
+  badgeToastTimer = setTimeout(() => { el.hidden = true; }, 4000);
+}
+
 $("chartRange").querySelectorAll("button").forEach(b => b.onclick = () => {
   chartRange = b.dataset.range;
   try { localStorage.setItem(RANGE_KEY, chartRange); } catch {}
@@ -1221,7 +1320,6 @@ $("chartRange").querySelectorAll("button").forEach(b => b.onclick = () => {
 
 function renderStats() {
   const today = dayKey(new Date());
-  const sumFor = key => sessions.filter(s => s.date === key).reduce((a, s) => a + s.min, 0);
 
   // Letzte 7 Tage
   const days = [];
@@ -1247,12 +1345,7 @@ function renderStats() {
   $("stWeek").textContent = round1(days.reduce((a, d) => a + d.min, 0));
   $("stTotal").textContent = sessions.length;
 
-  // Streak: aufeinanderfolgende Tage mit mind. 1 Session (heute zählt, wenn schon gelernt)
-  let streak = 0;
-  const d = new Date();
-  if (!sumFor(dayKey(d))) d.setDate(d.getDate() - 1);
-  while (sumFor(dayKey(d)) > 0) { streak++; d.setDate(d.getDate() - 1); }
-  $("stStreak").textContent = streak;
+  $("stStreak").textContent = calcStreak();
 
   // Nach Fach
   const bySubject = {};
@@ -1268,6 +1361,8 @@ function renderStats() {
     const d = new Date(s.ts);
     return `<li><span>${esc(subjectName(s.subject))} · ${s.min} min${s.over ? ` <span class="over">+${s.over}</span>` : ""}</span><span>${d.toLocaleDateString(locale())} ${d.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" })}</span></li>`;
   }).join("") || `<li><span style="color:var(--muted)">${esc(t("stats.nothing"))}</span></li>`;
+
+  renderBadges();
 
   // Neuer Inhalt kann Felder fester Höhe vergrössern: Anordnung neu berechnen
   if ($("stats").classList.contains("active")) freeSchedule($("statsCanvas"), true);
@@ -1560,15 +1655,11 @@ $("clearDone").onclick = () => { todos = todos.filter(t => !t.done); saveTodos()
    TIMER-ÜBERSICHT: Heute-Werte, Tagesziel, Zitat
    ============================================================ */
 function renderToday() {
-  const sumFor = k => sessions.filter(s => s.date === k).reduce((a, s) => a + s.min, 0);
   const todayKey = dayKey(new Date());
   const todays = sessions.filter(s => s.date === todayKey);
   $("tMin").textContent = round1(sumFor(todayKey));
   $("tSessions").textContent = todays.length;
-  let streak = 0; const d = new Date();
-  if (!sumFor(dayKey(d))) d.setDate(d.getDate() - 1);
-  while (sumFor(dayKey(d)) > 0) { streak++; d.setDate(d.getDate() - 1); }
-  $("tStreak").textContent = streak;
+  $("tStreak").textContent = calcStreak();
   const goal = settings.goal || 4;
   $("goalVal").textContent = goal;
   $("goalCount").textContent = `${todays.length} / ${goal}`;
@@ -1577,10 +1668,24 @@ function renderToday() {
   bar.setAttribute("aria-valuemax", goal);
   bar.setAttribute("aria-valuenow", Math.min(todays.length, goal));
   bar.setAttribute("aria-valuetext", t("a11y.goalText", { n: todays.length, g: goal }));
+
+  // Wochenziel: Sessions seit Montag dieser Woche
+  const weekFrom = weekStartKey();
+  const weekN = sessions.filter(s => s.date >= weekFrom).length;
+  const wGoal = settings.weekGoal || 20;
+  $("weekGoalVal").textContent = wGoal;
+  $("weekGoalCount").textContent = `${weekN} / ${wGoal}`;
+  $("weekGoalFill").style.width = Math.min(100, weekN / wGoal * 100) + "%";
+  const wBar = $("weekGoalBar");
+  wBar.setAttribute("aria-valuemax", wGoal);
+  wBar.setAttribute("aria-valuenow", Math.min(weekN, wGoal));
+  wBar.setAttribute("aria-valuetext", t("a11y.weekGoalText", { n: weekN, g: wGoal }));
 }
 
 $("goalMinus").onclick = () => { settings.goal = Math.max((settings.goal || 4) - 1, 1); save("pomo_settings", settings); renderToday(); };
 $("goalPlus").onclick = () => { settings.goal = Math.min((settings.goal || 4) + 1, 12); save("pomo_settings", settings); renderToday(); };
+$("weekGoalMinus").onclick = () => { settings.weekGoal = Math.max((settings.weekGoal || 20) - 1, 1); save("pomo_settings", settings); renderToday(); };
+$("weekGoalPlus").onclick = () => { settings.weekGoal = Math.min((settings.weekGoal || 20) + 1, 100); save("pomo_settings", settings); renderToday(); };
 
 let timerQuote = "";
 function showTimerQuote() {
