@@ -4,7 +4,7 @@ Stand: 10. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Ti
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (136 Commits,
+Die Chronik weiter unten ist aus der Git-Historie erstellt (137 Commits,
 6. Oktober bis 10. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
@@ -1310,7 +1310,8 @@ aufräumen, vorzeigbar machen, ausbauen).
 
 | Zeit | Hash | Commit | Branch | Umfang |
 | --- | --- | --- | --- | --- |
-| 22:01 | (dieser Commit) | CSV-Import der Statistik | claude/project-thread-1ftvkv | 11, +349 / −15 |
+| 22:01 | b466356 | CSV-Import der Statistik | claude/project-thread-1ftvkv | 11, +349 / −15 |
+| 22:03 | (dieser Commit) | Doku: Hash b466356 nachgetragen | claude/project-thread-1ftvkv | 1, +4 / −3 |
 
 - Warum: Die Statistik liess sich als CSV exportieren, aber nicht wieder einlesen – ein
   Backup konnte man nicht wiederherstellen und Daten nicht auf ein Gerät ohne Konto
@@ -1341,7 +1342,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | | |
 | --- | --- |
 | Zeitraum | 6. Oktober – 10. Dezember 2026 |
-| Commits | 136 (davon 2 Merges) |
+| Commits | 137 (davon 2 Merges) |
 | Aktive Tage | 16 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
