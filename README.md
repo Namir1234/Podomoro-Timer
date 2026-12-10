@@ -44,6 +44,7 @@ ueber Supabase zwischen Geraeten ab. Derselbe Code laeuft als **Webseite**, als 
 - Felder frei verschieben und in der Groesse aendern, Nur-Timer-Ansicht
 - Tastenkuerzel: <kbd>Leertaste</kbd> Start/Pause, <kbd>R</kbd> Reset, <kbd>N</kbd> Skip, <kbd>F</kbd> Nur Timer
 - Live-Sync zwischen Geraeten, Timer auf dem Sperrbildschirm (Handy)
+- Konto direkt in der App loeschen (samt Cloud-Daten; lokale Daten auf Wunsch behalten)
 - Deutsch, Englisch, Franzoesisch, Italienisch, Ungarisch; zwei Designs (Coral, Original)
 
 </details>
@@ -142,7 +143,9 @@ Funktion aus und der Knopf „Anmelden“ erscheint gar nicht.
 1. Auf supabase.com ein Konto und ein neues Projekt anlegen (Free Plan).
 2. Im Dashboard unter „SQL Editor“ den Inhalt von `supabase/schema.sql`
    ausfuehren. Das legt die Tabelle `user_data` mit Row-Level-Security an,
-   damit jede Person nur ihre eigenen Daten sieht.
+   damit jede Person nur ihre eigenen Daten sieht. Danach ebenso
+   `supabase/delete_account.sql` ausfuehren, damit man das Konto in der App
+   loeschen kann.
 3. Unter „Authentication“ → „Sign In / Providers“ ist „Email“ schon aktiv.
    Empfehlung: dort „Confirm email“ ausschalten. Der Gratis-Tarif verschickt
    nur wenige Mails pro Stunde, und ohne Bestaetigung ist man nach dem

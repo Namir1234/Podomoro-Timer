@@ -7,7 +7,7 @@ etwas ohne Namir nicht geht (Konto, Zertifikat, Geld, persoenliche Angaben).
 Ein Commit pro erledigter Aufgabe auf dem Arbeits-Branch, Push erst nach OK.
 
 ## Pflicht vor dem Release
-- [ ] 1. Konto in der App loeschen (App-Store-Pflicht): Button in den Kontoeinstellungen, Bestaetigungsdialog, Loeschen von Konto und Cloud-Daten ueber Supabase (RPC/Edge Function als SQL in `supabase/`), lokale Daten optional behalten
+- [x] 1. Konto in der App loeschen (App-Store-Pflicht): Button in den Kontoeinstellungen, Bestaetigungsdialog, Loeschen von Konto und Cloud-Daten ueber Supabase (RPC/Edge Function als SQL in `supabase/`), lokale Daten optional behalten
 - [ ] 2. Datenschutzerklaerung und Impressum (DSGVO / Schweizer DSG): eigene Seite, in allen 5 Sprachen verlinkt, persoenliche Angaben als `[BITTE AUSFUELLEN]`
 - [ ] 3. Windows-Auto-Update mit electron-updater ueber GitHub Releases (Konfiguration und Code; Veroeffentlichen eines Releases nur nach OK)
 - [ ] 4. Barrierefreiheit pruefen und verbessern: Labels, Tastaturbedienung, Fokus-Rahmen, Kontrast, Screenreader-Ansagen

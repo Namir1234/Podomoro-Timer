@@ -23,3 +23,6 @@ create policy "own rows" on user_data
 -- (Supabase Realtime). RLS gilt auch hier: jede Person hoert nur ihre eigenen Zeilen.
 -- Einmal ausfuehren; meldet es "already member of publication", ist es schon aktiv.
 alter publication supabase_realtime add table user_data;
+
+-- Konto loeschen aus der App: Funktion delete_account() steht in delete_account.sql
+-- (ebenfalls einmal im SQL Editor ausfuehren, sonst meldet die App beim Loeschen einen Fehler).

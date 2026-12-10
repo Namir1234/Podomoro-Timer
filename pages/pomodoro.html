@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="../img/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="../style/fonts/inter.css">
 <link rel="stylesheet" href="../style/fonts/coral.css">
-<link rel="stylesheet" href="../style/pomodoro-original.css?v=15" data-design="original">
-<link rel="stylesheet" href="../style/pomodoro.css?v=34" data-design="coral">
+<link rel="stylesheet" href="../style/pomodoro-original.css?v=16" data-design="original">
+<link rel="stylesheet" href="../style/pomodoro.css?v=35" data-design="coral">
 <link rel="stylesheet" href="../style/lang-menu.css?v=3">
 <link rel="stylesheet" href="../style/uhren.css?v=1">
 <script src="../js/design-boot.js?v=3"></script>
@@ -377,6 +377,11 @@
           <span data-i18n="acc.changePw">Passwort ändern</span>
           <svg class="account-row-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
         </button>
+        <button class="account-row danger" type="button" id="accountDeleteToggle" aria-expanded="false" aria-controls="accountDeleteForm">
+          <svg class="account-row-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+          <span data-i18n="acc.deleteAccount">Konto löschen</span>
+          <svg class="account-row-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
       </div>
       <form class="account-form account-change" id="accountEmailForm" hidden>
         <label><span data-i18n="acc.newEmail">Neue E-Mail</span> <input type="email" id="accountNewEmail" autocomplete="email" required></label>
@@ -389,6 +394,12 @@
         <label><span data-i18n="acc.repeatPw">Neues Passwort wiederholen</span> <input type="password" id="accountNewPw2" autocomplete="new-password" minlength="6" required></label>
         <button class="btn" type="submit" data-i18n="acc.savePw">Passwort ändern</button>
       </form>
+      <form class="account-form account-change" id="accountDeleteForm" hidden>
+        <p class="hint account-warn" data-i18n="acc.deleteWarn">Dein Konto und alle Daten in der Cloud werden auf allen Geräten gelöscht. Das lässt sich nicht rückgängig machen. Behältst du die Daten auf diesem Gerät, werden sie bei einer späteren Anmeldung in ein neues Konto hochgeladen.</p>
+        <label><span data-i18n="acc.currentPw">Aktuelles Passwort</span> <input type="password" id="accountDeletePw" autocomplete="current-password" required></label>
+        <label class="account-check"><input type="checkbox" id="accountDeleteKeepLocal" checked> <span data-i18n="acc.deleteKeepLocal">Daten auf diesem Gerät behalten</span></label>
+        <button class="btn danger" type="submit" data-i18n="acc.deleteConfirm">Konto endgültig löschen</button>
+      </form>
       <p class="account-msg" id="accountInfoMsg" role="status"></p>
       <div class="controls">
         <button class="btn secondary" type="button" id="accountClose" data-i18n="acc.close">Schliessen</button>
@@ -398,11 +409,11 @@
   </div>
 </div>
 
-<script src="../js/i18n.js?v=15"></script>
+<script src="../js/i18n.js?v=16"></script>
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/cloud-config.js"></script>
-<script src="../js/cloud.js?v=3"></script>
-<script src="../js/pomodoro.js?v=44"></script>
+<script src="../js/cloud.js?v=4"></script>
+<script src="../js/pomodoro.js?v=45"></script>
 <script>
   // Mobile Schublade: Hamburger-Menü öffnen/schliessen
   (() => {

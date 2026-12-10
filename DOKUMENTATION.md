@@ -4,7 +4,7 @@ Stand: 10. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Ti
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (126 Commits,
+Die Chronik weiter unten ist aus der Git-Historie erstellt (127 Commits,
 6. Oktober bis 10. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
@@ -76,6 +76,9 @@ an und gleicht sie über **Supabase** zwischen Geräten ab.
 - Login und Cloud-Sync über Supabase – inklusive Feldgrössen und Design
   (nur die Menü-Einstellung bleibt pro Gerät); Bestätigungsmail lässt sich
   erneut senden; E-Mail-Adresse und Passwort lassen sich im Konto ändern
+- Konto löschen im Konto-Dialog: Passwort nochmals eingeben, Bestätigungsdialog,
+  wahlweise „lokale Daten behalten“; löscht Konto und alle Cloud-Daten
+  (Supabase-RPC `delete_account`, SQL in `supabase/delete_account.sql`)
 - Live-Sync zwischen Geräten (Supabase Realtime): Eine auf dem Laptop
   gestartete Session läuft auf dem Handy sofort mit und lässt sich dort
   pausieren, überspringen oder zurücksetzen; To-dos, Uhren und Statistik
@@ -1000,7 +1003,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | Zeit | Hash | Commit | Branch | Umfang |
 | --- | --- | --- | --- | --- |
 | 19:26 | `e30afc3` | Agenten-Team und TODO.md eingerichtet | claude/project-thread-qs7qll | 7, +148 / −8 |
-| 19:28 | (dieser Commit) | Dokumentation nachgefuehrt: Push des Agenten-Teams | claude/project-thread-qs7qll | Doku |
+| 19:28 | `7365cb0` | Dokumentation nachgefuehrt: Push des Agenten-Teams | claude/project-thread-qs7qll | Doku |
 
 - Wunsch: Ein Agenten-Team soll die App release-fertig machen und neue Funktionen bauen.
   - Vier Agents in `.claude/agents/`: `planer` (nur lesen, plant), `entwickler`
@@ -1021,6 +1024,31 @@ aufräumen, vorzeigbar machen, ausbauen).
 - Nach Freigabe durch Namir gepusht nach `origin/claude/project-thread-qs7qll` (nicht `main`),
   damit die Aufgaben-Threads darauf aufbauen können.
 
+### Phase 23 – Konto in der App löschen (10. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 19:37 | (dieser Commit) | Konto in der App loeschen (Supabase-RPC delete_account) | claude/project-thread-u5e15p | 13, +244 / −23 |
+
+- Warum: App-Store-Pflicht – wer in der App ein Konto anlegen kann, muss es dort auch
+  löschen können (Apple-Richtlinie 5.1.1(v)). Aufgabe 1 aus `TODO.md`.
+  - Konto-Modal hat neu „Konto löschen“: Passwort wird nochmals geprüft, danach ein
+    Bestätigungsdialog mit der Option „lokale Daten behalten“.
+  - Gelöscht wird über die RPC `public.delete_account()` (neue Datei
+    `supabase/delete_account.sql`, `security definer`, leerer `search_path`, nur für
+    `authenticated`): zuerst alle Zeilen in `user_data`, dann das Konto in `auth.users`.
+    Hinweis in `supabase/schema.sql`, Abschnitt dazu in `supabase/ERD.md`.
+  - Ohne „behalten“ werden alle `pomo_*`-Keys auf dem Gerät gelöscht und die App startet
+    frisch; das Flag `cloud.wiping` verhindert, dass etwas zurückgeschrieben wird (z. B.
+    durch die Überzeit). Mit „behalten“ bleiben die Daten lokal, nur der Abgleich endet.
+  - Während der RPC pausieren die Uploads; schlägt das Löschen fehl, geht keine
+    Änderung verloren. Fehlt die Funktion in Supabase, erscheint ein verständlicher
+    Hinweis statt eines rohen Fehlers.
+  - Texte in allen 5 Sprachen, Stil in beiden Designs (Coral und Original).
+  - `CACHE_NAME` auf `fokus-cache-v48`.
+  - Test: `npm test` (Build + Electron-Smoke-Test) – grün, Prüfer bestanden.
+- Gepusht nach `origin/claude/project-thread-u5e15p` (nicht `main`).
+
 ---
 
 ## 4. Zahlen
@@ -1028,7 +1056,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | | |
 | --- | --- |
 | Zeitraum | 6. Oktober – 10. Dezember 2026 |
-| Commits | 126 (davon 2 Merges) |
+| Commits | 127 (davon 2 Merges) |
 | Aktive Tage | 16 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
@@ -1045,6 +1073,11 @@ aufräumen, vorzeigbar machen, ausbauen).
 - Passwort/E-Mail ändern: mit einem echten Konto testen. In Supabase unter
   Authentication → URL Configuration muss die Seiten-URL als Redirect erlaubt
   sein, sonst führt der Bestätigungslink auf die Site URL.
+- Konto löschen: `supabase/delete_account.sql` muss einmal im Supabase-SQL-Editor
+  ausgeführt werden (sonst zeigt die App beim Löschen nur einen Hinweis); danach mit
+  einem Testkonto prüfen (Konto weg in Authentication → Users, keine Zeilen mehr in
+  `user_data`). Andere angemeldete Geräte behalten ihr Token bis zum Ablauf (~1 h);
+  deren Uploads scheitern danach.
 - iOS-App: Live Activity, Mitteilung am Ende und Icon-Wechsel bauen in der Cloud
   fehlerfrei, sind aber noch auf keinem echten iPhone gesehen worden. Beim
   ersten Aufspielen prüfen: Zeile auf Sperrbildschirm und Dynamic Island,
