@@ -4,7 +4,7 @@ Stand: 10. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Ti
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (135 Commits,
+Die Chronik weiter unten ist aus der Git-Historie erstellt (136 Commits,
 6. Oktober bis 10. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
@@ -59,7 +59,9 @@ an und gleicht sie über **Supabase** zwischen Geräten ab.
 - To-dos (mit optionaler Deadline); ▶ startet den Timer mit dem To-do als
   Fach, daneben steht die schon investierte Fokuszeit
 - Statistik-Verlauf wählbar: 7 Tage (Minuten), 12 Wochen oder 12 Monate
-  (Stunden); Export aller Sessions und Pausen als CSV (Excel-tauglich)
+  (Stunden); Export aller Sessions und Pausen als CSV (Excel-tauglich) und
+  Import einer solchen CSV (Backup wiederherstellen): Vorschau mit neu / doppelt /
+  ungültig vor dem Speichern, Duplikate werden übersprungen, danach Cloud-Sync
 - Tastenkürzel auf der Pomodoro-Seite: Leertaste Start/Pause, R Reset,
   N Skip, F Nur Timer, A Analog (F und A auch bei Timer/Stoppuhr; in der
   maximierten Uhr Leertaste Start/Pause und R Reset)
@@ -1280,7 +1282,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 
 | Zeit | Hash | Commit | Branch | Umfang |
 | --- | --- | --- | --- | --- |
-| 21:55 | (dieser Commit) | Einfuehrung beim ersten Start | claude/project-thread-hy40g0 | 16, +305 / −14 |
+| 21:55 | `5ee50b0` | Einfuehrung beim ersten Start | claude/project-thread-hy40g0 | 16, +305 / −14 |
 
 - Warum: Neue Nutzer sahen ohne Erklärung direkt die volle Oberfläche; dass sich Felder
   anpassen und anordnen lassen und dass es Sync mit Konto gibt, war kaum zu entdecken.
@@ -1304,6 +1306,34 @@ aufräumen, vorzeigbar machen, ausbauen).
   - Test: `npm test` (Build + Electron-Smoke-Test) – grün, Prüfer Runde 1 bestanden.
 - Gepusht nach `origin/claude/project-thread-hy40g0` (nicht `main`).
 
+### Phase 32 – CSV-Import der Statistik (10. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 22:01 | (dieser Commit) | CSV-Import der Statistik | claude/project-thread-1ftvkv | 11, +349 / −15 |
+
+- Warum: Die Statistik liess sich als CSV exportieren, aber nicht wieder einlesen – ein
+  Backup konnte man nicht wiederherstellen und Daten nicht auf ein Gerät ohne Konto
+  übertragen. Aufgabe 10 aus `TODO.md`.
+  - **Knopf „CSV importieren“** (`#importBtn`) neben dem Export, öffnet die Dateiauswahl;
+    Dateien über 5 MB werden abgelehnt.
+  - **Parser `parseStatsCsv`:** Semikolon oder Komma als Trenner, BOM, Anführungszeichen,
+    Excel-Schutz (vorangestelltes `'`) wird rückgängig gemacht, Zahlen mit Komma oder Punkt,
+    Datum als ISO, `dd.mm.yyyy` oder `dd/mm/yyyy`. Kopfzeile und Art (Fokus/Pause …) werden
+    in allen 5 Sprachen erkannt; „Ohne Fach“ in jeder Sprache wird zu `NO_SUBJECT`.
+  - **`planImport`:** überspringt Duplikate (gleiche Art, Tag, Minute und Dauer – auch
+    innerhalb der Datei) und vergibt eindeutige `ts`, weil der Cloud-Merge über `ts` läuft.
+  - **Vorschau-Dialog `#importModal`** zeigt vor dem Speichern, wie viele Einträge neu,
+    doppelt und ungültig sind; barrierefrei wie die übrigen Dialoge. Nach dem Bestätigen:
+    speichern, Cloud-Sync, Statistik neu zeichnen, Screenreader-Ansage und ggf. neu
+    freigeschaltete Abzeichen.
+  - 10 neue Texte in allen 5 Sprachen (`js/i18n.js`).
+  - Smoke-Test (`tools/smoke-test.js`, `tools/smoke-preload.js`) prüft den Import.
+  - `CACHE_NAME` auf `fokus-cache-v56`; `?v=` erhöht (`i18n.js` 22 auf allen 3 Seiten,
+    `pomodoro.js` 50).
+  - Test: `npm test` (Build + Electron-Smoke-Test) – grün, Prüfer Runde 1 bestanden.
+- Gepusht nach `origin/claude/project-thread-1ftvkv` (nicht `main`).
+
 ---
 
 ## 4. Zahlen
@@ -1311,7 +1341,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | | |
 | --- | --- |
 | Zeitraum | 6. Oktober – 10. Dezember 2026 |
-| Commits | 135 (davon 2 Merges) |
+| Commits | 136 (davon 2 Merges) |
 | Aktive Tage | 16 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
@@ -1400,6 +1430,11 @@ aufräumen, vorzeigbar machen, ausbauen).
   und beendet zugleich den Layout-Modus (wie schon bei „Menü anpassen“). Schritt 3 erwähnt
   „Anmelden“ – der Knopf ist nur bei konfigurierter Cloud sichtbar (derzeit der Fall).
   Mit echtem Screenreader noch nicht durchgegangen.
+- CSV-Import (Phase 32): Ein Fach, das mit `'` und danach `=`, `+`, `-` oder `@` beginnt,
+  verliert beim Import das `'` (wird für Excel-Schutz gehalten). Ein Fach, das genau
+  „No subject“, „Sans matière“ o. ä. heisst, wird zu „Ohne Fach“. Zwei echte, gleiche
+  Einträge in derselben Minute zählen als Duplikat. Die Dateiauswahl auf einem echten
+  iPhone (iOS-App und Web-App) ist noch nicht getestet.
 - Branches: Am 9. November aufgeräumt (siehe Phase 16). Übrig sind `main`,
   der Arbeitsbranch `claude/app-website-next-steps-…` sowie lokal
   `hallmark-coral`/`hallmark-test` – deren Ordner (`Podomoro-Timer-coral`,

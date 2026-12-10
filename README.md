@@ -40,7 +40,7 @@ ueber Supabase zwischen Geraeten ab. Derselbe Code laeuft als **Webseite**, als 
 - Pomodoro mit Fokus, kurzer und langer Pause; dazu beliebig viele eigene Timer und Stoppuhren
 - Tagesziel, Wochenziel, Streak, Ueberzeit („mehr gearbeitet“ / „Pause ueberzogen“)
 - 9 Abzeichen (Erfolge) in der Statistik, z. B. erste Session, 100 Pomodoros, 7-Tage-Streak
-- Statistik pro Tag, Woche und Fach, Verlauf ueber 7 Tage, 12 Wochen oder 12 Monate, Export als CSV
+- Statistik pro Tag, Woche und Fach, Verlauf ueber 7 Tage, 12 Wochen oder 12 Monate, Export und Import als CSV (Backup wiederherstellen)
 - To-dos mit Faelligkeitsdatum; ▶ startet den Timer mit dem To-do als Fach und zeigt die investierte Zeit
 - Felder frei verschieben und in der Groesse aendern, Nur-Timer-Ansicht
 - Tastenkuerzel: <kbd>Leertaste</kbd> Start/Pause, <kbd>R</kbd> Reset, <kbd>N</kbd> Skip, <kbd>F</kbd> Nur Timer

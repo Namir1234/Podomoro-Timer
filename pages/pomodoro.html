@@ -270,6 +270,8 @@
       <ul class="history" id="history"></ul>
       <div class="link-row">
         <button class="link-btn" id="exportBtn" data-i18n="stats.export">Als CSV exportieren</button>
+        <button class="link-btn" type="button" id="importBtn" data-i18n="stats.import">CSV importieren</button>
+        <input type="file" id="importFile" accept=".csv,text/csv,text/plain" hidden tabindex="-1" aria-hidden="true">
         <button class="link-btn" id="clearBtn" data-i18n="stats.clear">Alle Daten löschen</button>
       </div>
     </div>
@@ -357,6 +359,19 @@
     <div class="controls">
       <button class="btn secondary" type="button" id="menuReset" data-i18n="btn.reset2">Zurücksetzen</button>
       <button class="btn" type="button" id="menuDone" data-i18n="btn.done">Fertig</button>
+    </div>
+  </div>
+</div>
+
+<!-- Statistik aus CSV importieren: Zusammenfassung, erst nach Bestaetigung speichern -->
+<div class="modal" id="importModal" hidden>
+  <div class="card modal-box" role="dialog" aria-modal="true" aria-labelledby="importTitle" aria-describedby="importSummary">
+    <h2 id="importTitle" data-i18n="imp.title">Statistik importieren</h2>
+    <p class="hint" id="importFileName"></p>
+    <ul class="timeup-list" id="importSummary"></ul>
+    <div class="controls">
+      <button class="btn secondary" type="button" id="importCancel" data-i18n="acc.cancel">Abbrechen</button>
+      <button class="btn" type="button" id="importOk" data-i18n="imp.confirm">Importieren</button>
     </div>
   </div>
 </div>
@@ -468,11 +483,11 @@
   </div>
 </div>
 
-<script src="../js/i18n.js?v=21"></script>
+<script src="../js/i18n.js?v=22"></script>
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/cloud-config.js"></script>
 <script src="../js/cloud.js?v=6"></script>
-<script src="../js/pomodoro.js?v=49"></script>
+<script src="../js/pomodoro.js?v=50"></script>
 <script>
   // Mobile Schublade: Hamburger-Menü öffnen/schliessen
   (() => {

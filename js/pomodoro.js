@@ -1464,6 +1464,96 @@ function statsCsv() {
   return "\ufeff" + [t("csv.head"), ...rows].join("\r\n") + "\r\n";
 }
 
+// Gegenstueck zu statsCsv(): CSV (aus irgendeiner Sprache der App) zurueck in Eintraege.
+// Speichert nichts. Rueckgabe { sessions, breaks, bad } oder { error: "format" }.
+function parseStatsCsv(text) {
+  text = String(text ?? "").replace(/^\ufeff/, "");
+  const firstLine = text.split(/\r?\n/, 1)[0];
+  const sep = !firstLine.includes(";") && firstLine.includes(",") ? "," : ";";
+  // Zeichenweise zerlegen: Trenner, Anfuehrungszeichen ("" = "), Umbrueche in Anfuehrungszeichen
+  const rows = [];
+  let row = [], cell = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false; }
+      else cell += c;
+    } else if (c === '"' && !cell.trim()) { cell = ""; quoted = true; }
+    else if (c === sep) { row.push(cell); cell = ""; }
+    else if (c === "\r" || c === "\n") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell); rows.push(row); row = []; cell = "";
+    } else cell += c;
+  }
+  row.push(cell); rows.push(row);
+  // Leere Zeilen weg; "'" vor =+-@ hat der Export gegen Excel-Formeln gesetzt
+  const unCell = v => { const s = String(v).trim(); return /^'[=+\-@]/.test(s) ? s.slice(1) : s; };
+  const lines = rows.map(r => r.map(unCell)).filter(r => r.some(Boolean));
+  const low = s => s.toLocaleLowerCase();
+  const heads = LANGS.map(l => low(I18N[l]["csv.head"] || ""));
+  if (!lines.length || !heads.includes(low(lines[0].join(";")))) return { error: "format" };
+
+  const kinds = new Map(["focus", "short", "long"].map(k => [k, k]));
+  const noSubject = new Set([low(NO_SUBJECT)]);
+  LANGS.forEach(l => {
+    ["focus", "short", "long"].forEach(k => { const n = I18N[l]["mode." + k]; if (n) kinds.set(low(n), k); });
+    if (I18N[l]["subject.none"]) noSubject.add(low(I18N[l]["subject.none"]));
+  });
+  const num = s => (s === "" ? NaN : Number(s.replace(",", ".")));
+  const sessionsOut = [], breaksOut = [];
+  let bad = 0;
+  for (const r of lines.slice(1)) {
+    const [art = "", dateS = "", timeS = "", minS = "", overS = "", subj = ""] = r;
+    const kind = kinds.get(low(art));
+    let m = dateS.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/), y, mo, d;
+    if (m) [, y, mo, d] = m.map(Number);
+    else if ((m = dateS.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/))) [, d, mo, y] = m.map(Number);
+    const tm = timeS.match(/^(\d{1,2}):(\d{2})(:\d{2})?$/);
+    const min = num(minS), over = overS === "" ? 0 : num(overS);
+    if (!kind || !m || !tm || +tm[1] > 23 || +tm[2] > 59 || !Number.isFinite(min) || min <= 0 || min > 1440 ||
+        !Number.isFinite(over) || over < 0) { bad++; continue; }
+    const date = `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const when = new Date(y, mo - 1, d, +tm[1], +tm[2]);
+    if (dayKey(when) !== date) { bad++; continue; }   // z. B. 31.02.
+    const e = { date, ts: when.getTime(), min: round1(min) };
+    if (kind === "focus") {
+      e.subject = !subj || noSubject.has(low(subj)) ? NO_SUBJECT : subj;
+      if (round1(over) > 0) e.over = round1(over);
+      sessionsOut.push(e);
+    } else {
+      e.kind = kind;
+      if (round1(over) > 0) e.over = round1(over);
+      breaksOut.push(e);
+    }
+  }
+  return { sessions: sessionsOut, breaks: breaksOut, bad };
+}
+
+// Was davon ist neu? Gleich = gleiche Art, gleicher Tag, gleiche Uhrzeit (HH:MM) und Minuten.
+// Die Cloud mischt per ts: jeder neue Eintrag bekommt ein ts, das es noch nicht gibt.
+function planImport(parsed) {
+  const keyOf = (kind, x) => { const d = new Date(x.ts); return [kind, x.date, d.getHours(), d.getMinutes(), round1(x.min)].join("|"); };
+  const seen = new Set([...sessions.map(s => keyOf("focus", s)), ...breaks.map(b => keyOf(b.kind, b))]);
+  let dup = 0;
+  const pick = (list, kindOf, existing) => {
+    const tsSet = new Set(existing.map(x => x.ts));
+    const out = [];
+    list.forEach(x => {
+      const k = keyOf(kindOf(x), x);
+      if (seen.has(k)) { dup++; return; }
+      seen.add(k);
+      let ts = x.ts;
+      while (tsSet.has(ts)) ts++;
+      tsSet.add(ts);
+      out.push({ ...x, ts });
+    });
+    return out;
+  };
+  const addS = pick(parsed.sessions, () => "focus", sessions);
+  const addB = pick(parsed.breaks, b => b.kind, breaks);
+  return { addS, addB, dup, bad: parsed.bad };
+}
+
 $("exportBtn").onclick = async () => {
   const name = `fokus-statistik-${dayKey(new Date())}.csv`;
   const blob = new Blob([statsCsv()], { type: "text/csv;charset=utf-8" });
@@ -1477,6 +1567,62 @@ $("exportBtn").onclick = async () => {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
+
+// CSV-Import: Datei waehlen → Zusammenfassung im Dialog → erst bei "Importieren" speichern
+let importPlan = null;
+const IMPORT_MAX_BYTES = 5 * 1024 * 1024;
+function showImportDialog(fileName, lines, plan) {
+  importPlan = plan && (plan.addS.length || plan.addB.length) ? plan : null;
+  $("importFileName").textContent = fileName || "";
+  $("importFileName").hidden = !fileName;
+  const ul = $("importSummary");
+  ul.textContent = "";
+  lines.forEach(s => { const li = document.createElement("li"); li.textContent = s; ul.appendChild(li); });
+  $("importOk").hidden = !importPlan;
+  // Nichts zu tun: nur ein "OK" zum Schliessen
+  $("importCancel").textContent = t(importPlan ? "acc.cancel" : "done.ok");
+  $("importCancel").className = importPlan ? "btn secondary" : "btn";
+  // Nach dem Schliessen soll der Fokus auf "CSV importieren" zurueck (nicht auf das versteckte Dateifeld)
+  if (!modalStack.length && document.activeElement !== $("importBtn")) $("importBtn").focus({ preventScroll: true });
+  openModal($("importModal"), importPlan ? $("importOk") : $("importCancel"));
+}
+const closeImport = () => { importPlan = null; closeModal($("importModal")); };
+
+$("importBtn").onclick = () => $("importFile").click();
+$("importFile").onchange = async () => {
+  const input = $("importFile");
+  const file = input.files?.[0];
+  input.value = "";   // dieselbe Datei nochmals waehlen loest wieder "change" aus
+  if (!file) return;
+  let text;
+  try {
+    if (file.size > IMPORT_MAX_BYTES) throw new Error("size");
+    text = await file.text();
+  } catch { showImportDialog(file.name, [t("imp.errRead")], null); return; }
+  const parsed = parseStatsCsv(text);
+  if (parsed.error) { showImportDialog(file.name, [t("imp.errFormat")], null); return; }
+  const plan = planImport(parsed);
+  const lines = [];
+  if (plan.addS.length || plan.addB.length) lines.push(t("imp.new", { s: plan.addS.length, b: plan.addB.length }));
+  else lines.push(t("imp.nothing"));
+  if (plan.dup) lines.push(t("imp.dup", { n: plan.dup }));
+  if (plan.bad) lines.push(t("imp.bad", { n: plan.bad }));
+  showImportDialog(file.name, lines, plan);
+};
+$("importOk").onclick = () => {
+  const plan = importPlan;
+  if (!plan) return closeImport();
+  const before = earnedBadges();
+  if (plan.addS.length) { sessions = [...sessions, ...plan.addS].sort((a, b) => a.ts - b.ts); save("pomo_sessions", sessions); }
+  if (plan.addB.length) { breaks = [...breaks, ...plan.addB].sort((a, b) => a.ts - b.ts); save("pomo_breaks", breaks); }
+  updateSubjectList(); renderToday(); renderStats(); renderTodos();
+  closeImport();
+  announce(t("imp.done", { n: plan.addS.length + plan.addB.length }));
+  showNewBadges(before);
+};
+$("importCancel").onclick = closeImport;
+$("importModal").onclick = e => { if (e.target === $("importModal")) closeImport(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("importModal").hidden) closeImport(); });
 
 $("clearBtn").onclick = () => {
   if (confirm(t("stats.confirm"))) {
