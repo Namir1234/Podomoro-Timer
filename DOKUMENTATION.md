@@ -4,7 +4,7 @@ Stand: 11. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Ti
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (149 Commits,
+Die Chronik weiter unten ist aus der Git-Historie erstellt (150 Commits,
 6. Oktober bis 11. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
@@ -1392,7 +1392,8 @@ aufräumen, vorzeigbar machen, ausbauen).
 | 07:23 | d028d06 | Schrift und Oberflaeche groesser, Statistik nicht mehr verkleinert | claude/project-thread-bmwluw | 9, +39 / −26 |
 | 07:23 | ea3b1cf | Doku: Phase 35 | claude/project-thread-bmwluw | 1, +34 / −4 |
 | 07:29 | f65cbc6 | Scrollen statt abschneiden, Diagramm am Handy, Fach-Spalte fix | claude/project-thread-bmwluw | 4, +23 / −17 |
-| 07:31 | (dieser Commit) | Doku: Phase 35 nachgefuehrt | claude/project-thread-bmwluw | 1 |
+| 07:31 | 74131d3 | Doku: Phase 35 nachgefuehrt | claude/project-thread-bmwluw | 1, +10 / −3 |
+| 07:33 | (dieser Commit) | Fach-Spalte schrumpft in schmalen Feldern | claude/project-thread-bmwluw | 4 |
 
 - Warum: Namir fand die Windows-App viel zu klein (Statistik-Seite mit winziger Schrift).
   Ursache: Die Statistik wurde wie die Timer-Seite auf einen Bildschirm eingepasst und
@@ -1420,6 +1421,8 @@ aufräumen, vorzeigbar machen, ausbauen).
     unter 480px mit 11px-Beschriftung und `min-width: 0`, damit es nicht breiter als das Feld
     wird. Minuten-Spalte bei „Nach Fach“ wieder feste Breite (5em), damit alle Balken gleich
     enden. `CACHE_NAME` auf `fokus-cache-v59`.
+  - Danach: Fachname schrumpft in sehr schmalen Statistik-Feldern (`flex: 0 1 8.5em`, Rest
+    mit „…“), damit die Zeile nicht übers Feld hinausragt. `CACHE_NAME` auf `fokus-cache-v60`.
 - Gepusht nach `origin/claude/project-thread-bmwluw`, Pull Request #6 nach `main` offen.
 
 ---
@@ -1429,7 +1432,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | | |
 | --- | --- |
 | Zeitraum | 6. Oktober – 11. Dezember 2026 |
-| Commits | 149 (davon 6 Merges) |
+| Commits | 150 (davon 6 Merges) |
 | Aktive Tage | 17 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10., 11. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
