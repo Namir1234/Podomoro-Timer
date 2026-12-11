@@ -4,7 +4,7 @@ Stand: 11. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Ti
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (140 Commits,
+Die Chronik weiter unten ist aus der Git-Historie erstellt (144 Commits,
 6. Oktober bis 11. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
@@ -114,7 +114,7 @@ an und gleicht sie über **Supabase** zwischen Geräten ab.
   erreicht), rein lokal aus den Sessions berechnet. Neu freigeschaltete Abzeichen melden
   sich mit kurzer Einblendung und Screenreader-Ansage
 - Einführung beim ersten Start: kurzer Dialog in 3 Schritten (Pomodoro-Prinzip, Layout
-  anpassen mit „Felder anpassen“/„Felder anordnen“, Sync und Konto), überspringbar
+  anpassen über „Felder anordnen“ im Seitenmenü, Sync und Konto), überspringbar
   (Überspringen, Esc, Klick daneben), mit Pfeiltasten blätterbar, barrierefrei; jederzeit
   erneut über „Einführung“ in der Seitenleiste. Pro Gerät gemerkt (`pomo_onboarded`)
 - Live-Sync zwischen Geräten (Supabase Realtime): Eine auf dem Laptop
@@ -1341,7 +1341,8 @@ aufräumen, vorzeigbar machen, ausbauen).
 | --- | --- | --- | --- | --- |
 | 22:05 | c7a1358 | Merge pull request #1 (Setup + Aufgaben 1–3) | main | Merge |
 | 06:50 | 3dc2031 | Merge `origin/main` in den Arbeits-Branch | claude/project-thread-vr7ci8 | Merge, keine Inhaltsänderung |
-| 06:55 | (dieser Commit) | Doku: Merge nach main festgehalten | claude/project-thread-vr7ci8 | 1 |
+| 06:55 | 0773519 | Doku: Aufgaben 4 bis 10 nach main | claude/project-thread-vr7ci8 | 1 |
+| 06:58 | a52b329 | Merge pull request #4 | main | Merge |
 
 - Warum: Pull Request #1 hatte nur Setup und Aufgaben 1–3 nach `main` gebracht. Die
   Aufgaben 4–10 (Barrierefreiheit, Dunkelmodus, Auto-Start, Hintergrundgeräusche,
@@ -1351,6 +1352,38 @@ aufräumen, vorzeigbar machen, ausbauen).
   - Test: `npm test` (Build + Electron-Smoke-Test) – grün.
 - Gepusht nach `origin/claude/project-thread-vr7ci8`, per Pull Request nach `main` gemergt.
 
+### Phase 34 – Weniger „generiert“ wirken (11. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 07:08 | 6decea0 | Felder anpassen oben entfernt, Texte entschlackt | claude/project-thread-bv7pqe | 7, +121 / −172 |
+| 07:12 | (dieser Commit) | Doku: Phase 34 | claude/project-thread-bv7pqe | 1 |
+
+- Warum: Namir wollte „Felder anpassen“ nur noch im Seitenmenü und fand die vielen
+  kleinen Erklärtexte typisch für KI-generierte Apps. Recherche zu „AI Slop“ (u. a.
+  Erklärtexte, die nur wiederholen, was die Oberfläche schon zeigt; Gedankenstriche als
+  Satzverbinder; Floskeln wie „ohne auszubrennen“; Parallel-Überschriften wie „Deine
+  Daten, auf jedem Gerät“; Ausrufezeichen in leeren Zuständen).
+  - Kopfleiste: Knopf „Felder anpassen“ (`timerLayoutToggleBtn`) samt Keys `top.adjust`,
+    `top.adjustTitle`, `top.done` entfernt. Layout-Modus nur noch über „Felder anordnen“
+    im Seitenmenü, Beenden über „Fertig“ in der Layout-Leiste.
+  - Karte „Zeiten einstellen“: Tastenkürzel-Zeile (`keys.hint`) und Ablauf-Zeile
+    (`cycle`, `#cycleHint`, `fmtDur`) entfernt. Kürzel stehen jetzt als Tooltip
+    (`keys.start`, `keys.reset`, `keys.skip`, `zen.title` mit F) und als
+    `aria-keyshortcuts` an den Knöpfen.
+  - Hintergrundgeräusch: Hinweis „Läuft nur während der Fokuszeit“ entfernt, dafür
+    Beschriftung „Geräusch beim Fokus“. Sperrbildschirm-Hinweis auf „Hält dafür andere
+    Musik an.“ gekürzt, in der iOS-App ganz ausgeblendet (`lock.hintApp` entfernt).
+  - „Menü anpassen“: Hinweiszeile (`menuEdit.hint`) entfernt.
+  - Gedankenstriche in UI-Texten durch Punkt, Komma oder Doppelpunkt ersetzt (Zitate und
+    Fenstertitel unverändert). Startseite: Tagline und Einleitung kürzer, Einführung
+    Schritt 2/3 neu betitelt („Felder anordnen“, „Konto (optional)“), „Noch keine Daten.“
+    ohne Aufforderung. Alles in DE/EN/FR/IT/HU.
+  - `CACHE_NAME` auf `fokus-cache-v57`.
+  - Test: `npm test` (Build + Electron-Smoke-Test) grün; Layout-Modus über das
+    Seitenmenü per Playwright geprüft.
+- Gepusht nach `origin/claude/project-thread-bv7pqe`, Pull Request nach `main` offen.
+
 ---
 
 ## 4. Zahlen
@@ -1358,7 +1391,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | | |
 | --- | --- |
 | Zeitraum | 6. Oktober – 11. Dezember 2026 |
-| Commits | 140 (davon 4 Merges) |
+| Commits | 144 (davon 5 Merges) |
 | Aktive Tage | 17 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10., 11. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
