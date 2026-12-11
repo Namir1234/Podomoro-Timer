@@ -64,11 +64,11 @@
       "artifactName": "${productName}-${version}-portable.${ext}"
     },
     "appx": {
-      "identityName": "BITTE-AUSFUELLEN",
-      "publisher": "CN=BITTE-AUSFUELLEN",
-      "publisherDisplayName": "BITTE AUSFUELLEN",
+      "identityName": "NamirAlGorani.FokusPomodoro",
+      "publisher": "CN=A27D7C4D-2391-4DB1-9E56-CB8E48CFC21F",
+      "publisherDisplayName": "Namir Al Gorani",
       "applicationId": "Fokus",
-      "displayName": "Fokus",
+      "displayName": "Fokus Pomodoro",
       "backgroundColor": "#1b2119",
       "showNameOnTiles": true,
       "languages": [
