@@ -4,7 +4,7 @@ Stand: 11. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Ti
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (152 Commits,
+Die Chronik weiter unten ist aus der Git-Historie erstellt (154 Commits,
 6. Oktober bis 11. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
@@ -89,7 +89,8 @@ an und gleicht sie über **Supabase** zwischen Geräten ab.
   GitHub Releases): sucht 10 s nach dem Start und alle 6 h, lädt im Hintergrund
   und fragt dann „Update bereit – Neu starten / Später“ (einmal pro Version);
   läuft ein Timer, wird erst beim Beenden installiert. Die portable `.exe`
-  wird nicht aktualisiert
+  wird nicht aktualisiert; die Store-Version (`npm run dist:store`) aktualisiert der
+  Microsoft Store
 - Barrierefreiheit: Tastaturbedienung mit sichtbarem Fokusrahmen (auch Original-Design
   und Startseite), Sprunglink „Zum Inhalt“ auf allen Seiten, Uhr-Reiter mit Pfeiltasten,
   Dialoge mit Fokusfalle und Fokus-Rückgabe, Screenreader-Ansagen bei Start/Pause und
@@ -1395,7 +1396,8 @@ aufräumen, vorzeigbar machen, ausbauen).
 | 07:31 | 74131d3 | Doku: Phase 35 nachgefuehrt | claude/project-thread-bmwluw | 1, +12 / −4 |
 | 07:33 | fe95381 | Fach-Spalte schrumpft in schmalen Feldern | claude/project-thread-bmwluw | 5, +11 / −8 |
 | 07:35 | cb648e7 | Doku: Hashes nachgetragen | claude/project-thread-bmwluw | 1, +5 / −4 |
-| 08:05 | (dieser Commit) | Doppelte Handy-Regel fuer Modus-Knoepfe entfernt | claude/project-thread-bmwluw | 4 |
+| 08:05 | f429656 | Doppelte Handy-Regel fuer Modus-Knoepfe entfernt | claude/project-thread-bmwluw | 4 |
+| 08:07 | 5e2abc6 | Merge pull request #6 | main | Merge |
 
 - Warum: Namir fand die Windows-App viel zu klein (Statistik-Seite mit winziger Schrift).
   Ursache: Die Statistik wurde wie die Timer-Seite auf einen Bildschirm eingepasst und
@@ -1427,7 +1429,33 @@ aufräumen, vorzeigbar machen, ausbauen).
     mit „…“), damit die Zeile nicht übers Feld hinausragt. `CACHE_NAME` auf `fokus-cache-v60`.
   - Die 480px-Regel für die Modus-Knöpfe wiederholte nur die 720px-Regel und ist entfernt
     (die Knöpfe passen bei 390px Breite auch so ins Feld). `CACHE_NAME` auf `fokus-cache-v61`.
-- Gepusht nach `origin/claude/project-thread-bmwluw`, Pull Request #6 nach `main` offen.
+- Gepusht nach `origin/claude/project-thread-bmwluw`, per Pull Request #6 nach `main` gemergt (5e2abc6).
+
+### Phase 36 – Store-Paket für den Microsoft Store (11. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 19:02 | (dieser Commit) | Store-Paket fuer den Microsoft Store (AppX) | claude/project-thread-gjyn99 | 31, +155 / −16 |
+
+- Warum: Namir will die Windows-App kostenlos im Microsoft Store anbieten. Als
+  MSIX/AppX-Paket signiert und hostet der Store die App gratis, ein eigenes
+  Code-Signing-Zertifikat ist nicht nötig.
+  - `package.json`: neues Skript `npm run dist:store` (baut `release/Fokus-Store-<version>.appx`,
+    nur auf Windows) und Abschnitt `build.appx` (Anzeigename, Hintergrundfarbe `#1b2119`,
+    Sprachen DE/EN/FR/IT/HU). `identityName`, `publisher` und `publisherDisplayName` sind
+    Platzhalter (`BITTE-AUSFUELLEN`), die Namir aus dem Partner Center einträgt.
+  - `tools/check-store.js`: bricht `dist:store` ab, solange Platzhalter drinstehen oder
+    `publisher` nicht mit `CN=` beginnt.
+  - `tools/render-icons.js` rendert jetzt auch die Store-Kacheln nach `build/appx/`
+    (Store-Logo, 44, 71, 150, 310, breite Kachel 310×150, Startbild 620×300, je 100 % und
+    200 %, Taskleisten-Icon in 16–256 px). `buildResources` zeigt auf `build/`.
+  - `electron/updater.js`: In der Store-Version (`process.windowsStore`) startet der
+    GitHub-Updater nicht, Updates kommen über den Store. Installer und portable `.exe`
+    bleiben unverändert.
+  - README: Abschnitt „Microsoft Store“ mit den Schritten im Partner Center.
+  - Test: `npm test` (Build + Electron-Smoke-Test) grün. Die Konfiguration lädt
+    electron-builder fehlerfrei; das `.appx` selbst lässt sich nur unter Windows bauen
+    und ist dort noch nicht gebaut.
 
 ---
 
@@ -1436,7 +1464,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | | |
 | --- | --- |
 | Zeitraum | 6. Oktober – 11. Dezember 2026 |
-| Commits | 152 (davon 6 Merges) |
+| Commits | 154 (davon 7 Merges) |
 | Aktive Tage | 17 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10., 11. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
@@ -1497,6 +1525,11 @@ aufräumen, vorzeigbar machen, ausbauen).
   ganze Ablauf (Prüfen, Download, Dialog, Installation beim Beenden) ist auf
   Windows noch nicht getestet. Das Repo muss öffentlich bleiben, sonst finden die
   Apps die Releases nicht. Die portable `.exe` bekommt keine Updates.
+- Microsoft Store: Namir legt die App im Partner Center an, reserviert den Namen,
+  trägt die drei Werte aus *Produktidentität* in `package.json` unter `build.appx` ein,
+  baut auf Windows mit `npm run dist:store` und lädt die `.appx` hoch (dazu Beschreibung,
+  Screenshots, Altersfreigabe und Datenschutz-URL). Das Paket ist noch nie gebaut oder
+  installiert worden. Die Store-Version speichert ihre Daten getrennt von der `.exe`.
 - Barrierefreiheit: Mit echten Screenreadern (NVDA unter Windows, VoiceOver auf
   iPhone/Mac) hat Namir noch nicht geprüft – Ansagen, Dialoge und Uhr-Reiter
   einmal durchgehen. Die Feldgrösse im Modus „Layout bearbeiten“ lässt sich nur mit

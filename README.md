@@ -115,6 +115,7 @@ ueber Supabase zwischen Geraeten ab. Derselbe Code laeuft als **Webseite**, als 
 | `electron/` | Fenster-Huelle fuer Windows |
 | `ios/` | Xcode-Projekt (von Capacitor erzeugt) |
 | `dist/` | aus den Quellen erzeugt, nicht von Hand bearbeiten |
+| `build/appx/` | Kacheln und Logos fuer das Microsoft-Store-Paket |
 | `release/` | fertige Windows-Dateien |
 
 `npm run build` kopiert die Web-Dateien nach `dist/` und nimmt dabei die
@@ -229,6 +230,31 @@ ueber `file://`. Das gibt der App einen festen Origin, damit der
 > laesst sie sich starten.
 > Auch Updates aendern daran nichts: ohne Code-Signing-Zertifikat (kostet
 > Geld) bleibt die Warnung.
+
+**Microsoft Store (MSIX/AppX):**
+
+```
+npm run dist:store # Store-Paket release/Fokus-Store-<version>.appx (nur auf Windows)
+```
+
+Der Store signiert und hostet das Paket kostenlos, darum braucht es dafuer kein
+eigenes Zertifikat und es gibt keine SmartScreen-Warnung. Die Store-Version
+holt keine Updates von GitHub, sie wird ueber den Store aktualisiert
+(`process.windowsStore` in `electron/updater.js`).
+
+1. Im [Partner Center](https://partner.microsoft.com/dashboard) die App anlegen
+   und den Namen „Fokus“ reservieren.
+2. Unter *Produktverwaltung → Produktidentitaet* die drei Werte in
+   `package.json` unter `build.appx` eintragen: `Package/Identity/Name` →
+   `identityName`, `Package/Identity/Publisher` → `publisher` (mit `CN=`),
+   `Package/Properties/PublisherDisplayName` → `publisherDisplayName`.
+   Solange dort noch `BITTE-AUSFUELLEN` steht, bricht `npm run dist:store` ab.
+3. `npm run dist:store` und die `.appx` im Partner Center hochladen.
+   Fuer jede neue Einreichung `version` in `package.json` hochzaehlen.
+
+Kacheln und Logos liegen in `build/appx/` und entstehen mit `npm run icons`
+aus `img/icons/icon-source.svg`. Die Store-Version speichert ihre Daten
+getrennt von der `.exe`-Version; mit Konto kommen sie ueber die Cloud mit.
 
 </details>
 

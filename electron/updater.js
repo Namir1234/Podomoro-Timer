@@ -1,4 +1,5 @@
 // Automatische Updates fuer die installierte Windows-Version (NSIS).
+// Die Store-Version aktualisiert der Microsoft Store selbst, hier passiert dort nichts.
 // Quelle sind die GitHub-Releases (build.publish in package.json). Fehler
 // (offline, kein Release, Rate-Limit) landen nur in der Konsole, nie als Dialog.
 // Ist ein Update heruntergeladen, fragt Fokus nach einem Neustart – aber nicht,
@@ -15,6 +16,8 @@ function starteAutoUpdate({ timerLaeuft }) {
   if (!app.isPackaged) return;
   if (process.platform !== "win32") return;
   if (process.env.PORTABLE_EXECUTABLE_DIR) return;
+  // Store-Version (AppX/MSIX, npm run dist:store): Updates kommen ueber den Microsoft Store
+  if (process.windowsStore) return;
 
   // Erst hier laden, damit Entwicklung und Smoke-Test das Modul nie anfassen
   const { autoUpdater } = require("electron-updater");
