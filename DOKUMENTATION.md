@@ -1,11 +1,11 @@
 # Projektdokumentation – Fokus Pomodoro-Timer
 
-Stand: 10. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Timer · Branch `main`
+Stand: 11. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Timer · Branch `main`
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (137 Commits,
-6. Oktober bis 10. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
+Die Chronik weiter unten ist aus der Git-Historie erstellt (140 Commits,
+6. Oktober bis 11. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
 
@@ -1311,7 +1311,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | Zeit | Hash | Commit | Branch | Umfang |
 | --- | --- | --- | --- | --- |
 | 22:01 | b466356 | CSV-Import der Statistik | claude/project-thread-1ftvkv | 11, +349 / −15 |
-| 22:03 | (dieser Commit) | Doku: Hash b466356 nachgetragen | claude/project-thread-1ftvkv | 1, +4 / −3 |
+| 22:03 | cc2f95a | Doku: Hash b466356 nachgetragen | claude/project-thread-1ftvkv | 1, +4 / −3 |
 
 - Warum: Die Statistik liess sich als CSV exportieren, aber nicht wieder einlesen – ein
   Backup konnte man nicht wiederherstellen und Daten nicht auf ein Gerät ohne Konto
@@ -1335,15 +1335,31 @@ aufräumen, vorzeigbar machen, ausbauen).
   - Test: `npm test` (Build + Electron-Smoke-Test) – grün, Prüfer Runde 1 bestanden.
 - Gepusht nach `origin/claude/project-thread-1ftvkv` (nicht `main`).
 
+### Phase 33 – Aufgaben 4 bis 10 nach `main` (10./11. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 22:05 | c7a1358 | Merge pull request #1 (Setup + Aufgaben 1–3) | main | Merge |
+| 06:50 | 3dc2031 | Merge `origin/main` in den Arbeits-Branch | claude/project-thread-vr7ci8 | Merge, keine Inhaltsänderung |
+| 06:55 | (dieser Commit) | Doku: Merge nach main festgehalten | claude/project-thread-vr7ci8 | 1 |
+
+- Warum: Pull Request #1 hatte nur Setup und Aufgaben 1–3 nach `main` gebracht. Die
+  Aufgaben 4–10 (Barrierefreiheit, Dunkelmodus, Auto-Start, Hintergrundgeräusche,
+  Wochenziel/Abzeichen, Einführung, CSV-Import) lagen noch auf
+  `claude/project-thread-1ftvkv`. Namir: „mach du das alles“ – PR öffnen und mergen.
+  - `origin/main` in den Branch gemergt (konfliktfrei, nur der Merge-Commit von PR #1 fehlte).
+  - Test: `npm test` (Build + Electron-Smoke-Test) – grün.
+- Gepusht nach `origin/claude/project-thread-vr7ci8`, per Pull Request nach `main` gemergt.
+
 ---
 
 ## 4. Zahlen
 
 | | |
 | --- | --- |
-| Zeitraum | 6. Oktober – 10. Dezember 2026 |
-| Commits | 137 (davon 2 Merges) |
-| Aktive Tage | 16 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10. Dez.) |
+| Zeitraum | 6. Oktober – 11. Dezember 2026 |
+| Commits | 140 (davon 4 Merges) |
+| Aktive Tage | 17 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10., 11. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
 
