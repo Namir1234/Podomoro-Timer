@@ -4,7 +4,7 @@ Stand: 11. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Ti
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (144 Commits,
+Die Chronik weiter unten ist aus der Git-Historie erstellt (147 Commits,
 6. Oktober bis 11. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
@@ -1357,7 +1357,8 @@ aufräumen, vorzeigbar machen, ausbauen).
 | Zeit | Hash | Commit | Branch | Umfang |
 | --- | --- | --- | --- | --- |
 | 07:08 | 6decea0 | Felder anpassen oben entfernt, Texte entschlackt | claude/project-thread-bv7pqe | 7, +121 / −172 |
-| 07:12 | (dieser Commit) | Doku: Phase 34 | claude/project-thread-bv7pqe | 1 |
+| 07:12 | 59243fe | Doku: Phase 34 | claude/project-thread-bv7pqe | 1, +37 / −4 |
+| 07:11 | 2025722 | Merge pull request #5 | main | Merge |
 
 - Warum: Namir wollte „Felder anpassen“ nur noch im Seitenmenü und fand die vielen
   kleinen Erklärtexte typisch für KI-generierte Apps. Recherche zu „AI Slop“ (u. a.
@@ -1382,7 +1383,36 @@ aufräumen, vorzeigbar machen, ausbauen).
   - `CACHE_NAME` auf `fokus-cache-v57`.
   - Test: `npm test` (Build + Electron-Smoke-Test) grün; Layout-Modus über das
     Seitenmenü per Playwright geprüft.
-- Gepusht nach `origin/claude/project-thread-bv7pqe`, Pull Request nach `main` offen.
+- Gepusht nach `origin/claude/project-thread-bv7pqe`, per Pull Request #5 nach `main` gemergt.
+
+### Phase 35 – Schrift und Oberfläche grösser (11. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 07:23 | d028d06 | Schrift und Oberflaeche groesser, Statistik nicht mehr verkleinert | claude/project-thread-bmwluw | 9, +39 / −26 |
+| 07:30 | (dieser Commit) | Doku: Phase 35 | claude/project-thread-bmwluw | 1 |
+
+- Warum: Namir fand die Windows-App viel zu klein (Statistik-Seite mit winziger Schrift).
+  Ursache: Die Statistik wurde wie die Timer-Seite auf einen Bildschirm eingepasst und
+  dafür per CSS `zoom` bis auf 45 % verkleinert (`FREE_FIT_MIN`). Dazu kamen kleine
+  Grundgrössen (Kleintext 12px, Beschriftungen 14px, Diagramm-Beschriftung 10px) und
+  eine Feld-Verkleinerung bis 50 % (`CARD_ZOOM_MIN`).
+  - Statistik wird nicht mehr verkleinert, sondern scrollt. Timer-Seite höchstens auf 0,8
+    (`FREE_FIT_MIN` je Raster). Felder schrumpfen höchstens auf 0,85, nur das Timer-Feld
+    mit fester Grösse auf 0,65 (`CARD_ZOOM_MIN_TIMER`).
+  - `tokens.css`: Kleintext 13px, Beschriftungen 15px, Überschriften etwas grösser. Gilt
+    für beide Designs. Feste Kleinwerte (Diagramm `.62rem`, Seiten-Plakette, To-do-Fokus,
+    Sprachmenü) auf die Tokens umgestellt.
+  - Nebenbei: „Nach Fach“ bricht die Minuten nicht mehr um; Modus-Knöpfe auf schmalen
+    Handys etwas schmaler; im Design Original überdeckten sich die Statistik-Felder, weil
+    das Raster nicht neu gemessen wurde, wenn beim Seitenwechsel Schriftschnitte
+    nachgeladen wurden (`freeRender` misst jetzt nach `document.fonts.ready` erneut).
+  - Geprüft per Screenshots in beiden Designs: Timer, Timer/Stoppuhr, To-do, Statistik,
+    Zitate, Seitenmenü, Sprach- und Darstellungsmenü, Menü anpassen, Einführung, Felder
+    anordnen, Konto, Handy-Ansicht.
+  - `CACHE_NAME` auf `fokus-cache-v58`.
+  - Test: `npm test` (Build + Electron-Smoke-Test) grün.
+- Gepusht nach `origin/claude/project-thread-bmwluw`, Pull Request nach `main` offen.
 
 ---
 
@@ -1391,7 +1421,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | | |
 | --- | --- |
 | Zeitraum | 6. Oktober – 11. Dezember 2026 |
-| Commits | 144 (davon 5 Merges) |
+| Commits | 147 (davon 6 Merges) |
 | Aktive Tage | 17 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10., 11. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
