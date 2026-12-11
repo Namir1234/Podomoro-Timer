@@ -72,17 +72,13 @@
         </div>
       </div>
       <div class="page-topbar-actions">
-        <button class="btn-topbar" id="zenToggleBtn" type="button" title="Nur den Timer gross anzeigen (Esc zum Beenden)" data-i18n-title="zen.title">
+        <button class="btn-topbar" id="zenToggleBtn" type="button" title="Nur den Timer gross anzeigen (F, Esc zum Beenden)" data-i18n-title="zen.title" aria-keyshortcuts="F">
           <img class="icon" src="../img/expand.svg" alt="">
           <span class="btn-topbar-text" data-i18n="zen.label">Nur Timer</span>
         </button>
-        <button class="btn-topbar" id="analogBtn" type="button" title="Zeit als Zifferblatt anzeigen (A)" aria-pressed="false" data-i18n-title="analog.title">
+        <button class="btn-topbar" id="analogBtn" type="button" title="Zeit als Zifferblatt anzeigen (A)" aria-pressed="false" data-i18n-title="analog.title" aria-keyshortcuts="A">
           <img class="icon" src="../img/analog.svg" alt="">
           <span class="btn-topbar-text" data-i18n="analog.label">Analog</span>
-        </button>
-        <button class="btn-topbar" id="timerLayoutToggleBtn" type="button" title="Felder verschieben und Grösse anpassen" data-i18n-title="top.adjustTitle">
-          <img class="icon" src="../img/layout.svg" alt="">
-          <span class="btn-topbar-text" data-i18n="top.adjust">Felder anpassen</span>
         </button>
         <button class="btn-topbar account-btn" id="accountBtn" type="button" title="Anmelden und Daten zwischen Geräten abgleichen" aria-label="Anmelden" hidden>
           <img class="icon" src="../img/user.svg" alt="">
@@ -112,9 +108,9 @@
       </div>
 
       <div class="controls">
-        <button class="btn" id="startBtn">Start</button>
-        <button class="btn secondary" id="resetBtn" data-i18n="btn.reset">Reset</button>
-        <button class="btn secondary" id="skipBtn" data-i18n="btn.skip">Skip</button>
+        <button class="btn" id="startBtn" title="Start/Pause (Leertaste)" data-i18n-title="keys.start" aria-keyshortcuts="Space">Start</button>
+        <button class="btn secondary" id="resetBtn" title="Reset (R)" data-i18n-title="keys.reset" aria-keyshortcuts="R" data-i18n="btn.reset">Reset</button>
+        <button class="btn secondary" id="skipBtn" title="Skip (N)" data-i18n-title="keys.skip" aria-keyshortcuts="N" data-i18n="btn.skip">Skip</button>
       </div>
 
       <div class="dots" id="dots" role="img"></div>
@@ -142,7 +138,7 @@
       <label class="toggle"><input type="checkbox" id="setSeconds"><span class="switch"></span><span data-i18n="toggle.seconds">Sekunden einstellen</span></label>
       <label class="toggle"><input type="checkbox" id="setSound"><span class="switch"></span><span data-i18n="toggle.sound">Ton am Ende</span></label>
       <div class="noise-row">
-        <label for="setNoise" data-i18n="noise.label">Hintergrundgeräusch</label>
+        <label for="setNoise" data-i18n="noise.label">Geräusch beim Fokus</label>
         <select id="setNoise">
           <option value="off" data-i18n="noise.off">Aus</option>
           <option value="rain" data-i18n="noise.rain">Regen</option>
@@ -156,15 +152,12 @@
         <label for="setNoiseVol" data-i18n="noise.vol">Lautstärke</label>
         <input type="range" id="setNoiseVol" min="0" max="100" step="5">
       </div>
-      <p class="hint" data-i18n="noise.hint">Läuft nur während der Fokuszeit.</p>
       <label class="toggle"><input type="checkbox" id="setAutoBreak"><span class="switch"></span><span data-i18n="toggle.autoBreak">Pausen automatisch starten</span></label>
       <label class="toggle"><input type="checkbox" id="setAutoFocus"><span class="switch"></span><span data-i18n="toggle.autoFocus">Fokus automatisch starten</span></label>
       <label class="toggle"><input type="checkbox" id="setNotify"><span class="switch"></span><span data-i18n="toggle.notify">Mitteilung im Hintergrund</span></label>
       <p class="hint" id="notifyHint" hidden></p>
       <label class="toggle" id="lockRow"><input type="checkbox" id="setLock"><span class="switch"></span><span data-i18n="toggle.lock">Auf dem Sperrbildschirm</span></label>
-      <p class="hint" id="lockHint" data-i18n="lock.hint">Zeigt den Timer auf dem Sperrbildschirm des Handys. Läuft dafür als stumme Wiedergabe – andere Musik wird pausiert.</p>
-      <p class="hint" id="cycleHint"></p>
-      <p class="hint keys-hint" data-i18n="keys.hint">Tasten: Leertaste Start/Pause · R Reset · N Skip · F Nur Timer</p>
+      <p class="hint" id="lockHint" data-i18n="lock.hint">Hält dafür andere Musik an.</p>
     </div>
 
       <div class="card today-card" data-card-id="timer-today" data-title-key="card.today">
@@ -354,7 +347,6 @@
 <div class="modal" id="menuModal" hidden>
   <div class="card modal-box" role="dialog" aria-modal="true" aria-labelledby="menuModalTitle">
     <h2 id="menuModalTitle" data-i18n="menuEdit.title">Menü anpassen</h2>
-    <p class="hint" data-i18n="menuEdit.hint">Häkchen = im Menü sichtbar. Mit den Pfeilen änderst du die Reihenfolge.</p>
     <ul class="menu-edit-list" id="menuEditList"></ul>
     <div class="controls">
       <button class="btn secondary" type="button" id="menuReset" data-i18n="btn.reset2">Zurücksetzen</button>
@@ -392,7 +384,7 @@
 <div class="layout-bar" id="layoutBar" hidden data-i18n-title="layout.barMove" title="Leiste ziehen zum Verschieben, Doppelklick = zurück an den Standardplatz">
   <span class="layout-bar-grip" aria-hidden="true">⋮⋮</span>
   <div class="layout-bar-text">
-    <strong data-i18n="layout.barTitle">Layout bearbeiten:</strong> <span data-i18n="layout.barText">Felder frei ziehen zum Verschieben, Kanten &amp; Ecken ziehen für die Grösse.</span>
+    <strong data-i18n="layout.barTitle">Layout bearbeiten:</strong> <span data-i18n="layout.barText">Felder ziehen zum Verschieben, Kanten und Ecken für die Grösse.</span>
   </div>
   <div class="layout-bar-actions">
     <button class="btn secondary" type="button" id="layoutReset" data-i18n="btn.reset2">Zurücksetzen</button>

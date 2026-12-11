@@ -1182,7 +1182,6 @@ body.zen .subject-row { width: min(100%, 420px); }
 .todo-time { color: var(--accent); border-color: var(--accent); }
 .todo-focus { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: .8rem; padding: var(--space-2xs) var(--space-xs); line-height: 1; transition: color var(--dur-micro) var(--ease-out); }
 .todo-focus:hover { color: var(--accent); }
-@media (pointer: coarse) { .keys-hint { display: none; } }
 
 /* Handy: Uhr-Umschalter in eine eigene Zeile, sonst ueberlappt "Stoppuhr" die Symbol-Knoepfe */
 @media (max-width: 480px) {

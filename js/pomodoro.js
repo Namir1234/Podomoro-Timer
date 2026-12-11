@@ -155,7 +155,6 @@ function calcStreak() {
 }
 // Dauer einer Phase ("focus", "short", "long") in Sekunden
 const phaseSec = m => settings[m] * 60 + settings[m + "Sec"];
-const fmtDur = m => [settings[m] && t("dur.min", { n: settings[m] }), settings[m + "Sec"] && t("dur.sec", { n: settings[m + "Sec"] })].filter(Boolean).join(" ");
 // Sessions ohne Fach werden mit diesem Wert gespeichert und beim Anzeigen übersetzt
 const NO_SUBJECT = "Ohne Fach";
 const subjectName = s => s === NO_SUBJECT ? t("subject.none") : s;
@@ -401,7 +400,6 @@ function draw() {
   const doneDots = focusDone + (over && mode === "focus" ? 1 : 0);
   $("dots").innerHTML = Array.from({ length: settings.rounds }, (_, i) => `<div class="dot ${i < doneDots ? "done" : ""}"></div>`).join("");
   $("dots").setAttribute("aria-label", t("a11y.rounds", { n: Math.min(doneDots, settings.rounds), r: settings.rounds }));
-  $("cycleHint").textContent = t("cycle", { r: settings.rounds, f: fmtDur("focus"), s: fmtDur("short"), l: fmtDur("long") });
   drawLock();
   syncNativeNotify();
 }
@@ -1105,8 +1103,9 @@ showNotifySetting();
 document.addEventListener("langchange", showNotifySetting);
 
 // Schalter "Auf dem Sperrbildschirm" (nur wo der Browser Media Session kann)
-$("lockRow").hidden = $("lockHint").hidden = !lockCan;
-if (iosApp) { $("lockHint").dataset.i18n = "lock.hintApp"; $("lockHint").textContent = t("lock.hintApp"); }
+$("lockRow").hidden = !lockCan;
+// Hinweis nur im Browser noetig: dort laeuft die Anzeige als stumme Wiedergabe und haelt andere Musik an
+$("lockHint").hidden = !lockCan || iosApp;
 $("setLock").checked = lockOn;
 $("setLock").onchange = e => {
   lockOn = e.target.checked;
@@ -2884,16 +2883,6 @@ function setLayoutEdit(on) {
   if (on) placeLayoutBar();
   $("layoutEditBtn")?.classList.toggle("active", on);
 
-  const timerBtn = $("timerLayoutToggleBtn");
-  if (timerBtn) {
-    timerBtn.classList.toggle("active", on);
-    const label = timerBtn.querySelector(".btn-topbar-text");
-    if (label) {
-      label.dataset.i18n = on ? "top.done" : "top.adjust";
-      label.textContent = t(label.dataset.i18n);
-    }
-  }
-
   // Felder im freien Layout werden per Pointer-Events verschoben, nicht per HTML5-Drag
   document.querySelectorAll(".page .card, .qview .card").forEach(card => {
     card.draggable = on && !card.closest(".free-canvas");
@@ -2906,7 +2895,6 @@ function setLayoutEdit(on) {
 }
 
 if ($("layoutEditBtn")) $("layoutEditBtn").onclick = () => setLayoutEdit(!document.body.classList.contains("layout-edit"));
-if ($("timerLayoutToggleBtn")) $("timerLayoutToggleBtn").onclick = () => setLayoutEdit(!document.body.classList.contains("layout-edit"));
 if ($("layoutDone")) $("layoutDone").onclick = () => setLayoutEdit(false);
 if ($("layoutReset")) $("layoutReset").onclick = () => {
   layout = {};
