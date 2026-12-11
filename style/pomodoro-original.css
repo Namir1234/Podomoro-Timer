@@ -1241,5 +1241,3 @@ body.zen .subject-row { width: min(100%, 420px); }
 .stat .desc, .today-stats span { letter-spacing: 0; }
 .quote-main blockquote, .quote-card blockquote { letter-spacing: -.035em; }
 
-/* Schmale Handys: grössere Schrift braucht Platz – Modus-Knöpfe etwas schmaler, damit nichts übersteht */
-@media (max-width: 480px) { .modes:not(.chart-range) button { padding-inline: var(--space-sm); } }

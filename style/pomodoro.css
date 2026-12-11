@@ -1195,5 +1195,3 @@ body.zen .subject-row { width: min(100%, 420px); }
   .page-topbar-info .ttabs button { flex: 1; }
 }
 
-/* Schmale Handys: grössere Schrift braucht Platz – Modus-Knöpfe etwas schmaler, damit nichts übersteht */
-@media (max-width: 480px) { .modes:not(.chart-range) button { padding-inline: var(--space-sm); } }
