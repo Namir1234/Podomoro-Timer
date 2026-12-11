@@ -4,7 +4,7 @@ Stand: 11. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Ti
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (155 Commits,
+Die Chronik weiter unten ist aus der Git-Historie erstellt (156 Commits,
 6. Oktober bis 11. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
@@ -1436,7 +1436,8 @@ aufräumen, vorzeigbar machen, ausbauen).
 | Zeit | Hash | Commit | Branch | Umfang |
 | --- | --- | --- | --- | --- |
 | 19:02 | ac413ac | Store-Paket fuer den Microsoft Store (AppX) | claude/project-thread-gjyn99 | 31, +155 / −16 |
-| 19:31 | (dieser Commit) | Store-Identitaet aus dem Partner Center eingetragen | claude/project-thread-gjyn99 | 2, +13 / −10 |
+| 19:31 | 3d33803 | Store-Identitaet aus dem Partner Center eingetragen | claude/project-thread-gjyn99 | 2, +13 / −10 |
+| 19:47 | (dieser Commit) | README: Hinweis zu makeappx beim Store-Build | claude/project-thread-gjyn99 | 2, +12 / −4 |
 
 - Warum: Namir will die Windows-App kostenlos im Microsoft Store anbieten. Als
   MSIX/AppX-Paket signiert und hostet der Store die App gratis, ein eigenes
@@ -1460,6 +1461,10 @@ aufräumen, vorzeigbar machen, ausbauen).
   - Danach: App im Partner Center als „Fokus Pomodoro“ reserviert (Store-ID 9P3C2ZZGL2X8).
     `build.appx` enthält jetzt die echte Identität (`NamirAlGorani.FokusPomodoro`, Publisher
     `CN=A27D7C4D-…`, Anzeigename „Namir Al Gorani“), `displayName` ist „Fokus Pomodoro“.
+  - Erster Store-Build auf Namirs Windows-PC erfolgreich (`Fokus-Store-1.1.0.appx`, 140 MB,
+    Manifest geprüft). Das von electron-builder geladene `makeappx` startete dort nicht
+    (Side-by-Side-Fehler); mit `ELECTRON_BUILDER_WINDOWS_KITS_PATH` auf das installierte
+    Windows SDK 10.0.26100 ging es. Hinweis in der README.
 
 ---
 
@@ -1468,7 +1473,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | | |
 | --- | --- |
 | Zeitraum | 6. Oktober – 11. Dezember 2026 |
-| Commits | 155 (davon 7 Merges) |
+| Commits | 156 (davon 7 Merges) |
 | Aktive Tage | 17 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10., 11. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
@@ -1531,7 +1536,7 @@ aufräumen, vorzeigbar machen, ausbauen).
   Apps die Releases nicht. Die portable `.exe` bekommt keine Updates.
 - Microsoft Store: App „Fokus Pomodoro“ ist im Partner Center reserviert und die
   Identität in `build.appx` eingetragen. Offen: auf Windows `npm run dist:store` bauen, `.appx` hochladen (dazu Beschreibung,
-  Screenshots, Altersfreigabe und Datenschutz-URL). Das Paket ist noch nie gebaut oder
+  Screenshots, Altersfreigabe und Datenschutz-URL). Das Paket ist gebaut, aber noch nie
   installiert worden. Die Store-Version speichert ihre Daten getrennt von der `.exe`.
 - Barrierefreiheit: Mit echten Screenreadern (NVDA unter Windows, VoiceOver auf
   iPhone/Mac) hat Namir noch nicht geprüft – Ansagen, Dialoge und Uhr-Reiter

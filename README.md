@@ -250,6 +250,9 @@ holt keine Updates von GitHub, sie wird ueber den Store aktualisiert
    `Package/Properties/PublisherDisplayName` → `publisherDisplayName`.
    Solange dort noch `BITTE-AUSFUELLEN` steht, bricht `npm run dist:store` ab.
 3. `npm run dist:store` und die `.appx` im Partner Center hochladen.
+   Startet das mitgelieferte `makeappx` nicht („Side-by-Side-Konfiguration ungueltig“),
+   vorher das installierte Windows SDK angeben (PowerShell):
+   `$env:ELECTRON_BUILDER_WINDOWS_KITS_PATH="C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64"`
    Fuer jede neue Einreichung `version` in `package.json` hochzaehlen.
 
 Kacheln und Logos liegen in `build/appx/` und entstehen mit `npm run icons`
