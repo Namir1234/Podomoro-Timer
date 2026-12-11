@@ -379,10 +379,10 @@ input:focus:not(:focus-visible), select:focus:not(:focus-visible) { outline: non
 .bar-day { font-size: var(--text-xs); color: var(--muted); margin-top: var(--space-xs); }
 
 .subject-line { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm); font-size: var(--text-sm); }
-.subject-line .name { width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.subject-line .name { width: 8.5em; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .subject-line .track { flex: 1; height: 8px; background: var(--inset); border-radius: 6px; overflow: hidden; }
 .subject-line .fill { height: 100%; background: var(--accent); }
-.subject-line .mins { width: 60px; text-align: right; color: var(--muted); }
+.subject-line .mins { min-width: 4.5em; flex-shrink: 0; white-space: nowrap; text-align: right; color: var(--muted); }
 
 .history li { list-style: none; display: flex; justify-content: space-between; padding: var(--space-xs) 0; border-bottom: 1px solid var(--border); font-size: var(--text-sm); }
 .history li span:last-child { color: var(--muted); }
@@ -596,7 +596,7 @@ button.back { border: 0; background: transparent; width: 100%; font-family: inhe
   gap: var(--space-sm);
 }
 .page-badge {
-  font-size: .78rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -1017,7 +1017,7 @@ body.layout-edit .free-screen.show { display: block; }
   border-radius: 6px;
   background: var(--bg);
   color: var(--break);
-  font-size: var(--text-xs, .75rem);
+  font-size: var(--text-xs, .8125rem);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -1210,10 +1210,10 @@ body.zen .subject-row { width: min(100%, 420px); }
 .modes.chart-range { margin: 0 0 var(--space-sm); }
 .modes.chart-range button { padding: var(--space-2xs) var(--space-sm); font-size: var(--text-xs); }
 .chart.dense { gap: 3px; }
-.chart.dense .bar-val, .chart.dense .bar-day { font-size: .62rem; white-space: nowrap; }
+.chart.dense .bar-val, .chart.dense .bar-day { font-size: var(--text-xs); white-space: nowrap; }
 .link-row { display: flex; flex-wrap: wrap; gap: var(--space-md); }
 .todo-time { color: var(--accent); border-color: var(--accent); }
-.todo-focus { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: .8rem; padding: var(--space-2xs) var(--space-xs); line-height: 1; }
+.todo-focus { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: var(--text-sm); padding: var(--space-2xs) var(--space-xs); line-height: 1; }
 .todo-focus:hover { color: var(--text); }
 
 /* Handy: Uhr-Umschalter in eine eigene Zeile, sonst ueberlappt "Stoppuhr" die Symbol-Knoepfe */
@@ -1237,3 +1237,6 @@ body.zen .subject-row { width: min(100%, 420px); }
 /* Feinabstimmung pro Schriftgrösse und -stärke, gemessen mit tools/compare-designs.js */
 .stat .desc, .today-stats span { letter-spacing: 0; }
 .quote-main blockquote, .quote-card blockquote { letter-spacing: -.035em; }
+
+/* Schmale Handys: grössere Schrift braucht Platz – Modus-Knöpfe etwas schmaler, damit nichts übersteht */
+@media (max-width: 480px) { .modes { max-width: 100%; } .modes:not(.chart-range) button { padding-inline: var(--space-sm); } }
