@@ -20,7 +20,43 @@
   --muted: #9aa088;       /* warmes Salbeigrau */
   --accent: #5f7d47;      /* gedämpftes Moos-/Olivgrün */
   --break: #86a861;       /* helleres Moosgrün */
+  --accent-text: #86a861; /* Akzent als kleine Schrift: hell genug für Kontrast >= 4.5:1 auf Hintergrund und Karte */
+  --on-accent: #fff;      /* Schrift auf Akzent-Flächen (pomodoro.js passt sie an die aktuelle Akzentfarbe an) */
+  --danger-text: #e8907a; /* Konto löschen, Abmelden-Warnung */
+  --late-text: #e5806f;   /* überfällig, abgelaufene Uhr */
+  --error-text: #e08a6d;  /* Fehlermeldung im Konto-Fenster */
+  --warn-text: #e8c468;   /* bald fällig */
+  --strong-text: #fff;    /* Schrift auf Hover-Flächen der kleinen Knöpfe */
+  --fav: #ffd34d;         /* Favoriten-Stern */
   --radius: 16px;
+}
+/* Helle Variante (Darstellung "Hell", js/design-boot.js setzt <html data-theme>). Steht nach dem
+   dunklen :root und hat dieselbe Spezifität wie der helle Block in tokens.css, gewinnt also; darum
+   hier alle --color-* neu setzen, die base.css, lang-menu.css und uhren.css lesen.
+   Kontraste nachgerechnet: Schrift >= 4.5:1 auf bg, card, inset, hover, secondary (auch rot gewärmt). */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-paper: #f3f2ea; --color-paper-2: #ebeadf; --color-paper-3: #dfe3d2; --color-ink: #1f261c; --color-muted: #5a6150;
+  --color-accent: #4f6b3a; --color-focus: #46612f;
+  --bg: #f3f2ea;          /* helles Leinen */
+  --card: #fbfaf5;
+  --inset: #ebeadf;
+  --border: #d3d6c6;
+  --hover: #e6e8db;
+  --secondary: #dfe3d2;
+  --track: #d3d6c6;
+  --text: #1f261c;        /* fast schwarzes Olivgrün */
+  --muted: #5a6150;
+  --accent: #4f6b3a;      /* dunkleres Moosgrün, weisse Schrift darauf 6:1 */
+  --break: #3d5a2b;       /* Pausen-Ton, weisse Schrift darauf 7.8:1 */
+  --accent-text: #46612f;
+  --on-accent: #fff;
+  --danger-text: #9a3a28;
+  --late-text: #9a3a28;
+  --error-text: #9a3a28;
+  --strong-text: #1f261c;
+  --warn-text: #735400;
+  --fav: #9a6e00;         /* Symbol: >= 3:1 */
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
@@ -31,7 +67,8 @@ body {
   min-height: 100vh; display: flex; align-items: flex-start;
   transition: background .4s;
 }
-body.pause { --accent: var(--break); }
+body.pause { --accent: var(--break); --on-accent: #1b2119; }
+:root[data-theme="light"] body.pause { --on-accent: #fff; }
 
 /* Seitenmenü links – schmal, wird beim Darüberfahren breiter */
 .sidebar {
@@ -41,11 +78,11 @@ body.pause { --accent: var(--break); }
   display: flex; flex-direction: column;
   transition: width .22s ease;
 }
-.sidebar:hover, .sidebar.menu-open { width: 230px; box-shadow: 6px 0 28px rgba(0,0,0,.45); }
+.sidebar:hover, .sidebar.menu-open, .sidebar:has(:focus-visible) { width: 230px; box-shadow: 6px 0 28px rgba(0,0,0,.45); }
 
 /* Beschriftungen nur sichtbar, wenn die Leiste aufgeklappt ist */
 .sidebar .label { opacity: 0; transition: opacity .15s ease; }
-.sidebar:hover .label, .sidebar.menu-open .label { opacity: 1; }
+.sidebar:hover .label, .sidebar.menu-open .label, .sidebar:has(:focus-visible) .label { opacity: 1; }
 
 h1 { font-size: var(--text-xl); font-weight: 700; letter-spacing: 0; padding: 0 var(--space-md) 20px; display: flex; align-items: center; max-width: none; }
 
@@ -60,7 +97,7 @@ nav button {
 }
 nav button:hover { background: var(--hover); color: var(--text); }
 nav button.active { font-weight: 600; }
-nav button.active { background: var(--accent); color: #fff; }
+nav button.active { background: var(--accent); color: var(--on-accent); }
 
 main { flex: 1; min-width: 0; margin-left: 76px; padding: var(--space-lg) var(--space-lg) 60px; }
 
@@ -172,7 +209,7 @@ body.page-timer main {
   body { flex-direction: column; align-items: stretch; }
   .hamburger { display: flex; }
   .sidebar-overlay { display: block; }
-  .sidebar, .sidebar:hover {
+  .sidebar, .sidebar:hover, .sidebar:has(:focus-visible) {
     width: min(260px, 82%); height: 100vh; position: fixed; left: 0; top: 0;
     padding: 72px var(--space-sm) var(--space-lg); box-shadow: none;
     transform: translateX(-100%);
@@ -220,12 +257,13 @@ svg.ring { width: 100%; height: 100%; transform: rotate(-90deg); }
 }
 
 /* Überzeit: Phase vorbei, die Uhr zählt mit "+" weiter */
-.overtime #digits, .overtime #modeLabel { color: var(--accent); }
+.overtime #digits { color: var(--accent); }
+.overtime #modeLabel { color: var(--accent-text); }
 
 .controls { display: flex; gap: var(--space-xs); justify-content: center; margin-top: var(--space-sm); }
 .btn {
   border: 0; padding: 0 var(--space-lg); border-radius: 12px; font-size: var(--text-sm); font-weight: 600;
-  cursor: pointer; background: var(--accent); color: #fff;
+  cursor: pointer; background: var(--accent); color: var(--on-accent);
   box-shadow: 0 2px 10px rgba(0,0,0,.22);
   transition: transform .08s ease, filter .15s ease, box-shadow .15s ease;
   min-height: 44px;
@@ -247,9 +285,10 @@ input, select {
   transition: border-color .15s ease, box-shadow .15s ease;
 }
 input:focus, select:focus, .step-val:focus {
-  outline: none; border-color: var(--accent);
+  border-color: var(--accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
 }
+input:focus:not(:focus-visible), select:focus:not(:focus-visible) { outline: none; }
 
 /* Vorlagen (Presets) */
 .presets { display: flex; gap: var(--space-xs); margin-bottom: var(--space-sm); flex-wrap: wrap; }
@@ -271,7 +310,7 @@ input:focus, select:focus, .step-val:focus {
   width: 36px; height: 36px; flex-shrink: 0; border: 1px solid var(--border); background: var(--inset);
   color: var(--text); border-radius: 10px; cursor: pointer; font-size: 1.1rem; line-height: 1; font-weight: 600;
 }
-.step-row button:hover { border-color: var(--accent); color: var(--accent); }
+.step-row button:hover { border-color: var(--accent); color: var(--accent-text); }
 .step-val { width: 56px; flex-shrink: 0; text-align: center; padding: var(--space-xs) var(--space-2xs); font-weight: 700; font-variant-numeric: tabular-nums; }
 .step-val.sec { width: 48px; }
 .step-row .sec-part { display: none; align-items: center; gap: var(--space-2xs); }
@@ -285,6 +324,25 @@ input:focus, select:focus, .step-val:focus {
 .toggle .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform .2s, background .2s; }
 .toggle input:checked + .switch { background: var(--accent); border-color: var(--accent); }
 .toggle input:checked + .switch::after { transform: translateX(18px); background: #fff; }
+/* Schalter per Tastatur: das versteckte Kästchen hat den Fokus, der Rahmen kommt an den Schalter */
+.toggle input:focus-visible + .switch { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* Hintergrundgeraeusch: Auswahl, Vorhoeren, Lautstaerke */
+.noise-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); margin-top: var(--space-md); font-size: var(--text-sm); }
+.noise-row + .noise-row { margin-top: var(--space-xs); }
+.noise-row label { white-space: nowrap; }
+.noise-row select { flex: 1 1 8rem; min-width: 0; width: auto; }
+.noise-row[hidden] { display: none; }
+.noise-row input[type="range"] { flex: 1 1 8rem; min-width: 0; width: auto; padding: 0; border: 0; background: transparent; box-shadow: none; accent-color: var(--accent); cursor: pointer; height: 24px; }
+.noise-row input[type="range"]:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.noise-preview {
+  flex-shrink: 0; min-height: 36px; padding: 0 var(--space-sm); border: 1px solid var(--border); background: var(--inset);
+  color: var(--text); border-radius: 10px; cursor: pointer; font: inherit; font-weight: 600;
+}
+.noise-preview:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-text); }
+.noise-preview[aria-pressed="true"] { border-color: var(--accent); background: var(--hover); }
+.noise-preview:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.noise-preview:disabled { opacity: .5; cursor: not-allowed; }
 .hint { color: var(--muted); font-size: var(--text-sm); margin-top: var(--space-sm); line-height: 1.5; }
 
 /* ===== Statistik ===== */
@@ -295,6 +353,24 @@ input:focus, select:focus, .step-val:focus {
 .stat::before { content: ""; position: absolute; inset: 4px; z-index: -1; background: var(--inset); border-radius: 14px; }
 .stat .num { font-size: var(--text-3xl); font-weight: 800; color: var(--accent); line-height: 1.1; }
 .stat .desc { color: var(--muted); font-size: var(--text-sm); margin-top: var(--space-2xs); }
+
+/* ===== Erfolge (Abzeichen) ===== */
+.badge-grid { list-style: none; margin: var(--space-sm) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-xs); }
+.badge { display: flex; align-items: flex-start; gap: var(--space-sm); padding: var(--space-sm); border: 1px solid var(--accent); border-radius: 14px; background: var(--inset); color: var(--text); }
+.badge-sym { flex: none; font-size: 1.6rem; line-height: 1; }
+.badge-text { display: flex; flex-direction: column; gap: var(--space-2xs); min-width: 0; }
+.badge-name { font-weight: 600; font-size: var(--text-sm); color: var(--text); overflow-wrap: anywhere; }
+.badge-desc { font-size: var(--text-xs); color: var(--muted); line-height: 1.35; overflow-wrap: anywhere; }
+/* Gesperrt: nur Symbol und Rahmen gedaempft, der Text bleibt gut lesbar */
+.badge.locked { border-color: var(--border); border-style: dashed; background: transparent; }
+.badge.locked .badge-sym { filter: grayscale(1); opacity: .45; }
+@media (max-width: 720px) { .badge-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Kurzer Hinweis bei neuem Abzeichen */
+.badge-toast { position: fixed; left: 50%; bottom: var(--space-lg); transform: translateX(-50%); z-index: 1000; max-width: min(420px, calc(100vw - 2 * var(--space-md))); padding: var(--space-sm) var(--space-md); background: var(--card); color: var(--text); border: 1px solid var(--accent); border-radius: 14px; box-shadow: 0 6px 24px rgba(0, 0, 0, .25); font-weight: 600; font-size: var(--text-sm); white-space: pre-line; text-align: center; animation: badge-toast-in .25s ease-out; }
+.badge-toast[hidden] { display: none; }
+@keyframes badge-toast-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .badge-toast { animation: none; } }
 
 .chart { display: flex; align-items: flex-end; gap: var(--space-xs); height: 160px; margin-top: var(--space-xs); }
 .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
@@ -310,21 +386,21 @@ input:focus, select:focus, .step-val:focus {
 
 .history li { list-style: none; display: flex; justify-content: space-between; padding: var(--space-xs) 0; border-bottom: 1px solid var(--border); font-size: var(--text-sm); }
 .history li span:last-child { color: var(--muted); }
-.history li span.over { color: var(--accent); font-weight: 600; }
+.history li span.over { color: var(--accent-text); font-weight: 600; }
 .link-btn { background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: var(--text-sm); margin-top: var(--space-sm); }
 
 /* ===== Zitate ===== */
 .quote-main { text-align: center; padding: var(--space-xl) var(--space-lg); }
 .quote-main blockquote { font-size: var(--text-2xl); line-height: 1.35; font-weight: 600; }
-.quote-main cite { display: block; margin-top: var(--space-md); color: var(--accent); font-style: normal; font-weight: 600; font-size: var(--text-sm); }
+.quote-main cite { display: block; margin-top: var(--space-md); color: var(--accent-text); font-style: normal; font-weight: 600; font-size: var(--text-sm); }
 .quote-list .q { padding: var(--space-sm) 0; border-bottom: 1px solid var(--border); font-size: var(--text-md); line-height: 1.5; }
 .quote-list .q small { color: var(--muted); display: block; margin-top: var(--space-2xs); font-size: var(--text-sm); }
 .fav { cursor: pointer; float: right; margin-left: var(--space-sm); font-size: 1.1rem; background: none; border: 0; color: var(--muted); }
-.fav.on { color: #ffd34d; }
+.fav.on { color: var(--fav); }
 .quote-list .q .lang { float: right; margin-left: var(--space-sm); color: var(--muted); font-size: var(--text-xs); }
 .chips { display: flex; gap: var(--space-xs); margin-bottom: var(--space-md); }
 .chips button { border: 1px solid var(--border); background: transparent; color: var(--muted); padding: var(--space-xs) var(--space-sm); border-radius: 999px; cursor: pointer; font-size: var(--text-sm); }
-.chips button.active { border-color: var(--accent); color: var(--accent); }
+.chips button.active { border-color: var(--accent); color: var(--accent-text); }
 
 /* ===== Piktogramme (SVG-Dateien aus dem Ordner img) ===== */
 .icon { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; margin-right: var(--space-sm); }
@@ -378,7 +454,7 @@ h2 .icon { margin-right: var(--space-xs); width: 18px; height: 18px; }
 .clock-presets button { padding: var(--space-xs) var(--space-sm); }
 .clock-item.is-watch .ring-wrap { margin-top: var(--space-xs); }
 .clock-item .digits.xlong { font-size: 15cqi; }
-.clock-item.done .digits, .clock-item.done .label { color: #e5806f; }
+.clock-item.done .digits, .clock-item.done .label { color: var(--late-text); }
 /* Einstellen direkt in den Ziffern – gleiche Schrift und Grösse wie die laufende Anzeige */
 .clock-set { display: flex; align-items: center; justify-content: center; font-size: 21cqi; font-weight: 700; letter-spacing: -.02em; line-height: 1; }
 .clock-set.with-h { font-size: 15cqi; }
@@ -386,7 +462,8 @@ h2 .icon { margin-right: var(--space-xs); width: 18px; height: 18px; }
   width: 2ch; padding: .06em 0; text-align: center; font: inherit; font-variant-numeric: tabular-nums;
   background: transparent; border: 0; border-radius: 8px; color: var(--text); cursor: text;
 }
-.clock-set-val:hover, .clock-set-val:focus { background: var(--inset); outline: none; }
+.clock-set-val:hover, .clock-set-val:focus { background: var(--inset); }
+.clock-set-val:focus:not(:focus-visible) { outline: none; }
 .clock-name-row .clock-name { flex: 1; min-width: 0; }
 .clock-name-row .clock-del { flex-shrink: 0; }
 .clock-item .controls { flex-wrap: wrap; }
@@ -398,15 +475,15 @@ h2 .icon { margin-right: var(--space-xs); width: 18px; height: 18px; }
 /* ===== To-do ===== */
 .todo-add { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-bottom: var(--space-md); }
 .todo-add input { flex: 1; min-width: 160px; }
-.todo-add input[type="date"] { flex: 0 0 auto; width: 160px; min-width: 0; color-scheme: dark; }
+.todo-add input[type="date"] { flex: 0 0 auto; width: 160px; min-width: 0; }
 .todo-list { list-style: none; border-top: 1px solid transparent; }
 .todo-list li { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) 0; border-bottom: 1px solid var(--border); }
 .todo-list li label { display: flex; align-items: center; gap: var(--space-sm); flex: 1; cursor: pointer; }
 .todo-list li input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; cursor: pointer; }
 .todo-list li.done label span { text-decoration: line-through; color: var(--muted); }
 .due { flex-shrink: 0; font-size: var(--text-xs); font-weight: 600; color: var(--muted); background: var(--inset); border: 1px solid var(--border); border-radius: 999px; padding: var(--space-3xs) var(--space-sm); white-space: nowrap; }
-.due.soon { color: #e8c468; border-color: #e8c468; }
-.due.late { color: #e5806f; border-color: #e5806f; }
+.due.soon { color: var(--warn-text); border-color: var(--warn-text); }
+.due.late { color: var(--late-text); border-color: var(--late-text); }
 .todo-list li.empty { color: var(--muted); border: 0; padding-top: var(--space-2xs); }
 .todo-del { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 1rem; padding: var(--space-2xs) var(--space-xs); line-height: 1; }
 .todo-del:hover { color: var(--accent); }
@@ -416,7 +493,7 @@ h2 .icon { margin-right: var(--space-xs); width: 18px; height: 18px; }
 .qtabs { display: flex; gap: var(--space-xs); flex-wrap: wrap; margin-bottom: var(--space-md); }
 .qtabs button { border: 1px solid var(--border); background: transparent; color: var(--muted); padding: var(--space-xs) 20px; border-radius: 999px; cursor: pointer; font-size: var(--text-sm); font-weight: 600; min-height: 40px; }
 .qtabs button:hover { color: var(--text); }
-.qtabs button.active { border-color: var(--accent); background: var(--accent); color: #fff; }
+.qtabs button.active { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 .qview { display: none; }
 .qview.active { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-md); align-items: start; }
 
@@ -436,6 +513,9 @@ h2 .icon { margin-right: var(--space-xs); width: 18px; height: 18px; }
 .goal-ctrl { display: flex; align-items: center; justify-content: center; gap: var(--space-md); margin-top: var(--space-sm); font-size: var(--text-sm); color: var(--muted); }
 .goal-ctrl button { width: 32px; height: 32px; border: 1px solid var(--border); background: var(--inset); color: var(--text); border-radius: 8px; cursor: pointer; font-size: 1.1rem; line-height: 1; }
 .goal-ctrl button:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Wochenziel unter dem Tagesziel, durch eine Linie getrennt */
+.week-goal { padding-top: var(--space-md); border-top: 1px solid var(--border); }
 
 .quote-card blockquote { font-size: var(--text-lg); line-height: 1.45; font-weight: 500; }
 .quote-card cite { display: block; margin-top: var(--space-sm); color: var(--accent); font-style: normal; font-weight: 600; font-size: var(--text-sm); }
@@ -465,6 +545,31 @@ button.back { border: 0; background: transparent; width: 100%; font-family: inhe
 .timeup-box .controls { margin-top: var(--space-md); }
 @keyframes timeup-ring { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
 @media (prefers-reduced-motion: reduce) { .timeup-box .timeup-icon { animation: none; } }
+
+/* Einführung (#onbModal): Schritt-Zeile, Titel, Text, Punkte, Knöpfe. Nur Variablen, Dunkelmodus automatisch. */
+.onb-box { width: min(460px, 100%); }
+.onb-step { color: var(--muted); font-size: var(--text-xs); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; margin-bottom: var(--space-xs); }
+.onb-body { min-height: 10.5em; }   /* gleiche Höhe über die Schritte, damit die Knöpfe nicht springen */
+.onb-box h2 { font-size: var(--text-xl); margin-bottom: var(--space-sm); }
+.onb-box h2:focus { outline: none; }
+.onb-box h2:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.onb-text { color: var(--text); line-height: 1.6; max-width: none; }
+.onb-dots { display: flex; gap: var(--space-xs); justify-content: center; margin: var(--space-md) 0 var(--space-xs); }
+.onb-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: background .2s, width .2s; }
+.onb-dots span.active { background: var(--accent); width: 20px; border-radius: 4px; }
+.onb-box .controls { flex-wrap: wrap; }
+.onb-box .controls #onbSkip { margin-right: auto; }
+.onb-box .btn[hidden] { display: inline-block; visibility: hidden; }   /* "Zurück" auf Schritt 1: Platz bleibt, Knöpfe springen nicht */
+@media (prefers-reduced-motion: no-preference) {
+  .onb-body.onb-in { animation: onb-in .25s ease-out; }
+  @keyframes onb-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+@media (max-width: 720px) {
+  .onb-body { min-height: 13.5em; }
+  /* schmal: Zurück und Weiter nebeneinander, Überspringen darunter über die ganze Breite */
+  .onb-box .controls .btn { flex: 1; padding: 0 var(--space-sm); }
+  .onb-box .controls #onbSkip { order: 1; flex-basis: 100%; margin-right: 0; }
+}
 .menu-edit-list { list-style: none; margin: var(--space-md) 0 var(--space-2xs); }
 .menu-edit-list li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); padding: var(--space-xs) 0; border-bottom: 1px solid var(--border); }
 .menu-edit-list label { display: flex; align-items: center; gap: var(--space-sm); cursor: pointer; font-size: var(--text-md); }
@@ -531,16 +636,19 @@ button.back { border: 0; background: transparent; width: 100%; font-family: inhe
 .btn-topbar:hover {
   border-color: var(--accent);
   background: var(--hover);
-  color: #fff;
+  color: var(--strong-text);
 }
 .btn-topbar.active {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .btn-topbar.active .icon {
   filter: brightness(0) invert(1);
 }
+/* Hell: Piktogramme sonst schwarz (base.css), auf der dunkelgrünen Akzent-Fläche weiss lassen */
+:root[data-theme="light"] .btn-topbar.active .icon,
+:root[data-theme="light"] nav button.active .icon { filter: brightness(0) invert(1); }
 
 /* ===== Felder anordnen: verschieben, Breite & Grösse ändern ===== */
 .page > .card:only-child,
@@ -663,12 +771,12 @@ body.layout-edit .card-edit-bar {
 .btn-ctrl:hover:not(:disabled) {
   border-color: var(--accent);
   background: var(--hover);
-  color: #fff;
+  color: var(--strong-text);
 }
 .btn-ctrl.active {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .btn-ctrl:disabled {
   opacity: .3;
@@ -698,8 +806,8 @@ body.layout-edit .card-edit-bar {
   bottom: 8px;
   width: 8px;
   height: 8px;
-  border-right: 2px solid #fff;
-  border-bottom: 2px solid #fff;
+  border-right: 2px solid var(--on-accent);
+  border-bottom: 2px solid var(--on-accent);
 }
 .card-resize:hover {
   background: var(--break);
@@ -949,7 +1057,7 @@ body.layout-edit .free-screen.show { display: block; }
   align-items: center; justify-content: center;
   opacity: .35; transition: opacity .15s ease, border-color .15s ease;
 }
-.zen-exit:hover { opacity: 1; border-color: var(--accent); }
+.zen-exit:hover, .zen-exit:focus-visible { opacity: 1; border-color: var(--accent); }
 .zen-exit span {
   position: absolute; width: 16px; height: 2px;
   background: var(--text); border-radius: 2px;
@@ -1067,7 +1175,7 @@ body.zen .subject-row { width: min(100%, 420px); }
 .account-btn.signed-in .icon { opacity: 1; }
 .account-form .hint { margin: 0 0 var(--space-md); }
 .account-form label { display: flex; flex-direction: column; gap: var(--space-xs); color: var(--muted); font-size: var(--text-sm); margin-bottom: var(--space-sm); }
-.account-msg { font-size: var(--text-sm); line-height: 1.4; color: #e08a6d; margin-top: var(--space-2xs); }
+.account-msg { font-size: var(--text-sm); line-height: 1.4; color: var(--error-text); margin-top: var(--space-2xs); }
 .account-msg:empty { display: none; }
 .account-msg.ok { color: var(--muted); }
 .account-cancel, .account-resend { display: block; margin: var(--space-sm) auto 0; }
@@ -1087,15 +1195,15 @@ body.zen .subject-row { width: min(100%, 420px); }
 .account-change { margin-top: var(--space-md); }
 .account-change .btn { display: block; width: 100%; margin-top: var(--space-xs); }
 /* Konto löschen: rot statt Akzent, damit es sich klar von den anderen Aktionen abhebt */
-.account-row.danger, .account-row.danger .account-row-icon { color: #e8907a; }
-.account-row.danger:hover { background: rgba(232, 144, 122, .1); }
-.account-row.danger:hover .account-row-icon, .account-row.danger[aria-expanded="true"] .account-row-icon { color: #e8907a; }
-.account-row.danger:focus-visible { outline-color: #e8907a; }
+.account-row.danger, .account-row.danger .account-row-icon { color: var(--danger-text); }
+.account-row.danger:hover { background: color-mix(in srgb, var(--danger-text) 10%, transparent); }
+.account-row.danger:hover .account-row-icon, .account-row.danger[aria-expanded="true"] .account-row-icon { color: var(--danger-text); }
+.account-row.danger:focus-visible { outline-color: var(--danger-text); }
 .account-warn { color: var(--text); line-height: 1.5; }
 .account-form label.account-check { flex-direction: row; align-items: center; gap: var(--space-xs); color: var(--text); cursor: pointer; }
 .account-check input[type="checkbox"] { width: 18px; height: 18px; padding: 0; flex: none; accent-color: #b5452f; cursor: pointer; }
 .btn.danger { background: #b5452f; color: #fff; }
-.btn.danger:focus-visible, .account-check input:focus-visible { outline: 2px solid #e8907a; outline-offset: 2px; }
+.btn.danger:focus-visible, .account-check input:focus-visible { outline: 2px solid var(--danger-text); outline-offset: 2px; }
 .modal button:disabled { opacity: .6; cursor: default; }
 
 /* ===== Verlauf-Zeitraum, CSV-Export, Zeit pro To-do, Tastenkuerzel ===== */

@@ -47,7 +47,7 @@ app.whenReady().then(async () => {
   const win = new BrowserWindow({ show: false, width: BREITE, height: 900, paintWhenInitiallyHidden: true,
     webPreferences: { backgroundThrottling: false, offscreen: true, contextIsolation: false, sandbox: false, preload: zufall } });
   await win.loadURL(SEITE);
-  await win.webContents.executeJavaScript(`localStorage.setItem("pomo_lang", JSON.stringify("de"))`);
+  await win.webContents.executeJavaScript(`localStorage.setItem("pomo_lang", JSON.stringify("de")); localStorage.setItem("pomo_onboarded", "true")`);   // ohne Einfuehrung
   // Aufwaermen: beim allerersten Laden passt die Statistik-Seite ihre Felder noch nicht an
   await win.loadURL(SEITE);
   await warte(800);

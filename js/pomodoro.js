@@ -112,7 +112,7 @@ function authorText(q) {
 const monkAuthor = q => `${q.a} (${[q.r, ...noteText(q.n)].join(", ")})`;
 const wrapQuote = s => t("q.wrap", { t: s });
 
-const DEFAULTS = { focus: 25, focusSec: 0, short: 5, shortSec: 0, long: 15, longSec: 0, rounds: 4, sound: 1, notify: 1, useSeconds: false, goal: 4 };
+const DEFAULTS = { focus: 25, focusSec: 0, short: 5, shortSec: 0, long: 15, longSec: 0, rounds: 4, sound: 1, notify: 1, autoBreak: 0, autoFocus: 0, useSeconds: false, goal: 4, weekGoal: 20, noise: "off", noiseVol: 40 };
 const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
 // cloud.push lädt die Änderung hoch, wenn jemand angemeldet ist (sonst passiert nichts).
 // Nach dem Löschen des Kontos ohne "Daten behalten" (cloud.wiping) wird nichts mehr
@@ -128,6 +128,31 @@ let customQuotes = load("pomo_custom_quotes", []);   // eigene Zitate [{ id, t, 
 const $ = id => document.getElementById(id);
 const dayKey = d => { const x = new Date(d); return x.getFullYear() + "-" + String(x.getMonth()+1).padStart(2,"0") + "-" + String(x.getDate()).padStart(2,"0"); };
 const round1 = n => Math.round(n * 10) / 10;
+// "2026-10-06" → lokales Datum (new Date("…") wuerde UTC nehmen)
+const parseDay = k => { const [y, m, d] = String(k).split("-").map(Number); return new Date(y, m - 1, d); };
+// Fokus-Minuten eines Tages
+const sumFor = key => sessions.filter(s => s.date === key).reduce((a, s) => a + s.min, 0);
+// Montag der Woche von d als Tag-Schluessel (wie im Wochen-Diagramm)
+function weekStartKey(d = new Date()) {
+  const x = new Date(d); x.setHours(0, 0, 0, 0);
+  x.setDate(x.getDate() - (x.getDay() + 6) % 7);
+  return dayKey(x);
+}
+// Minuten pro Tag als Map (einmal pro Durchlauf, statt fuer jeden Tag alle Sessions zu filtern)
+function minutesByDay() {
+  const m = new Map();
+  sessions.forEach(s => m.set(s.date, (m.get(s.date) || 0) + s.min));
+  return m;
+}
+// Streak: aufeinanderfolgende Tage mit mind. 1 Session (heute zaehlt, wenn schon gelernt)
+function calcStreak() {
+  const byDay = minutesByDay();
+  let streak = 0;
+  const d = new Date();
+  if (!byDay.get(dayKey(d))) d.setDate(d.getDate() - 1);
+  while (byDay.get(dayKey(d)) > 0) { streak++; d.setDate(d.getDate() - 1); }
+  return streak;
+}
 // Dauer einer Phase ("focus", "short", "long") in Sekunden
 const phaseSec = m => settings[m] * 60 + settings[m + "Sec"];
 const fmtDur = m => [settings[m] && t("dur.min", { n: settings[m] }), settings[m + "Sec"] && t("dur.sec", { n: settings[m + "Sec"] })].filter(Boolean).join(" ");
@@ -146,9 +171,10 @@ function updatePageTimerState() {
 
 document.querySelectorAll("nav button").forEach(btn => {
   btn.onclick = () => {
-    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll("nav button").forEach(b => { b.classList.remove("active"); b.removeAttribute("aria-current"); });
     document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
     btn.classList.add("active");
+    btn.setAttribute("aria-current", "page");
     $(btn.dataset.page).classList.add("active");
     updatePageTimerState();
     if (btn.dataset.page === "stats") renderStats();
@@ -251,10 +277,12 @@ function fmt(s) {
 }
 
 // Alle Farbvariablen (Hintergrund, Karten, Linien, Akzent …) wandern gegen Ende ins Rote.
-// Jeweils [Startwert, Rotwert] als RGB, pro Design. Erste Hälfte voll Startfarbe, danach langsam immer röter.
+// Jeweils [Startwert, Rotwert] als RGB, pro Design und Darstellung (dunkel/hell). Erste Hälfte voll Startfarbe,
+// danach langsam immer röter. Die Startwerte doppeln die CSS-Farben (pomodoro-original.css, tokens.css):
+// bei einer Farbänderung dort auch hier nachziehen.
 const WARM_THEMES = {
   // Original: Olivgrün → Rot
-  original: {
+  original: { dark: {
     "--bg":        [[27, 33, 25],  [38, 24, 22]],
     "--card":      [[36, 43, 32],  [54, 34, 31]],
     "--inset":     [[31, 38, 28],  [46, 29, 27]],
@@ -264,8 +292,19 @@ const WARM_THEMES = {
     "--track":     [[59, 71, 51],  [96, 60, 54]],
     "--accent":    [[95, 125, 71], [184, 72, 54]]
   },
+  // Original hell: Leinen → zartes Rosé, Moosgrün → dunkles Rot (Schrift darauf >= 4.5:1, nachgerechnet)
+  light: {
+    "--bg":        [[243, 242, 234], [247, 231, 227]],
+    "--card":      [[251, 250, 245], [252, 240, 237]],
+    "--inset":     [[235, 234, 223], [242, 224, 219]],
+    "--border":    [[211, 214, 198], [226, 196, 189]],
+    "--hover":     [[230, 232, 219], [242, 225, 220]],
+    "--secondary": [[223, 227, 210], [239, 219, 213]],
+    "--track":     [[211, 214, 198], [226, 196, 189]],
+    "--accent":    [[79, 107, 58],   [168, 56, 40]]
+  } },
   // Coral dunkel: warmes Anthrazit → sanftes Rotbraun, Koralle → kräftiges Rot (Werte aus oklch in style/tokens.css)
-  coral: {
+  coral: { dark: {
     "--bg":        [[24, 20, 17],    [31, 17, 14]],
     "--card":      [[33, 28, 25],    [39, 25, 22]],
     "--inset":     [[18, 14, 12],    [25, 11, 9]],
@@ -274,19 +313,55 @@ const WARM_THEMES = {
     "--secondary": [[42, 36, 32],    [48, 33, 30]],
     "--track":     [[52, 46, 42],    [58, 43, 40]],
     "--accent":    [[235, 137, 117], [236, 92, 82]]
-  }
+  },
+  // Coral hell: helles Papier → zartes Rosé, dunkle Koralle → Rot (Werte aus oklch in style/tokens.css)
+  light: {
+    "--bg":        [[249, 244, 239], [250, 236, 231]],
+    "--card":      [[254, 252, 249], [254, 244, 240]],
+    "--inset":     [[241, 236, 231], [244, 228, 222]],
+    "--border":    [[221, 214, 209], [230, 204, 198]],
+    "--hover":     [[234, 227, 222], [243, 225, 220]],
+    "--secondary": [[234, 227, 222], [243, 225, 220]],
+    "--track":     [[221, 214, 209], [230, 204, 198]],
+    "--accent":    [[174, 63, 44],   [178, 48, 38]]
+  } }
 };
+// Darstellung (hell/dunkel) setzt design-boot.js als <html data-theme>, schon aus "System" aufgelöst
+const themeNow = () => document.documentElement.dataset.theme === "light" ? "light" : "dark";
 // Das Design wählt schon das Skript im <head> von pomodoro.html (vor dem ersten Zeichnen)
 let design = document.documentElement.dataset.design === "original" ? "original" : "coral";
 
 function applyWarmth(frac) {
   const t = Math.max(0, Math.min(1, (0.5 - frac) / 0.5));   // 0 = Startfarbe (erste Hälfte) … 1 = rot (Ende)
-  const vars = WARM_THEMES[design];
+  const vars = WARM_THEMES[design][themeNow()];
+  // In der Pause den Akzent nicht inline setzen: ein Inline-Wert auf body schlägt die CSS-Regel
+  // body.pause { --accent: var(--break) }, sonst erscheint die Pausenfarbe nie. Flächen werden weiter warm.
+  const pause = mode !== "focus";
   for (const v in vars) {
     const [g, r] = vars[v];
     const c = g.map((x, i) => Math.round(x + (r[i] - x) * t));
+    if (v === "--accent" && pause) {
+      document.body.style.removeProperty("--accent");
+      document.body.style.removeProperty("--on-accent");
+      continue;
+    }
     document.body.style.setProperty(v, `rgb(${c[0]},${c[1]},${c[2]})`);
+    if (v === "--accent") setOnAccent(c);
   }
+}
+
+// Original: Schrift auf Akzent-Flächen hell oder dunkel, je nachdem was mehr Kontrast gibt
+// (die Akzentfarbe wandert gegen Ende ins Rote). Coral hat dafür eigene Werte (tokens.css).
+const ON_ACCENT_DARK = [27, 33, 25];   // #1b2119
+function luminance(rgb) {
+  const [r, g, b] = rgb.map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function setOnAccent(rgb) {
+  if (design !== "original") { document.body.style.removeProperty("--on-accent"); return; }
+  const l = luminance(rgb);
+  const white = 1.05 / (l + 0.05), dark = (l + 0.05) / (luminance(ON_ACCENT_DARK) + 0.05);
+  document.body.style.setProperty("--on-accent", white >= dark ? "#fff" : "#1b2119");
 }
 
 // Ring wird mit der genauen Restzeit (inkl. Millisekunden) gezeichnet → läuft gleichmässig statt im Sekundentakt
@@ -316,12 +391,16 @@ function draw() {
   document.body.classList.toggle("pause", mode !== "focus");
   document.body.classList.toggle("overtime", !!over);
   if (!blinkTick) document.title = (running || over ? digits + " · " : "") + t("doc.title");
-  document.querySelectorAll(".modes button[data-mode]").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+  document.querySelectorAll(".modes button[data-mode]").forEach(b => {
+    b.classList.toggle("active", b.dataset.mode === mode);
+    b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+  });
   $("startBtn").textContent = t(over ? (mode === "focus" ? "btn.toBreak" : "btn.toFocus")
     : running ? "btn.pause" : (remaining < totalSec ? "btn.resume" : "btn.start"));
   // Während der Überzeit nach dem Fokus ist die Runde schon geschafft
   const doneDots = focusDone + (over && mode === "focus" ? 1 : 0);
   $("dots").innerHTML = Array.from({ length: settings.rounds }, (_, i) => `<div class="dot ${i < doneDots ? "done" : ""}"></div>`).join("");
+  $("dots").setAttribute("aria-label", t("a11y.rounds", { n: Math.min(doneDots, settings.rounds), r: settings.rounds }));
   $("cycleHint").textContent = t("cycle", { r: settings.rounds, f: fmtDur("focus"), s: fmtDur("short"), l: fmtDur("long") });
   drawLock();
   syncNativeNotify();
@@ -474,6 +553,21 @@ if (lockCan && !iosApp) {
   act("seekforward", null);
 }
 
+// Screenreader-Ansage (#srLive): nur bei Start, Pause und Phasenwechsel, nie im Sekundentakt.
+// Erst leeren, dann setzen, damit auch dieselbe Ansage zweimal hintereinander vorgelesen wird.
+let announceReady = false;   // beim Laden der Seite nichts ansagen
+let announceTimer = null;
+let announcePending = "";   // noch nicht ausgegebener Text: kommt im selben Durchlauf eine
+                            // zweite Ansage (z. B. Abzeichen + Phasenwechsel), wird angehaengt
+function announce(text) {
+  const el = $("srLive");
+  if (!el || !announceReady) return;
+  clearTimeout(announceTimer);
+  el.textContent = "";
+  announcePending = announcePending ? announcePending.replace(/[^.!?。]$/, "$&.") + " " + text : text;
+  announceTimer = setTimeout(() => { el.textContent = announcePending; announcePending = ""; }, 100);
+}
+
 // Nach einer Fokus-Runde: kurze Pause, nach der letzten Runde des Zyklus die lange Pause
 function afterFocus() {
   focusDone++;
@@ -482,6 +576,7 @@ function afterFocus() {
 }
 
 function setMode(m) {
+  const changed = m !== mode;
   stop();
   recordOver();
   mode = m;
@@ -489,6 +584,8 @@ function setMode(m) {
   remaining = totalSec;
   saveTimer();
   draw();
+  // Nur bei echtem Wechsel (Reset oder geänderte Zeiten rufen setMode mit derselben Phase auf)
+  if (changed) announce(t("a11y.phase", { phase: t("mode." + m), time: fmt(remaining) }));
 }
 
 function stop() {
@@ -496,6 +593,7 @@ function stop() {
   clearInterval(tick);
   clearTimeout(endTimer);
   cancelAnimationFrame(ringFrame);
+  if (!noisePreviewTimer) noiseStop();   // laufendes Vorhoeren endet von selbst
 }
 
 // Ein einzelner Timeout genau aufs Ende: Im Hintergrund drosselt der Browser setInterval
@@ -523,6 +621,8 @@ function start(end) {
   ringFrame = requestAnimationFrame(animateRing);
   if (!end) saveTimer();
   draw();
+  if (!end) announce(t("a11y.started", { phase: t("mode." + mode), time: fmt(remaining) }));
+  noiseSync();
 }
 
 function pause() {
@@ -530,6 +630,7 @@ function pause() {
   remaining = Math.max(0, Math.round((endTime - Date.now()) / 1000));
   saveTimer();
   draw();
+  announce(t("a11y.paused", { time: fmt(remaining) }));
 }
 
 // Phase abgelaufen: speichern, Popup zeigen und die Überzeit mitzählen
@@ -539,7 +640,9 @@ function finish() {
   const entry = { date: dayKey(since), ts: since, min: round1(phaseSec(mode) / 60) };
   // Ist die App auf mehreren Geräten offen, läuft die Phase überall ab: nur einmal zählen.
   if (mode === "focus") {
+    const badgesBefore = earnedBadges();
     if (!sessions.some(s => s.ts === since)) sessions.push({ ...entry, subject: $("subject").value.trim() || NO_SUBJECT });
+    showNewBadges(badgesBefore);
     save("pomo_subject", $("subject").value.trim());
     save("pomo_sessions", sessions);
     updateSubjectList();
@@ -551,6 +654,22 @@ function finish() {
   }
   // Schon lange vorbei (App war zu): ohne Überzeit gleich zur nächsten Phase
   if (Date.now() - since >= OVER_MAX_MIN * 60000) return mode === "focus" ? afterFocus() : setMode("focus");
+  // Naechste Phase automatisch starten (Schalter in den Einstellungen): ohne Popup und Ueberzeit.
+  // Endzeit ab dem alten Ende (since), damit alle Geraete dieselbe Endzeit rechnen.
+  // focusDone ist hier noch nicht hochgezaehlt (macht afterFocus) → gleiche Regel wie dort.
+  const next = mode === "focus" ? (focusDone + 1 >= settings.rounds ? "long" : "short") : "focus";
+  const nextEnd = since + phaseSec(next) * 1000;
+  if (+settings[next === "focus" ? "autoFocus" : "autoBreak"] && nextEnd > Date.now()) {
+    const doneText = t(mode === "focus" ? "done.focus" : "done.break");
+    beep();
+    if (mode === "focus") afterFocus(); else setMode("focus");
+    remaining = Math.round((nextEnd - Date.now()) / 1000);
+    start(nextEnd);   // mit Endzeit: speichert und sagt nichts an → hier selbst
+    saveTimer();
+    announce(t("a11y.started", { phase: t("mode." + mode), time: fmt(remaining) }));
+    if (document.hidden || !document.hasFocus()) systemNotify([doneText, t("done.autoNext")]);
+    return;
+  }
   beep();
   showTimeUp([t(mode === "focus" ? "done.focus" : "done.break"), t("done.over")]);
   over = { since, mode };
@@ -649,6 +768,177 @@ function beep() {
   } catch {}
 }
 
+/* Hintergrundgeraeusch waehrend der Fokuszeit: alles mit Web Audio erzeugt, keine Audiodateien.
+   Jede Sorte ist ein kurzer, nahtlos geloopter Puffer plus Filter. Laeuft nur, solange der
+   Timer in der Fokusphase laeuft (noiseSync), oder 4 s zum Vorhoeren in den Einstellungen. */
+const NOISE_KINDS = ["off", "rain", "cafe", "white", "tick"];
+const NOISE_TRIM = { rain: 1, cafe: 2, white: 0.45, tick: 1.4 };   // Sorten etwa gleich laut
+const noiseBuffers = {};
+let noiseSrc = null, noiseGain = null, noiseKind = null, noisePreviewTimer = null;
+
+// Auf Spitze 1 bringen
+function normalize(data) {
+  let peak = 0;
+  for (let i = 0; i < data.length; i++) peak = Math.max(peak, Math.abs(data[i]));
+  for (let i = 0; i < data.length; i++) data[i] /= peak || 1;
+}
+
+// Brown-Rauschen (weich, tief)
+function brownNoise(data) {
+  let last = 0;
+  for (let i = 0; i < data.length; i++) data[i] = last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+  normalize(data);
+}
+
+// Pink-Rauschen (rauschend wie Regen; Naeherung nach Paul Kellet)
+function pinkNoise(data) {
+  let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+  for (let i = 0; i < data.length; i++) {
+    const w = Math.random() * 2 - 1;
+    b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759;
+    b2 = 0.96900 * b2 + w * 0.1538520; b3 = 0.86650 * b3 + w * 0.3104856;
+    b4 = 0.55000 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.0168980;
+    data[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362;
+    b6 = w * 0.115926;
+  }
+  normalize(data);
+}
+
+// Puffer je Sorte einmal erzeugen und merken
+function noiseBuffer(kind) {
+  if (noiseBuffers[kind]) return noiseBuffers[kind];
+  const ctx = audioCtx, rate = ctx.sampleRate;
+  const len = Math.round(rate * (kind === "tick" ? 1 : 3));
+  const buf = ctx.createBuffer(1, len, rate);
+  const data = buf.getChannelData(0);
+  if (kind === "tick") {
+    // 5 ms Klick am Anfang (abklingender Sinus), danach Stille → einmal pro Sekunde
+    const n = Math.round(rate * 0.005);
+    for (let i = 0; i < n; i++) data[i] = Math.sin(2 * Math.PI * 1500 * i / rate) * Math.exp(-i / (n / 5));
+  } else {
+    // Etwas laenger erzeugen und das Ueberstehende in den Anfang ueberblenden:
+    // so geht das Pufferende nahtlos in den Anfang ueber, beim Loopen knackt nichts.
+    const fade = Math.round(rate * 0.05);
+    const raw = new Float32Array(len + fade);
+    if (kind === "white") for (let i = 0; i < raw.length; i++) raw[i] = Math.random() * 2 - 1;
+    else if (kind === "rain") pinkNoise(raw);
+    else brownNoise(raw);
+    for (let i = 0; i < len; i++) data[i] = raw[i];
+    for (let i = 0; i < fade; i++) { const w = i / fade; data[i] = raw[i] * w + raw[len + i] * (1 - w); }
+  }
+  return (noiseBuffers[kind] = buf);
+}
+
+function noiseLevel(kind = noiseKind) {
+  return (Math.max(0, Math.min(100, +settings.noiseVol || 0)) / 100) ** 2 * 0.4 * (NOISE_TRIM[kind] || 1);
+}
+
+function noisePlay(kind) {
+  noiseStop(true);
+  if (!NOISE_KINDS.includes(kind) || kind === "off") return;
+  try {
+    unlockAudio();
+    const ctx = audioCtx, now = ctx.currentTime;
+    const src = ctx.createBufferSource(), gain = ctx.createGain();
+    src.buffer = noiseBuffer(kind);
+    src.loop = true;
+    let node = src;
+    const filter = (type, freq, q) => {
+      const f = ctx.createBiquadFilter();
+      f.type = type; f.frequency.value = freq; if (q) f.Q.value = q;
+      node.connect(f); node = f;
+    };
+    if (kind === "rain") { filter("highpass", 400); filter("lowpass", 6000); }
+    if (kind === "cafe") {
+      filter("bandpass", 600, 0.7);
+      // Langsames An- und Abschwellen wie Stimmengemurmel
+      const swell = ctx.createGain(), lfo = ctx.createOscillator(), depth = ctx.createGain();
+      swell.gain.value = 0.75; depth.gain.value = 0.25;
+      lfo.frequency.value = 0.2;
+      lfo.connect(depth); depth.connect(swell.gain);
+      node.connect(swell); node = swell;
+      lfo.start(now);
+      src.addEventListener("ended", () => { try { lfo.stop(); } catch {} });
+    }
+    node.connect(gain);
+    gain.connect(ctx.destination);
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.setTargetAtTime(noiseLevel(kind), now, 0.3);
+    src.start(now);
+    noiseSrc = src; noiseGain = gain; noiseKind = kind;
+  } catch {}
+}
+
+// Ausblenden und danach stoppen. Die Knoten werden lokal gemerkt, damit das verzoegerte
+// Stoppen nie eine inzwischen neu gestartete Quelle trifft.
+function noiseStop(fast) {
+  const src = noiseSrc, gain = noiseGain;
+  noiseSrc = noiseGain = noiseKind = null;
+  if (!src) return;
+  try {
+    const now = audioCtx.currentTime;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setValueAtTime(gain.gain.value, now);
+    gain.gain.setTargetAtTime(0, now, fast ? 0.05 : 0.15);
+    src.stop(now + (fast ? 0.2 : 0.6));
+    setTimeout(() => { try { gain.disconnect(); } catch {} }, fast ? 300 : 700);
+  } catch {}
+}
+
+// Passend zum Timer an- oder ausschalten; waehrend des Vorhoerens nichts tun
+function noiseSync() {
+  if (noisePreviewTimer) return;
+  const want = running && mode === "focus" && settings.noise !== "off" ? settings.noise : null;
+  if (!want) return noiseStop();
+  if (noiseSrc && noiseKind === want) return;
+  noisePlay(want);
+}
+
+// Lautstaerke live nachfuehren
+function noiseSetVol() {
+  if (!noiseGain) return;
+  try { noiseGain.gain.setTargetAtTime(noiseLevel(), audioCtx.currentTime, 0.1); } catch {}
+}
+
+/* Dialoge (.modal): Fokus beim Öffnen hinein, Tab bleibt im Dialog, beim Schliessen zurück
+   auf den Auslöser. Auch von cloud.js (Konto-Dialog) verwendet. Esc regelt jeder Dialog selbst. */
+const modalStack = [];   // [{ modal, back }] – offene Dialoge, der letzte liegt oben
+function modalFocusables(modal) {
+  return [...modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+    .filter(el => el.getClientRects().length && !el.closest("[hidden]"));
+}
+function openModal(modal, first) {
+  if (!modalStack.some(m => m.modal === modal)) modalStack.push({ modal, back: document.activeElement });
+  modal.hidden = false;
+  (first || modalFocusables(modal)[0])?.focus();
+}
+function closeModal(modal) {
+  modal.hidden = true;
+  const i = modalStack.findIndex(m => m.modal === modal);
+  if (i < 0) return;
+  const top = i === modalStack.length - 1;
+  const { back } = modalStack.splice(i, 1)[0];
+  if (!top) return;   // darunter liegt noch ein Dialog: Fokus bleibt dort
+  if (modalStack.length) { modalFocusables(modalStack.at(-1).modal)[0]?.focus(); return; }
+  back?.focus?.();
+  // Auslöser nicht mehr erreichbar (z. B. in der geschlossenen Handy-Schublade): Hamburger bzw. Inhalt
+  if (back && document.activeElement !== back) {
+    const ham = $("hamburgerBtn");
+    (ham && ham.getClientRects().length ? ham : $("main"))?.focus({ preventScroll: true });
+  }
+}
+document.addEventListener("keydown", e => {
+  if (e.key !== "Tab" || !modalStack.length) return;
+  const { modal } = modalStack.at(-1);
+  if (modal.hidden) return;
+  const list = modalFocusables(modal);
+  if (!list.length) { e.preventDefault(); return; }
+  const first = list[0], last = list.at(-1);
+  if (!modal.contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+  else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+
 // Popup "Zeit ist um" – für Pomodoro, Timer und mehrere gleichzeitig abgelaufene Timer.
 // Ist die App nicht im Vordergrund (minimiert, anderer Tab, anderes Programm),
 // kommt zusätzlich eine System-Mitteilung (falls erlaubt).
@@ -659,8 +949,7 @@ function showTimeUp(lines) {
     li.textContent = line;
     list.append(li);
   }
-  $("timeUpModal").hidden = false;
-  $("timeUpOk").focus();
+  openModal($("timeUpModal"), $("timeUpOk"));
   navigator.vibrate?.([300, 150, 300]);
   if (document.hidden || !document.hasFocus()) {
     window.fokusApp?.timeUp();   // Windows-App: Fenster nach vorne holen
@@ -707,10 +996,87 @@ function systemNotify(lines) {
     navigator.serviceWorker?.ready.then(reg => reg.showNotification(t("done.title"), opts)).catch(() => {});
   }
 }
-const closeTimeUp = () => { $("timeUpModal").hidden = true; $("timeUpList").replaceChildren(); stopBlink(); };
+const closeTimeUp = () => { closeModal($("timeUpModal")); $("timeUpList").replaceChildren(); stopBlink(); };
 $("timeUpOk").onclick = closeTimeUp;
 $("timeUpModal").onclick = e => { if (e.target === $("timeUpModal")) closeTimeUp(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("timeUpModal").hidden) closeTimeUp(); });
+
+/* ============================================================
+   EINFUEHRUNG
+   ============================================================ */
+// Kurze Einführung in drei Schritten: erscheint beim ersten Start (pro Gerät, siehe
+// DEVICE_ONLY in cloud.js) und jederzeit über "Einführung" im Seitenmenü.
+const ONB_KEY = "pomo_onboarded";
+const ONB_STEPS = ["s1", "s2", "s3"];
+let onbIdx = 0;
+let onbLiveTimer = null;
+const onbOpen = () => !$("onbModal").hidden;
+const onbOnTop = () => modalStack.at(-1)?.modal === $("onbModal");
+
+// Texte des aktuellen Schritts setzen; say = Schrittwechsel für Screenreader ansagen
+function renderOnb(say) {
+  const s = ONB_STEPS[onbIdx], n = onbIdx + 1, g = ONB_STEPS.length, last = n === g;
+  const step = t("onb.step", { n, g });
+  $("onbStep").textContent = t("onb.title") + " · " + step;
+  $("onbTitle").textContent = t("onb." + s + ".title");
+  $("onbText").textContent = t("onb." + s + ".text");
+  $("onbBack").hidden = onbIdx === 0;
+  $("onbNext").textContent = t(last ? "onb.done" : "onb.next");
+  $("onbDots").replaceChildren(...ONB_STEPS.map((_, i) => {
+    const dot = document.createElement("span");
+    if (i === onbIdx) dot.className = "active";
+    return dot;
+  }));
+  // Einblenden neu auslösen (Animation nur ohne "Bewegung reduzieren", siehe CSS)
+  const body = $("onbBody");
+  body.classList.remove("onb-in");
+  void body.offsetWidth;
+  body.classList.add("onb-in");
+  if (!say) return;
+  // Wie announce(): erst leeren, dann setzen, damit jede Ansage vorgelesen wird
+  const live = $("onbLive");
+  clearTimeout(onbLiveTimer);
+  live.textContent = "";
+  onbLiveTimer = setTimeout(() => { live.textContent = step + ". " + $("onbTitle").textContent + ". " + $("onbText").textContent; }, 100);
+}
+function openOnb() {
+  onbIdx = 0;
+  $("onbLive").textContent = "";
+  renderOnb(false);   // beim Öffnen liest der Screenreader Titel und Text des Dialogs selbst
+  openModal($("onbModal"), $("onbNext"));
+}
+function closeOnb() {
+  save(ONB_KEY, true);
+  clearTimeout(onbLiveTimer);
+  closeModal($("onbModal"));
+  // Beim ersten Start gab es keinen Auslöser: Fokus an den Seiteninhalt statt ins Leere
+  if (!modalStack.length && document.activeElement === document.body) $("main").focus({ preventScroll: true });
+}
+// Schritt wechseln. Der Fokus bleibt auf dem gedrückten Knopf, damit man mit Enter
+// weiterblättern kann (der neue Inhalt kommt über #onbLive); verschwindet "Zurück"
+// auf Schritt 1, springt er auf "Weiter".
+function goOnb(delta) {
+  const next = onbIdx + delta;
+  if (next < 0) return;
+  if (next >= ONB_STEPS.length) { closeOnb(); return; }
+  onbIdx = next;
+  renderOnb(true);
+  if (!$("onbModal").contains(document.activeElement) || document.activeElement.hidden) $("onbNext").focus();
+}
+$("onbNext").onclick = () => goOnb(1);
+$("onbBack").onclick = () => goOnb(-1);
+$("onbSkip").onclick = closeOnb;
+$("onbBtn").onclick = openOnb;
+$("onbModal").onclick = e => { if (e.target === $("onbModal")) closeOnb(); };
+// In der Capture-Phase: so sieht die Abfrage den Dialogstapel, bevor andere Esc-Handler
+// (z. B. "Zeit ist um" darüber) schliessen – Esc schliesst immer nur den obersten Dialog.
+document.addEventListener("keydown", e => {
+  if (!onbOpen() || !onbOnTop()) return;
+  if (e.key === "Escape") closeOnb();
+  // Pfeile blättern; am letzten Schritt schliesst "rechts" nicht, nur der Knopf "Los geht's"
+  else if (e.key === "ArrowRight" && onbIdx < ONB_STEPS.length - 1) { e.preventDefault(); goOnb(1); }
+  else if (e.key === "ArrowLeft" && onbIdx > 0) { e.preventDefault(); goOnb(-1); }
+}, true);
 
 // Beim Starten (Klick = Erlaubnis darf gefragt werden) einmalig um System-Mitteilungen bitten
 // und den Ton für das Ende freigeben
@@ -780,7 +1146,10 @@ function showSteppers() {
     if (secInput) secInput.value = String(settings[key + "Sec"] || 0).padStart(2, "0");
   });
   const current = `${settings.focus},${settings.short},${settings.long}`;
-  document.querySelectorAll(".presets button").forEach(b => b.classList.toggle("active", b.dataset.preset === current));
+  document.querySelectorAll(".presets button").forEach(b => {
+    b.classList.toggle("active", b.dataset.preset === current);
+    b.setAttribute("aria-pressed", String(b.dataset.preset === current));
+  });
 }
 
 function commitKey(key) {
@@ -838,6 +1207,57 @@ $("setSeconds").onchange = e => {
 $("setSound").checked = !!+settings.sound;
 $("setSound").onchange = e => { settings.sound = e.target.checked ? 1 : 0; save("pomo_settings", settings); };
 
+// Hintergrundgeraeusch: Sorte, Lautstaerke, 4 s vorhoeren
+if (!NOISE_KINDS.includes(settings.noise)) settings.noise = "off";
+const noiseVolText = () => new Intl.NumberFormat(locale(), { style: "percent" }).format((+settings.noiseVol || 0) / 100);
+function showNoiseSetting() {
+  const off = settings.noise === "off";
+  $("setNoise").value = settings.noise;
+  $("setNoiseVol").value = settings.noiseVol;
+  $("setNoiseVol").setAttribute("aria-valuetext", noiseVolText());
+  $("noiseVolRow").hidden = off;
+  $("noisePreview").disabled = off;
+  const on = !!noisePreviewTimer;
+  $("noisePreview").setAttribute("aria-pressed", on ? "true" : "false");
+  $("noisePreview").dataset.i18n = on ? "noise.stop" : "noise.preview";
+  $("noisePreview").textContent = t($("noisePreview").dataset.i18n);
+}
+function endNoisePreview() {
+  if (!noisePreviewTimer) return;
+  clearTimeout(noisePreviewTimer);
+  noisePreviewTimer = null;
+  noiseSync();   // laeuft der Fokus mit derselben Sorte, klingt es einfach weiter
+  showNoiseSetting();
+}
+$("setNoise").onchange = e => {
+  settings.noise = NOISE_KINDS.includes(e.target.value) ? e.target.value : "off";
+  save("pomo_settings", settings);
+  if (noisePreviewTimer) {
+    // Beim Vorhoeren gleich die neue Sorte hoeren (oder bei "Aus" beenden)
+    if (settings.noise === "off") endNoisePreview(); else noisePlay(settings.noise);
+  } else noiseSync();
+  showNoiseSetting();
+};
+$("setNoiseVol").oninput = e => {
+  settings.noiseVol = +e.target.value;
+  e.target.setAttribute("aria-valuetext", noiseVolText());
+  noiseSetVol();
+};
+$("setNoiseVol").onchange = () => save("pomo_settings", settings);
+$("noisePreview").onclick = () => {
+  if (noisePreviewTimer) return endNoisePreview();
+  if (settings.noise === "off") return;
+  noisePlay(settings.noise);
+  noisePreviewTimer = setTimeout(endNoisePreview, 4000);
+  showNoiseSetting();
+};
+showNoiseSetting();
+document.addEventListener("langchange", showNoiseSetting);
+$("setAutoBreak").checked = !!+settings.autoBreak;
+$("setAutoBreak").onchange = e => { settings.autoBreak = e.target.checked ? 1 : 0; save("pomo_settings", settings); };
+$("setAutoFocus").checked = !!+settings.autoFocus;
+$("setAutoFocus").onchange = e => { settings.autoFocus = e.target.checked ? 1 : 0; save("pomo_settings", settings); };
+
 showSteppers();
 
 // Fach-Vorschläge
@@ -885,7 +1305,10 @@ function renderChart(days) {
   const key = { days: "stats.chart", weeks: "stats.chartWeeks", months: "stats.chartMonths" }[chartRange];
   $("chartTitle").dataset.i18n = key;
   $("chartTitle").textContent = t(key);
-  $("chartRange").querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.range === chartRange));
+  $("chartRange").querySelectorAll("button").forEach(b => {
+    b.classList.toggle("active", b.dataset.range === chartRange);
+    b.setAttribute("aria-pressed", String(b.dataset.range === chartRange));
+  });
   const bars = chartBuckets(days);
   const max = Math.max(...bars.map(d => d.val), chartRange === "days" ? 1 : 0.1);
   $("chart").classList.toggle("dense", bars.length > 7);
@@ -897,6 +1320,75 @@ function renderChart(days) {
     </div>`).join("");
 }
 
+/* ---------- Erfolge (Abzeichen) ----------
+   Werden bei jedem Rendern aus den Sessions berechnet (kein eigener Speicher-Key).
+   Jede Session in pomo_sessions ist eine Fokus-Runde (Pausen stehen in pomo_breaks). */
+const BADGES = [
+  { id: "first", key: "first", sym: "\u{1F331}", test: st => st.total >= 1 },
+  { id: "p10", key: "pomo", n: 10, sym: "\u{1F345}", test: st => st.total >= 10 },
+  { id: "p50", key: "pomo", n: 50, sym: "\u{1F949}", test: st => st.total >= 50 },
+  { id: "p100", key: "pomo", n: 100, sym: "\u{1F948}", test: st => st.total >= 100 },
+  { id: "p500", key: "pomo", n: 500, sym: "\u{1F947}", test: st => st.total >= 500 },
+  { id: "s3", key: "streak", n: 3, sym: "\u{1F525}", test: st => st.bestStreak >= 3 },
+  { id: "s7", key: "streak", n: 7, sym: "\u{2B50}", test: st => st.bestStreak >= 7 },
+  { id: "s30", key: "streak", n: 30, sym: "\u{1F451}", test: st => st.bestStreak >= 30 },
+  { id: "week", key: "week", sym: "\u{1F3AF}", test: st => st.bestWeek >= (settings.weekGoal || 20) }
+];
+const badgeName = b => t("badge." + b.key + ".name", { n: b.n });
+const badgeDesc = b => t("badge." + b.key + ".desc", { n: b.n, g: settings.weekGoal || 20 });
+
+// Kennzahlen fuer die Abzeichen: Anzahl Sessions, bester Streak aller Zeiten, beste Woche (ab Montag)
+function badgeStats() {
+  const byDay = minutesByDay();
+  const countByDay = new Map();
+  sessions.forEach(s => countByDay.set(s.date, (countByDay.get(s.date) || 0) + 1));
+  const days = [...byDay.keys()].filter(k => byDay.get(k) > 0 && !isNaN(parseDay(k))).sort();
+  let bestStreak = 0, run = 0, prev = "";
+  days.forEach(k => {
+    const next = prev && parseDay(prev); if (next) next.setDate(next.getDate() + 1);
+    run = next && dayKey(next) === k ? run + 1 : 1;
+    bestStreak = Math.max(bestStreak, run);
+    prev = k;
+  });
+  const byWeek = new Map();
+  countByDay.forEach((n, k) => {
+    const d = parseDay(k); if (isNaN(d)) return;
+    const w = weekStartKey(d);
+    byWeek.set(w, (byWeek.get(w) || 0) + n);
+  });
+  return { total: sessions.length, bestStreak, bestWeek: Math.max(0, ...byWeek.values()) };
+}
+function earnedBadges() {
+  const st = badgeStats();
+  return new Set(BADGES.filter(b => b.test(st)).map(b => b.id));
+}
+
+function renderBadges() {
+  const got = earnedBadges();
+  $("badgeCount").textContent = t("badge.count", { n: got.size, g: BADGES.length });
+  $("badgeGrid").innerHTML = BADGES.map(b => {
+    const on = got.has(b.id);
+    return `<li class="badge${on ? "" : " locked"}"><span class="badge-sym" aria-hidden="true">${b.sym}</span><span class="badge-text"><strong class="badge-name">${esc(badgeName(b))}</strong><span class="badge-desc">${esc(badgeDesc(b))}</span><span class="visually-hidden">${esc(t(on ? "badge.unlocked" : "badge.locked"))}</span></span></li>`;
+  }).join("");
+}
+
+// Neue Abzeichen nach einer Fokus-Runde melden: Ansage fuer Screenreader + kurzer Hinweis
+let badgeToastTimer = null;
+function showNewBadges(before) {
+  if (!announceReady) return;   // beim Laden der Seite (abgelaufene Runde) nichts melden
+  const now = earnedBadges();
+  const fresh = BADGES.filter(b => !before.has(b.id) && now.has(b.id));
+  if (!fresh.length) return;
+  const text = fresh.map(b => t("badge.new", { name: badgeName(b) })).join(" ");
+  announce(text);
+  const el = $("badgeToast");
+  if (!el) return;
+  el.textContent = fresh.map(b => b.sym + " " + t("badge.new", { name: badgeName(b) })).join("\n");
+  el.hidden = false;
+  clearTimeout(badgeToastTimer);
+  badgeToastTimer = setTimeout(() => { el.hidden = true; }, 4000);
+}
+
 $("chartRange").querySelectorAll("button").forEach(b => b.onclick = () => {
   chartRange = b.dataset.range;
   try { localStorage.setItem(RANGE_KEY, chartRange); } catch {}
@@ -905,7 +1397,6 @@ $("chartRange").querySelectorAll("button").forEach(b => b.onclick = () => {
 
 function renderStats() {
   const today = dayKey(new Date());
-  const sumFor = key => sessions.filter(s => s.date === key).reduce((a, s) => a + s.min, 0);
 
   // Letzte 7 Tage
   const days = [];
@@ -931,12 +1422,7 @@ function renderStats() {
   $("stWeek").textContent = round1(days.reduce((a, d) => a + d.min, 0));
   $("stTotal").textContent = sessions.length;
 
-  // Streak: aufeinanderfolgende Tage mit mind. 1 Session (heute zählt, wenn schon gelernt)
-  let streak = 0;
-  const d = new Date();
-  if (!sumFor(dayKey(d))) d.setDate(d.getDate() - 1);
-  while (sumFor(dayKey(d)) > 0) { streak++; d.setDate(d.getDate() - 1); }
-  $("stStreak").textContent = streak;
+  $("stStreak").textContent = calcStreak();
 
   // Nach Fach
   const bySubject = {};
@@ -952,6 +1438,8 @@ function renderStats() {
     const d = new Date(s.ts);
     return `<li><span>${esc(subjectName(s.subject))} · ${s.min} min${s.over ? ` <span class="over">+${s.over}</span>` : ""}</span><span>${d.toLocaleDateString(locale())} ${d.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" })}</span></li>`;
   }).join("") || `<li><span style="color:var(--muted)">${esc(t("stats.nothing"))}</span></li>`;
+
+  renderBadges();
 
   // Neuer Inhalt kann Felder fester Höhe vergrössern: Anordnung neu berechnen
   if ($("stats").classList.contains("active")) freeSchedule($("statsCanvas"), true);
@@ -976,6 +1464,96 @@ function statsCsv() {
   return "\ufeff" + [t("csv.head"), ...rows].join("\r\n") + "\r\n";
 }
 
+// Gegenstueck zu statsCsv(): CSV (aus irgendeiner Sprache der App) zurueck in Eintraege.
+// Speichert nichts. Rueckgabe { sessions, breaks, bad } oder { error: "format" }.
+function parseStatsCsv(text) {
+  text = String(text ?? "").replace(/^\ufeff/, "");
+  const firstLine = text.split(/\r?\n/, 1)[0];
+  const sep = !firstLine.includes(";") && firstLine.includes(",") ? "," : ";";
+  // Zeichenweise zerlegen: Trenner, Anfuehrungszeichen ("" = "), Umbrueche in Anfuehrungszeichen
+  const rows = [];
+  let row = [], cell = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false; }
+      else cell += c;
+    } else if (c === '"' && !cell.trim()) { cell = ""; quoted = true; }
+    else if (c === sep) { row.push(cell); cell = ""; }
+    else if (c === "\r" || c === "\n") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell); rows.push(row); row = []; cell = "";
+    } else cell += c;
+  }
+  row.push(cell); rows.push(row);
+  // Leere Zeilen weg; "'" vor =+-@ hat der Export gegen Excel-Formeln gesetzt
+  const unCell = v => { const s = String(v).trim(); return /^'[=+\-@]/.test(s) ? s.slice(1) : s; };
+  const lines = rows.map(r => r.map(unCell)).filter(r => r.some(Boolean));
+  const low = s => s.toLocaleLowerCase();
+  const heads = LANGS.map(l => low(I18N[l]["csv.head"] || ""));
+  if (!lines.length || !heads.includes(low(lines[0].join(";")))) return { error: "format" };
+
+  const kinds = new Map(["focus", "short", "long"].map(k => [k, k]));
+  const noSubject = new Set([low(NO_SUBJECT)]);
+  LANGS.forEach(l => {
+    ["focus", "short", "long"].forEach(k => { const n = I18N[l]["mode." + k]; if (n) kinds.set(low(n), k); });
+    if (I18N[l]["subject.none"]) noSubject.add(low(I18N[l]["subject.none"]));
+  });
+  const num = s => (s === "" ? NaN : Number(s.replace(",", ".")));
+  const sessionsOut = [], breaksOut = [];
+  let bad = 0;
+  for (const r of lines.slice(1)) {
+    const [art = "", dateS = "", timeS = "", minS = "", overS = "", subj = ""] = r;
+    const kind = kinds.get(low(art));
+    let m = dateS.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/), y, mo, d;
+    if (m) [, y, mo, d] = m.map(Number);
+    else if ((m = dateS.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/))) [, d, mo, y] = m.map(Number);
+    const tm = timeS.match(/^(\d{1,2}):(\d{2})(:\d{2})?$/);
+    const min = num(minS), over = overS === "" ? 0 : num(overS);
+    if (!kind || !m || !tm || +tm[1] > 23 || +tm[2] > 59 || !Number.isFinite(min) || min <= 0 || min > 1440 ||
+        !Number.isFinite(over) || over < 0) { bad++; continue; }
+    const date = `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const when = new Date(y, mo - 1, d, +tm[1], +tm[2]);
+    if (dayKey(when) !== date) { bad++; continue; }   // z. B. 31.02.
+    const e = { date, ts: when.getTime(), min: round1(min) };
+    if (kind === "focus") {
+      e.subject = !subj || noSubject.has(low(subj)) ? NO_SUBJECT : subj;
+      if (round1(over) > 0) e.over = round1(over);
+      sessionsOut.push(e);
+    } else {
+      e.kind = kind;
+      if (round1(over) > 0) e.over = round1(over);
+      breaksOut.push(e);
+    }
+  }
+  return { sessions: sessionsOut, breaks: breaksOut, bad };
+}
+
+// Was davon ist neu? Gleich = gleiche Art, gleicher Tag, gleiche Uhrzeit (HH:MM) und Minuten.
+// Die Cloud mischt per ts: jeder neue Eintrag bekommt ein ts, das es noch nicht gibt.
+function planImport(parsed) {
+  const keyOf = (kind, x) => { const d = new Date(x.ts); return [kind, x.date, d.getHours(), d.getMinutes(), round1(x.min)].join("|"); };
+  const seen = new Set([...sessions.map(s => keyOf("focus", s)), ...breaks.map(b => keyOf(b.kind, b))]);
+  let dup = 0;
+  const pick = (list, kindOf, existing) => {
+    const tsSet = new Set(existing.map(x => x.ts));
+    const out = [];
+    list.forEach(x => {
+      const k = keyOf(kindOf(x), x);
+      if (seen.has(k)) { dup++; return; }
+      seen.add(k);
+      let ts = x.ts;
+      while (tsSet.has(ts)) ts++;
+      tsSet.add(ts);
+      out.push({ ...x, ts });
+    });
+    return out;
+  };
+  const addS = pick(parsed.sessions, () => "focus", sessions);
+  const addB = pick(parsed.breaks, b => b.kind, breaks);
+  return { addS, addB, dup, bad: parsed.bad };
+}
+
 $("exportBtn").onclick = async () => {
   const name = `fokus-statistik-${dayKey(new Date())}.csv`;
   const blob = new Blob([statsCsv()], { type: "text/csv;charset=utf-8" });
@@ -989,6 +1567,62 @@ $("exportBtn").onclick = async () => {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
+
+// CSV-Import: Datei waehlen → Zusammenfassung im Dialog → erst bei "Importieren" speichern
+let importPlan = null;
+const IMPORT_MAX_BYTES = 5 * 1024 * 1024;
+function showImportDialog(fileName, lines, plan) {
+  importPlan = plan && (plan.addS.length || plan.addB.length) ? plan : null;
+  $("importFileName").textContent = fileName || "";
+  $("importFileName").hidden = !fileName;
+  const ul = $("importSummary");
+  ul.textContent = "";
+  lines.forEach(s => { const li = document.createElement("li"); li.textContent = s; ul.appendChild(li); });
+  $("importOk").hidden = !importPlan;
+  // Nichts zu tun: nur ein "OK" zum Schliessen
+  $("importCancel").textContent = t(importPlan ? "acc.cancel" : "done.ok");
+  $("importCancel").className = importPlan ? "btn secondary" : "btn";
+  // Nach dem Schliessen soll der Fokus auf "CSV importieren" zurueck (nicht auf das versteckte Dateifeld)
+  if (!modalStack.length && document.activeElement !== $("importBtn")) $("importBtn").focus({ preventScroll: true });
+  openModal($("importModal"), importPlan ? $("importOk") : $("importCancel"));
+}
+const closeImport = () => { importPlan = null; closeModal($("importModal")); };
+
+$("importBtn").onclick = () => $("importFile").click();
+$("importFile").onchange = async () => {
+  const input = $("importFile");
+  const file = input.files?.[0];
+  input.value = "";   // dieselbe Datei nochmals waehlen loest wieder "change" aus
+  if (!file) return;
+  let text;
+  try {
+    if (file.size > IMPORT_MAX_BYTES) throw new Error("size");
+    text = await file.text();
+  } catch { showImportDialog(file.name, [t("imp.errRead")], null); return; }
+  const parsed = parseStatsCsv(text);
+  if (parsed.error) { showImportDialog(file.name, [t("imp.errFormat")], null); return; }
+  const plan = planImport(parsed);
+  const lines = [];
+  if (plan.addS.length || plan.addB.length) lines.push(t("imp.new", { s: plan.addS.length, b: plan.addB.length }));
+  else lines.push(t("imp.nothing"));
+  if (plan.dup) lines.push(t("imp.dup", { n: plan.dup }));
+  if (plan.bad) lines.push(t("imp.bad", { n: plan.bad }));
+  showImportDialog(file.name, lines, plan);
+};
+$("importOk").onclick = () => {
+  const plan = importPlan;
+  if (!plan) return closeImport();
+  const before = earnedBadges();
+  if (plan.addS.length) { sessions = [...sessions, ...plan.addS].sort((a, b) => a.ts - b.ts); save("pomo_sessions", sessions); }
+  if (plan.addB.length) { breaks = [...breaks, ...plan.addB].sort((a, b) => a.ts - b.ts); save("pomo_breaks", breaks); }
+  updateSubjectList(); renderToday(); renderStats(); renderTodos();
+  closeImport();
+  announce(t("imp.done", { n: plan.addS.length + plan.addB.length }));
+  showNewBadges(before);
+};
+$("importCancel").onclick = closeImport;
+$("importModal").onclick = e => { if (e.target === $("importModal")) closeImport(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("importModal").hidden) closeImport(); });
 
 $("clearBtn").onclick = () => {
   if (confirm(t("stats.confirm"))) {
@@ -1048,8 +1682,8 @@ function renderQuoteList() {
     : quoteBatch.map(id => all.find(q => q.id === id)).filter(Boolean);
   $("quoteList").innerHTML = list.length ? list.map(q => `
     <div class="q">
-      <button class="fav ${favs.includes(q.id) ? "on" : ""}" data-id="${q.id}" title="${esc(t("q.fav"))}">${favs.includes(q.id) ? "★" : "☆"}</button>
-      ${q.custom ? `<button class="qdel" data-id="${q.id}" title="${esc(t("q.delOwn"))}" aria-label="${esc(t("btn.delete"))}">✕</button>` : ""}
+      <button type="button" class="fav ${favs.includes(q.id) ? "on" : ""}" data-id="${q.id}" title="${esc(t("q.fav"))}" aria-label="${esc(t("q.fav"))}" aria-pressed="${favs.includes(q.id)}">${favs.includes(q.id) ? "★" : "☆"}</button>
+      ${q.custom ? `<button type="button" class="qdel" data-id="${q.id}" title="${esc(t("q.delOwn"))}" aria-label="${esc(t("a11y.item", { action: t("btn.delete"), name: q.t }))}">✕</button>` : ""}
       ${esc(wrapQuote(q.t))}<small>– ${esc(q.a)}</small>
     </div>`).join("") : `<p style="color:var(--muted)">${esc(t("q.noFavs"))}</p>`;
   $("quoteList").querySelectorAll(".fav").forEach(b => b.onclick = () => {
@@ -1057,6 +1691,8 @@ function renderQuoteList() {
     favs = favs.includes(id) ? favs.filter(f => f !== id) : [...favs, id];
     save("pomo_favs", favs);
     renderQuoteList();
+    // Liste wird neu gezeichnet: Fokus auf denselben Stern zurück (falls noch sichtbar)
+    $("quoteList").querySelector(`.fav[data-id="${id}"]`)?.focus();
   });
   $("quoteList").querySelectorAll(".qdel").forEach(b => b.onclick = () => {
     const id = b.dataset.id;
@@ -1081,23 +1717,29 @@ $("quoteAddForm").onsubmit = e => {
   renderQuoteList();
 };
 
+function markFilter() {
+  document.querySelectorAll(".chips button[data-filter]").forEach(x => {
+    x.classList.toggle("active", x.dataset.filter === filter);
+    x.setAttribute("aria-pressed", String(x.dataset.filter === filter));
+  });
+}
 document.querySelectorAll(".chips button[data-filter]").forEach(b => b.onclick = () => {
-  document.querySelectorAll(".chips button[data-filter]").forEach(x => x.classList.remove("active"));
-  b.classList.add("active"); filter = b.dataset.filter; renderQuoteList();
+  filter = b.dataset.filter; markFilter(); renderQuoteList();
 });
 $("nextQuote").onclick = showQuote;
 $("shuffleQuotes").onclick = () => {
   shuffleQuoteBatch();
   filter = "all";
-  document.querySelectorAll(".chips button[data-filter]").forEach(x => x.classList.toggle("active", x.dataset.filter === "all"));
+  markFilter();
   renderQuoteList();
 };
 
 // Umschalten zwischen den drei Zitat-Arten auf der einen Zitate-Seite
 document.querySelectorAll(".qtabs button").forEach(b => b.onclick = () => {
-  document.querySelectorAll(".qtabs button").forEach(x => x.classList.remove("active"));
+  document.querySelectorAll(".qtabs button").forEach(x => { x.classList.remove("active"); x.setAttribute("aria-pressed", "false"); });
   document.querySelectorAll(".qview").forEach(v => v.classList.remove("active"));
   b.classList.add("active");
+  b.setAttribute("aria-pressed", "true");
   $("qview-" + b.dataset.qtab).classList.add("active");
 });
 
@@ -1204,8 +1846,8 @@ function renderTodos() {
         <label><input type="checkbox" ${td.done ? "checked" : ""}><span>${esc(td.text)}</span></label>
         ${todoTime(td)}
         ${dueBadge(td)}
-        ${td.done ? "" : `<button class="todo-focus" title="${esc(t("todo.focus"))}" aria-label="${esc(t("todo.focus"))}">▶</button>`}
-        <button class="todo-del" title="${esc(t("btn.delete"))}" aria-label="${esc(t("btn.delete"))}">✕</button>
+        ${td.done ? "" : `<button type="button" class="todo-focus" title="${esc(t("todo.focus"))}" aria-label="${esc(t("a11y.item", { action: t("todo.focus"), name: td.text }))}">▶</button>`}
+        <button type="button" class="todo-del" title="${esc(t("btn.delete"))}" aria-label="${esc(t("a11y.item", { action: t("btn.delete"), name: td.text }))}">✕</button>
       </li>`).join("")
     : `<li class="empty">${esc(t("todo.empty"))}</li>`;
   $("todoList").querySelectorAll("li[data-id]").forEach(li => {
@@ -1236,23 +1878,37 @@ $("clearDone").onclick = () => { todos = todos.filter(t => !t.done); saveTodos()
    TIMER-ÜBERSICHT: Heute-Werte, Tagesziel, Zitat
    ============================================================ */
 function renderToday() {
-  const sumFor = k => sessions.filter(s => s.date === k).reduce((a, s) => a + s.min, 0);
   const todayKey = dayKey(new Date());
   const todays = sessions.filter(s => s.date === todayKey);
   $("tMin").textContent = round1(sumFor(todayKey));
   $("tSessions").textContent = todays.length;
-  let streak = 0; const d = new Date();
-  if (!sumFor(dayKey(d))) d.setDate(d.getDate() - 1);
-  while (sumFor(dayKey(d)) > 0) { streak++; d.setDate(d.getDate() - 1); }
-  $("tStreak").textContent = streak;
+  $("tStreak").textContent = calcStreak();
   const goal = settings.goal || 4;
   $("goalVal").textContent = goal;
   $("goalCount").textContent = `${todays.length} / ${goal}`;
   $("goalFill").style.width = Math.min(100, todays.length / goal * 100) + "%";
+  const bar = $("goalBar");
+  bar.setAttribute("aria-valuemax", goal);
+  bar.setAttribute("aria-valuenow", Math.min(todays.length, goal));
+  bar.setAttribute("aria-valuetext", t("a11y.goalText", { n: todays.length, g: goal }));
+
+  // Wochenziel: Sessions seit Montag dieser Woche
+  const weekFrom = weekStartKey();
+  const weekN = sessions.filter(s => s.date >= weekFrom).length;
+  const wGoal = settings.weekGoal || 20;
+  $("weekGoalVal").textContent = wGoal;
+  $("weekGoalCount").textContent = `${weekN} / ${wGoal}`;
+  $("weekGoalFill").style.width = Math.min(100, weekN / wGoal * 100) + "%";
+  const wBar = $("weekGoalBar");
+  wBar.setAttribute("aria-valuemax", wGoal);
+  wBar.setAttribute("aria-valuenow", Math.min(weekN, wGoal));
+  wBar.setAttribute("aria-valuetext", t("a11y.weekGoalText", { n: weekN, g: wGoal }));
 }
 
 $("goalMinus").onclick = () => { settings.goal = Math.max((settings.goal || 4) - 1, 1); save("pomo_settings", settings); renderToday(); };
 $("goalPlus").onclick = () => { settings.goal = Math.min((settings.goal || 4) + 1, 12); save("pomo_settings", settings); renderToday(); };
+$("weekGoalMinus").onclick = () => { settings.weekGoal = Math.max((settings.weekGoal || 20) - 1, 1); save("pomo_settings", settings); renderToday(); };
+$("weekGoalPlus").onclick = () => { settings.weekGoal = Math.min((settings.weekGoal || 20) + 1, 100); save("pomo_settings", settings); renderToday(); };
 
 let timerQuote = "";
 function showTimerQuote() {
@@ -1384,7 +2040,7 @@ function renderClockList(type) {
     const laps = c.laps || [];
     return `
       <li class="clock-item ${timer ? "is-timer" : "is-watch"} ${c.start ? "running" : ""} ${clockDone(c) ? "done" : ""} ${c.id === zenClockId ? "zen-target" : ""}" data-id="${c.id}">
-        <button class="clock-zen" type="button" title="${esc(t("clocks.max"))}" aria-label="${esc(t("clocks.max"))}"><img class="icon" src="../img/expand.svg" alt=""></button>
+        <button class="clock-zen" type="button" title="${esc(t("clocks.max"))}" aria-label="${esc(t("a11y.item", { action: t("clocks.max"), name: c.name }))}"><img class="icon" src="../img/expand.svg" alt=""></button>
         <div class="clock-zen-name">${esc(c.name)}</div>
         ${timer ? `<div class="modes clock-presets">${CLOCK_PRESETS.map(sec => `<button type="button" data-sec="${sec}" class="${c.dur === sec ? "active" : ""}">${esc(sec < 60 ? t("dur.sec", { n: sec }) : t("dur.min", { n: sec / 60 }))}</button>`).join("")}</div>` : ""}
         <div class="ring-wrap ${timer && idle ? "an-off" : ""}">
@@ -1409,7 +2065,7 @@ function renderClockList(type) {
         <div class="subject-row clock-name-row">
           <label for="clockName${c.id}">${esc(t("clocks.name"))}</label>
           <input class="clock-name" id="clockName${c.id}" type="text" maxlength="40" value="${esc(c.name)}">
-          <button class="todo-del clock-del" type="button" title="${esc(t("btn.delete"))}" aria-label="${esc(t("btn.delete"))}">✕</button>
+          <button class="todo-del clock-del" type="button" title="${esc(t("btn.delete"))}" aria-label="${esc(t("a11y.item", { action: t("btn.delete"), name: c.name }))}">✕</button>
         </div>
       </li>`;
   }).join("") : `<li class="empty">${esc(t(emptyKey))}</li>`;
@@ -1465,12 +2121,25 @@ function setTimerTab(id) {
     const on = b.dataset.ttab === id;
     b.classList.toggle("active", on);
     b.setAttribute("aria-selected", String(on));
+    b.tabIndex = on ? 0 : -1;   // nur der gewählte Reiter ist per Tab erreichbar, die anderen per Pfeiltaste
   });
   document.querySelectorAll(".tview").forEach(v => v.classList.toggle("active", v.id === id));
   document.body.classList.toggle("tab-pomodoro", id === "timerCanvas");
   try { localStorage.setItem(TTAB_KEY, id); } catch {}
 }
 document.querySelectorAll(".ttabs button").forEach(b => b.onclick = () => setTimerTab(b.dataset.ttab));
+// Pfeil links/rechts (sowie Pos1/Ende) wechseln den Reiter, wie bei Tabs üblich
+document.querySelector(".ttabs").addEventListener("keydown", e => {
+  const tabs = [...document.querySelectorAll(".ttabs button")];
+  const i = tabs.indexOf(document.activeElement);
+  if (i < 0) return;
+  const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+  if (next === undefined) return;
+  e.preventDefault();
+  const b = tabs[(next + tabs.length) % tabs.length];
+  setTimerTab(b.dataset.ttab);
+  b.focus();
+});
 let savedTimerTab = null;
 try { savedTimerTab = localStorage.getItem(TTAB_KEY); } catch {}
 setTimerTab(savedTimerTab || "timerCanvas");
@@ -1515,17 +2184,22 @@ function renderMenuEdit() {
         </span>
       </li>`;
   }).join("");
+  // Die Liste wird nach jeder Änderung neu gezeichnet: Fokus auf das passende neue Element setzen
   $("menuEditList").querySelectorAll("input").forEach(cb => cb.onchange = () => {
-    menuCfg[+cb.dataset.i].visible = cb.checked; saveMenu();
+    const i = +cb.dataset.i;
+    menuCfg[i].visible = cb.checked; saveMenu();
+    $("menuEditList").querySelector(`input[data-i="${i}"]`)?.focus();
   });
   $("menuEditList").querySelectorAll("[data-move]").forEach(btn => btn.onclick = () => {
-    const i = +btn.dataset.i, j = i + +btn.dataset.move;
+    const i = +btn.dataset.i, d = +btn.dataset.move, j = i + d;
     [menuCfg[i], menuCfg[j]] = [menuCfg[j], menuCfg[i]]; saveMenu();
+    const list = $("menuEditList");
+    (list.querySelector(`[data-move="${d}"][data-i="${j}"]:not([disabled])`) || list.querySelector(`[data-move="${-d}"][data-i="${j}"]`))?.focus();
   });
 }
 
-const closeMenuModal = () => { $("menuModal").hidden = true; };
-$("menuEditBtn").onclick = () => { renderMenuEdit(); $("menuModal").hidden = false; };
+const closeMenuModal = () => { closeModal($("menuModal")); };
+$("menuEditBtn").onclick = () => { renderMenuEdit(); openModal($("menuModal"), $("menuEditList").querySelector("input:not([disabled])")); };
 $("menuDone").onclick = closeMenuModal;
 $("menuModal").onclick = e => { if (e.target === $("menuModal")) closeMenuModal(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("menuModal").hidden) closeMenuModal(); });
@@ -3321,6 +3995,18 @@ $("designBtn").onclick = () => saveDesign(design === "original" ? "coral" : "ori
 designLabel();
 document.addEventListener("langchange", designLabel);
 
+/* ============================================================
+   DARSTELLUNG: Hell, Dunkel oder System, nur auf diesem Gerät (js/design-boot.js)
+   ============================================================ */
+function themeLabel() {
+  $("themeLabel").textContent = themeLabelText(readTheme());
+}
+// Auch bei Systemwechsel und Umschalten in einem anderen Tab: Timerfarben (inline gesetzt) neu rechnen
+document.addEventListener("themechange", () => { themeLabel(); drawRing(); });
+$("themeBtn").onclick = () => openThemeMenu($("themeBtn"));
+themeLabel();
+document.addEventListener("langchange", themeLabel);
+
 document.addEventListener("langchange", () => {
   draw();
   if (!paintQuote("qText", "qAuthor", currentQuote)) showQuote();
@@ -3335,6 +4021,7 @@ document.addEventListener("langchange", () => {
   renderToday();
   renderStats();
   if (!$("menuModal").hidden) renderMenuEdit();
+  if (onbOpen()) renderOnb(false);
   layoutBoxes.forEach(updateBoxCardsUI);
   freeHandleTitles();
   freeRenderAll();
@@ -3358,6 +4045,9 @@ clockCheckDone(true);
 renderClocks();
 renderToday();
 showTimerQuote();
+announceReady = true;
+// Erster Start auf diesem Gerät: Einführung zeigen (danach nur noch über das Seitenmenü)
+if (!load(ONB_KEY, false)) openOnb();
 
 // Änderungen von anderen Geräten gleich anzeigen (Live-Sync, siehe cloud.js).
 // Keys ohne Eintrag hier (Design, Layout, Zitate …) laden die Seite neu.

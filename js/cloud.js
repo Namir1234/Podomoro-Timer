@@ -13,9 +13,9 @@ const cloud = (() => {
   // Listen, die über ts zusammengeführt statt überschrieben werden (Lern-Sessions und Pausen)
   const MERGED = new Set(["pomo_sessions", "pomo_breaks"]);
   // Das Menü passt je nach Bildschirm, darum bleibt es pro Gerät (ebenso die Sperrbildschirm-
-  // Anzeige, die andere Musik pausiert). Feldanordnung und Design
-  // werden mit dem Konto abgeglichen.
-  const DEVICE_ONLY = new Set(["pomo_menu", "pomo_lockscreen"]);
+  // Anzeige, die andere Musik pausiert, und die Darstellung Hell/Dunkel/System: "System" ist
+  // pro Gerät gemeint; ebenso "Einführung gesehen"). Feldanordnung und Design werden mit dem Konto abgeglichen.
+  const DEVICE_ONLY = new Set(["pomo_menu", "pomo_lockscreen", "pomo_theme", "pomo_onboarded"]);
   // Steuerung des Timers soll sofort auf den anderen Geräten ankommen
   const FAST = new Set(["pomo_timer"]);
 
@@ -412,8 +412,14 @@ const cloud = (() => {
   function initUi() {
     const modal = el("accountModal");
     if (!modal) return;
-    const open = () => { setMsg(""); showResend(false); showChange(null); renderAccount(); modal.hidden = false; (user ? el("accountClose") : el("accountEmail")).focus(); };
-    const close = () => { modal.hidden = true; };
+    // openModal/closeModal aus pomodoro.js: Fokus im Dialog halten und danach zurück zum Konto-Knopf
+    const open = () => {
+      setMsg(""); showResend(false); showChange(null); renderAccount();
+      const first = user ? el("accountClose") : el("accountEmail");
+      if (typeof openModal === "function") openModal(modal, first);
+      else { modal.hidden = false; first.focus(); }
+    };
+    const close = () => { if (typeof closeModal === "function") closeModal(modal); else modal.hidden = true; };
     const creds = () => [el("accountEmail").value.trim(), el("accountPassword").value];
 
     el("accountBtn").hidden = false;

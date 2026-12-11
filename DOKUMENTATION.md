@@ -1,11 +1,11 @@
 # Projektdokumentation – Fokus Pomodoro-Timer
 
-Stand: 10. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Timer · Branch `main`
+Stand: 11. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Timer · Branch `main`
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (129 Commits,
-6. Oktober bis 10. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
+Die Chronik weiter unten ist aus der Git-Historie erstellt (140 Commits,
+6. Oktober bis 11. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
 
@@ -59,7 +59,9 @@ an und gleicht sie über **Supabase** zwischen Geräten ab.
 - To-dos (mit optionaler Deadline); ▶ startet den Timer mit dem To-do als
   Fach, daneben steht die schon investierte Fokuszeit
 - Statistik-Verlauf wählbar: 7 Tage (Minuten), 12 Wochen oder 12 Monate
-  (Stunden); Export aller Sessions und Pausen als CSV (Excel-tauglich)
+  (Stunden); Export aller Sessions und Pausen als CSV (Excel-tauglich) und
+  Import einer solchen CSV (Backup wiederherstellen): Vorschau mit neu / doppelt /
+  ungültig vor dem Speichern, Duplikate werden übersprungen, danach Cloud-Sync
 - Tastenkürzel auf der Pomodoro-Seite: Leertaste Start/Pause, R Reset,
   N Skip, F Nur Timer, A Analog (F und A auch bei Timer/Stoppuhr; in der
   maximierten Uhr Leertaste Start/Pause und R Reset)
@@ -88,6 +90,33 @@ an und gleicht sie über **Supabase** zwischen Geräten ab.
   und fragt dann „Update bereit – Neu starten / Später“ (einmal pro Version);
   läuft ein Timer, wird erst beim Beenden installiert. Die portable `.exe`
   wird nicht aktualisiert
+- Barrierefreiheit: Tastaturbedienung mit sichtbarem Fokusrahmen (auch Original-Design
+  und Startseite), Sprunglink „Zum Inhalt“ auf allen Seiten, Uhr-Reiter mit Pfeiltasten,
+  Dialoge mit Fokusfalle und Fokus-Rückgabe, Screenreader-Ansagen bei Start/Pause und
+  Phasenwechsel, beschriftete Knöpfe und Gruppen, Tagesziel als Fortschrittsbalken,
+  besserer Kontrast im Original-Design, weniger Bewegung bei „Bewegung reduzieren“
+- Darstellung **Hell / Dunkel / System** für beide Designs (Coral und Original) auf
+  Timer-, Start- und Datenschutzseite; „System“ folgt der Einstellung des Geräts
+  (`prefers-color-scheme`) auch während die App offen ist. Umschalter in der
+  Seitenleiste und auf Start-/Datenschutzseite; pro Gerät gespeichert (`pomo_theme`,
+  nicht im Cloud-Sync), ohne Aufblitzen beim Laden; die Windows-App zieht mit
+- Nächste Phase automatisch starten: zwei Schalter „Pausen automatisch starten“ und
+  „Fokus automatisch starten“ (Standard aus, im Cloud-Sync). Ist ein Schalter an, folgt
+  die nächste Phase ohne Popup und ohne Überzeit; im Hintergrund kommt eine
+  Mitteilung „Weiter geht’s automatisch.“
+- Hintergrundgeräusche während der Fokuszeit: Regen, Café, weisses Rauschen oder
+  Ticken, mit Lautstärkeregler und 4 s Vorhören (Einstellungen, Karte Timer). Rein im
+  Browser erzeugt (Web Audio, keine Audiodateien/Lizenzen); still in Pausen und Überzeit;
+  Einstellung im Cloud-Sync
+- Wochenziel und Abzeichen: Wochenziel (Pomodoros pro Woche, Standard 20, 1–100, Woche
+  ab Montag, im Cloud-Sync) mit Fortschrittsbalken unter dem Tagesziel; 9 Abzeichen in der
+  Statistik (erste Session, 10/50/100/500 Pomodoros, bester Streak 3/7/30 Tage, Wochenziel
+  erreicht), rein lokal aus den Sessions berechnet. Neu freigeschaltete Abzeichen melden
+  sich mit kurzer Einblendung und Screenreader-Ansage
+- Einführung beim ersten Start: kurzer Dialog in 3 Schritten (Pomodoro-Prinzip, Layout
+  anpassen mit „Felder anpassen“/„Felder anordnen“, Sync und Konto), überspringbar
+  (Überspringen, Esc, Klick daneben), mit Pfeiltasten blätterbar, barrierefrei; jederzeit
+  erneut über „Einführung“ in der Seitenleiste. Pro Gerät gemerkt (`pomo_onboarded`)
 - Live-Sync zwischen Geräten (Supabase Realtime): Eine auf dem Laptop
   gestartete Session läuft auf dem Handy sofort mit und lässt sich dort
   pausieren, überspringen oder zurücksetzen; To-dos, Uhren und Statistik
@@ -1086,7 +1115,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 
 | Zeit | Hash | Commit | Branch | Umfang |
 | --- | --- | --- | --- | --- |
-| 19:57 | (dieser Commit) | Windows-Auto-Update mit electron-updater ueber GitHub Releases | claude/project-thread-m5b5i4 | 7, +211 / −23 |
+| 19:54 | `a154237` | Windows-Auto-Update mit electron-updater ueber GitHub Releases | claude/project-thread-m5b5i4 | 7, +211 / −23 |
 
 - Warum: Bisher mussten Windows-Nutzer jede neue Version selbst herunterladen und
   installieren. Aufgabe 3 aus `TODO.md`.
@@ -1108,15 +1137,229 @@ aufräumen, vorzeigbar machen, ausbauen).
   - Test: `npm test` (Build + Electron-Smoke-Test) – grün, Prüfer bestanden.
 - Gepusht nach `origin/claude/project-thread-m5b5i4` (nicht `main`).
 
+### Phase 26 – Barrierefreiheit (10. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 20:10 | `b7ddbd4` | Barrierefreiheit: Labels, Tastatur, Fokus, Kontrast, Ansagen | claude/project-thread-8qzh2l | 15, +364 / −96 |
+
+- Warum: Die App soll auch mit Tastatur und Screenreader bedienbar und gut lesbar sein
+  (WCAG, App-Store-Prüfung). Aufgabe 4 aus `TODO.md`.
+  - Kontrast im Original-Design: neue Variable `--accent-text` (`#86a861`) für Text in
+    Akzentfarbe; `--on-accent` (Text auf Akzentflächen) wird per `setOnAccent` je nach
+    Helligkeit der Akzentfarbe auf Weiss oder `#1b2119` gesetzt.
+  - Fokusrahmen (`:focus-visible`) für Schalter im Original-Design, Eingabefelder,
+    `clock-set-val` und die Startseite.
+  - `prefers-reduced-motion` jetzt auch auf Startseite und Datenschutz-Seite.
+  - Screenreader: Live-Region `#srLive` sagt nur Start, Pause und Phasenwechsel an
+    (nicht jede Sekunde). `aria-pressed` für Umschalter, `aria-current` im Menü,
+    Gruppenlabels; Knöpfe in Listen tragen den Namen des Eintrags (z. B. „To-do … löschen“).
+  - Uhr-Reiter Pomodoro/Timer/Stoppuhr als `tablist` mit Pfeiltasten (roving tabindex,
+    `tabpanel`); Tagesziel als `progressbar`.
+  - Dialoge über `openModal`/`closeModal`: Fokusfalle, Esc, Fokus geht zurück zum
+    auslösenden Knopf. Mobile Schublade ist geschlossen `inert`.
+  - Sprunglink „Zum Inhalt“ auf allen drei Seiten (Start, Timer, Datenschutz).
+  - 11 neue i18n-Schlüssel `a11y.*` in allen 5 Sprachen.
+  - `CACHE_NAME` auf `fokus-cache-v50`.
+  - Test: `npm test` (Build + Electron-Smoke-Test) – grün, Prüfer bestanden.
+- Gepusht nach `origin/claude/project-thread-8qzh2l` (nicht `main`).
+
+### Phase 27 – Dunkelmodus (10. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 20:26 | `c167569` | Dunkelmodus: Hell/Dunkel/System fuer beide Designs | claude/project-thread-yf6fr2 | 19, +375 / −68 |
+
+- Warum: Bisher gab es nur dunkle Oberflächen; viele Nutzer arbeiten tagsüber lieber
+  hell oder wollen, dass die App der Systemeinstellung folgt. Aufgabe 5 aus `TODO.md`.
+  - Neue Einstellung `pomo_theme` („system“ / „light“ / „dark“, Standard „system“),
+    nur pro Gerät: in `js/cloud.js` bei `DEVICE_ONLY`, also nicht im Cloud-Sync.
+  - `js/design-boot.js` setzt das Theme (`data-theme`, `color-scheme`, Meta-Farbe) noch
+    vor dem ersten Rendern – kein helles/dunkles Aufblitzen. Ein `matchMedia`-Listener
+    schaltet bei „System“ mit, wenn das Gerät wechselt; Event `themechange`.
+  - Helle Farb-Blöcke `:root[data-theme="light"]` für Coral (`style/tokens.css`) und
+    Original (`style/pomodoro-original.css`, `style/start.css`); feste Farben (Hover-Weiss,
+    Warn-/Fehlerfarben) über Variablen. Die weissen SVG-Icons werden im hellen Modus per
+    `filter` dunkel gefärbt. Text-Kontraste im hellen Modus mindestens 4.5:1.
+  - Umschalter „Darstellung“ in der Seitenleiste (neues Icon `img/theme.svg`) sowie auf
+    Start- und Datenschutzseite; Sprache, Design und Darstellung nutzen jetzt ein
+    gemeinsames Auswahlmenü (`openChoiceMenu` in `js/i18n.js`). Neue Texte in allen
+    5 Sprachen.
+  - Windows-App: `nativeTheme.themeSource` folgt der Wahl (IPC `fokus-theme`, in
+    `preload.js` `setTheme`), damit Fensterrahmen und Dialoge passen.
+  - Fix Nebenbefund: Die Pausenfarbe `--break` greift jetzt – `applyWarmth` setzt
+    `--accent` in der Pause nicht mehr inline und überschreibt sie damit nicht mehr.
+  - `CACHE_NAME` auf `fokus-cache-v51`.
+  - Test: `npm test` (Build + Electron-Smoke-Test) – grün, Prüfer bestanden.
+- Gepusht nach `origin/claude/project-thread-yf6fr2` (nicht `main`).
+
+### Phase 28 – Nächste Phase automatisch starten (10. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 20:33 | `fbd8214` | Naechste Phase automatisch starten (Pause/Fokus getrennt) | claude/project-thread-f5y4rl | 6, +80 / −6 |
+
+- Warum: Bisher musste man nach jeder Phase das Popup schliessen und die nächste Phase
+  selbst starten. Wer durcharbeiten will, soll das abschalten können – getrennt für
+  Pausen und Fokus. Aufgabe 6 aus `TODO.md`.
+  - Zwei neue Schalter in den Einstellungen (`pages/pomodoro.html`): „Pausen automatisch
+    starten“ (`setAutoBreak`) und „Fokus automatisch starten“ (`setAutoFocus`). Gespeichert
+    in `pomo_settings.autoBreak` / `autoFocus`, Standard aus, synchronisiert mit der Cloud.
+  - `finish()` in `js/pomodoro.js`: Ist der Schalter für die nächste Phase an (kurze bzw.
+    lange Pause nach derselben Regel wie `afterFocus`), startet sie sofort – ohne Popup
+    „Zeit ist um!“ und ohne Überzeit, mit Ton und Screenreader-Ansage. Die neue Endzeit
+    rechnet ab dem alten Ende (`since`), nicht ab „jetzt“: So bleiben Hintergrund-Tabs
+    (gedrosselte Timer) und mehrere Geräte auf derselben Endzeit.
+  - War die App länger weg als die nächste Phase dauert, bleibt es beim bisherigen
+    Verhalten (Popup und Überzeit bzw. nach 60 min direkt zur nächsten Phase).
+  - Ist das Fenster versteckt oder ohne Fokus, kommt eine Systemmitteilung mit dem
+    bisherigen Text und „Weiter geht’s automatisch.“; kein Modal.
+  - 3 neue i18n-Schlüssel (`toggle.autoBreak`, `toggle.autoFocus`, `done.autoNext`) in
+    allen 5 Sprachen.
+  - `CACHE_NAME` auf `fokus-cache-v52`.
+  - Test: `npm test` (Build + Electron-Smoke-Test) – grün; Browsertest (Playwright) aller
+    Fälle – beide aus, nur Pause, nur Fokus, beide an mit langer Pause, App war weg –
+    grün. Prüfer bestanden.
+- Gepusht nach `origin/claude/project-thread-f5y4rl` (nicht `main`).
+
+### Phase 29 – Hintergrundgeräusche (10. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 21:26 | `f498afe` | Hintergrundgeraeusche in der Fokuszeit | claude/project-thread-z0g5x9 | 11, +326 / −6 |
+
+- Warum: Ruhigeres Fokussieren mit einem gleichmässigen Hintergrundklang – ohne fremde
+  Audiodateien und deren Lizenzen. Aufgabe 7 aus `TODO.md`.
+  - Alle Klänge entstehen per Web Audio in `js/pomodoro.js`: **Regen** (Pink-Rauschen,
+    Hochpass 400 Hz / Tiefpass 6 kHz), **Café** (Brown-Rauschen, Bandpass, langsames
+    An-/Abschwellen), **weisses Rauschen** und **Ticken** (1-s-Loop).
+  - Einstellungen (`pages/pomodoro.html`, Karte Timer nach „Ton am Ende“): Auswahl
+    `#setNoise` (Aus + 4 Klänge), Lautstärkeregler und Knopf zum Vorhören (4 s).
+    Gespeichert als `noise` / `noiseVol` in `pomo_settings` (ältere Stände bleiben
+    kompatibel), Cloud-Sync über die bestehenden Einstellungen.
+  - Läuft nur, solange die Fokusphase läuft; in Pausen, bei Pause/Stopp und in der
+    Überzeit ist es still.
+  - Barrierefreiheit: Labels, `aria-valuetext` am Regler, `aria-pressed` am Vorhören-Knopf.
+    Styling für beide Designs in Hell und Dunkel (`style/pomodoro.css`,
+    `style/pomodoro-original.css`). Neue Texte in allen 5 Sprachen (`js/i18n.js`).
+  - Smoke-Test (`tools/smoke-test.js`, `tools/smoke-preload.js`) prüft die 5 Optionen in
+    `#setNoise`.
+  - `CACHE_NAME` auf `fokus-cache-v53`.
+  - Test: `npm test` (Build + Electron-Smoke-Test) – grün, Prüfer bestanden.
+
+### Phase 30 – Wochenziel und Abzeichen (10. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 21:35 | `c7ef702` | Wochenziel und Abzeichen (Erfolge) | claude/project-thread-6cejkj | 13, +319 / −26 |
+
+- Warum: Neben dem Tagesziel fehlte ein längerfristiges Ziel, und erreichte Meilensteine
+  waren nirgends sichtbar. Wochenziel und Abzeichen sollen dranbleiben belohnen.
+  Aufgabe 8 aus `TODO.md`.
+  - **Wochenziel:** neue Einstellung `settings.weekGoal` (Standard 20, erlaubt 1–100),
+    Woche beginnt am Montag; gespeichert in `pomo_settings` und damit im Cloud-Sync.
+    Anzeige unter dem Tagesziel mit Fortschrittsbalken (`#weekGoalBar`).
+  - **Abzeichen:** 9 Stück – erste Session, 10/50/100/500 Pomodoros, bester Streak
+    3/7/30 Tage, Wochenziel (je) erreicht. Neue Karte `stats-badges` in der Statistik
+    mit Zähler und Raster (gesperrte Abzeichen abgeblendet, Status für Screenreader).
+    Rein lokal aus `pomo_sessions` berechnet, nichts Zusätzliches gespeichert.
+  - Ein neu freigeschaltetes Abzeichen erscheint als kurze Einblendung (Toast) mit
+    Screenreader-Ansage – nur bei echtem Abschluss einer Session, nicht beim Laden oder Sync.
+  - `announce()` hängt gleichzeitige Ansagen jetzt an, statt die frühere zu verwerfen
+    (Prüfer-Mangel aus Runde 1: die Abzeichen-Ansage ging neben der Phasen-Ansage verloren).
+  - Aufgeräumt: gemeinsame Helfer `sumFor`, `calcStreak` und `weekStartKey` statt
+    doppeltem Code in Statistik und „Heute“.
+  - Neue Texte in allen 5 Sprachen (`js/i18n.js`), Styling für beide Designs
+    (`style/pomodoro.css`, `style/pomodoro-original.css`).
+  - Smoke-Test (`tools/smoke-test.js`, `tools/smoke-preload.js`) prüft das Abzeichen-Raster
+    und `#weekGoalBar`.
+  - `CACHE_NAME` auf `fokus-cache-v54`.
+  - Test: `npm test` (Build + Electron-Smoke-Test) – grün. Prüfer: Runde 1 durchgefallen
+    (Ansage ging verloren), Runde 2 bestanden.
+- Gepusht nach `origin/claude/project-thread-6cejkj` (nicht `main`).
+
+### Phase 31 – Einführung beim ersten Start (10. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 21:55 | `5ee50b0` | Einfuehrung beim ersten Start | claude/project-thread-hy40g0 | 16, +305 / −14 |
+
+- Warum: Neue Nutzer sahen ohne Erklärung direkt die volle Oberfläche; dass sich Felder
+  anpassen und anordnen lassen und dass es Sync mit Konto gibt, war kaum zu entdecken.
+  Aufgabe 9 aus `TODO.md`.
+  - **Dialog `#onbModal`** mit 3 Schritten: Pomodoro-Prinzip, Layout bearbeiten („Felder
+    anpassen“/„Felder anordnen“), Sync und Konto. Erscheint beim ersten Start; Pfeiltasten
+    blättern, „Überspringen“, Esc oder Klick auf den Hintergrund schliessen ihn.
+  - Erneut aufrufbar über den neuen Knopf „Einführung“ (`#onbBtn`) in der Seitenleiste.
+  - Gemerkt in `pomo_onboarded`, gerätelokal (in `js/cloud.js` bei `DEVICE_ONLY`).
+  - Barrierefrei: `role="dialog"`, `aria-modal`, Fokusfalle über `modalStack`,
+    Live-Region `#onbLive` für den Schrittwechsel, Fokus-Rückgabe beim Schliessen; Esc wirkt
+    nur, wenn der Dialog zuoberst liegt.
+  - Beide Designs, Dunkelmodus über die bestehenden Farbvariablen; Animation nur ohne
+    `prefers-reduced-motion`.
+  - 13 neue Texte in allen 5 Sprachen (`js/i18n.js`).
+  - Smoke-Test prüft die Einführung (offen, Rolle, 3 Schritte, Überspringen, gemerkt);
+    `tools/screenshots.js` und `tools/compare-designs.js` setzen `pomo_onboarded`, damit der
+    Dialog nicht in Screenshots/Vergleichen auftaucht.
+  - `CACHE_NAME` auf `fokus-cache-v55`; `?v=` erhöht (`i18n.js` 21, `pomodoro.js` 49,
+    `pomodoro.css` 39, `pomodoro-original.css` 20).
+  - Test: `npm test` (Build + Electron-Smoke-Test) – grün, Prüfer Runde 1 bestanden.
+- Gepusht nach `origin/claude/project-thread-hy40g0` (nicht `main`).
+
+### Phase 32 – CSV-Import der Statistik (10. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 22:01 | b466356 | CSV-Import der Statistik | claude/project-thread-1ftvkv | 11, +349 / −15 |
+| 22:03 | cc2f95a | Doku: Hash b466356 nachgetragen | claude/project-thread-1ftvkv | 1, +4 / −3 |
+
+- Warum: Die Statistik liess sich als CSV exportieren, aber nicht wieder einlesen – ein
+  Backup konnte man nicht wiederherstellen und Daten nicht auf ein Gerät ohne Konto
+  übertragen. Aufgabe 10 aus `TODO.md`.
+  - **Knopf „CSV importieren“** (`#importBtn`) neben dem Export, öffnet die Dateiauswahl;
+    Dateien über 5 MB werden abgelehnt.
+  - **Parser `parseStatsCsv`:** Semikolon oder Komma als Trenner, BOM, Anführungszeichen,
+    Excel-Schutz (vorangestelltes `'`) wird rückgängig gemacht, Zahlen mit Komma oder Punkt,
+    Datum als ISO, `dd.mm.yyyy` oder `dd/mm/yyyy`. Kopfzeile und Art (Fokus/Pause …) werden
+    in allen 5 Sprachen erkannt; „Ohne Fach“ in jeder Sprache wird zu `NO_SUBJECT`.
+  - **`planImport`:** überspringt Duplikate (gleiche Art, Tag, Minute und Dauer – auch
+    innerhalb der Datei) und vergibt eindeutige `ts`, weil der Cloud-Merge über `ts` läuft.
+  - **Vorschau-Dialog `#importModal`** zeigt vor dem Speichern, wie viele Einträge neu,
+    doppelt und ungültig sind; barrierefrei wie die übrigen Dialoge. Nach dem Bestätigen:
+    speichern, Cloud-Sync, Statistik neu zeichnen, Screenreader-Ansage und ggf. neu
+    freigeschaltete Abzeichen.
+  - 10 neue Texte in allen 5 Sprachen (`js/i18n.js`).
+  - Smoke-Test (`tools/smoke-test.js`, `tools/smoke-preload.js`) prüft den Import.
+  - `CACHE_NAME` auf `fokus-cache-v56`; `?v=` erhöht (`i18n.js` 22 auf allen 3 Seiten,
+    `pomodoro.js` 50).
+  - Test: `npm test` (Build + Electron-Smoke-Test) – grün, Prüfer Runde 1 bestanden.
+- Gepusht nach `origin/claude/project-thread-1ftvkv` (nicht `main`).
+
+### Phase 33 – Aufgaben 4 bis 10 nach `main` (10./11. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 22:05 | c7a1358 | Merge pull request #1 (Setup + Aufgaben 1–3) | main | Merge |
+| 06:50 | 3dc2031 | Merge `origin/main` in den Arbeits-Branch | claude/project-thread-vr7ci8 | Merge, keine Inhaltsänderung |
+| 06:55 | (dieser Commit) | Doku: Merge nach main festgehalten | claude/project-thread-vr7ci8 | 1 |
+
+- Warum: Pull Request #1 hatte nur Setup und Aufgaben 1–3 nach `main` gebracht. Die
+  Aufgaben 4–10 (Barrierefreiheit, Dunkelmodus, Auto-Start, Hintergrundgeräusche,
+  Wochenziel/Abzeichen, Einführung, CSV-Import) lagen noch auf
+  `claude/project-thread-1ftvkv`. Namir: „mach du das alles“ – PR öffnen und mergen.
+  - `origin/main` in den Branch gemergt (konfliktfrei, nur der Merge-Commit von PR #1 fehlte).
+  - Test: `npm test` (Build + Electron-Smoke-Test) – grün.
+- Gepusht nach `origin/claude/project-thread-vr7ci8`, per Pull Request nach `main` gemergt.
+
 ---
 
 ## 4. Zahlen
 
 | | |
 | --- | --- |
-| Zeitraum | 6. Oktober – 10. Dezember 2026 |
-| Commits | 129 (davon 2 Merges) |
-| Aktive Tage | 16 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10. Dez.) |
+| Zeitraum | 6. Oktober – 11. Dezember 2026 |
+| Commits | 140 (davon 4 Merges) |
+| Aktive Tage | 17 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10., 11. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
 
@@ -1176,6 +1419,39 @@ aufräumen, vorzeigbar machen, ausbauen).
   ganze Ablauf (Prüfen, Download, Dialog, Installation beim Beenden) ist auf
   Windows noch nicht getestet. Das Repo muss öffentlich bleiben, sonst finden die
   Apps die Releases nicht. Die portable `.exe` bekommt keine Updates.
+- Barrierefreiheit: Mit echten Screenreadern (NVDA unter Windows, VoiceOver auf
+  iPhone/Mac) hat Namir noch nicht geprüft – Ansagen, Dialoge und Uhr-Reiter
+  einmal durchgehen. Die Feldgrösse im Modus „Layout bearbeiten“ lässt sich nur mit
+  der Maus ändern, nicht per Tastatur.
+- Dunkelmodus (Phase 27): Auf einem echten iPhone prüfen, ob die Statusleiste bei
+  erzwungenem „Hell“ lesbar ist (Xcode, Namir). Die Fensterfarbe der Windows-App beim Start
+  folgt dem System, nicht der gespeicherten Wahl – `electron/main.js` kennt sie beim
+  Start nicht (kurzes Aufblitzen in der falschen Farbe möglich). Hintergrundfarbe in `manifest` und
+  Capacitor-Konfiguration bleibt dunkel (Splash/Startbildschirm). Die
+  Zitat-Übersetzungszeile auf der Startseite liegt unter 4.5:1 Kontrast (war schon
+  vorher so).
+- Auto-Start (Phase 28), iOS: Im Hintergrund schläft JavaScript – die automatisch
+  gestartete Phase wird erst beim Zurückkehren in die App sichtbar, und ihr Ende wird
+  nicht nativ gemeldet (Live Activity/Mitteilung), solange die App schläft. Dafür müsste
+  das native Plugin die Folgephase selbst planen.
+- Hintergrundgeräusche (Phase 29): Auf iOS verstummt das Geräusch, sobald die App im
+  Hintergrund ist oder das Gerät gesperrt wird (kein nativer Audio-Background-Mode).
+  Die Klangbalance (Lautstärke der vier Klänge zueinander, Charakter von Regen/Café)
+  sollte Namir einmal gegenhören.
+- Wochenziel/Abzeichen (Phase 30): Das Abzeichen „Wochenziel erreicht“ wird gegen das
+  *aktuelle* Wochenziel geprüft – Senken kann es nachträglich freischalten, Erhöhen wieder
+  sperren. Eine Änderung der Einstellungen auf einem anderen Gerät ist erst nach dem
+  Neuladen sichtbar.
+- Einführung (Phase 31): Bestehende Nutzer sehen sie nach dem Update einmal pro Gerät
+  (`pomo_onboarded` ist gerätelokal). Esc im Modus „Layout bearbeiten“ schliesst den Dialog
+  und beendet zugleich den Layout-Modus (wie schon bei „Menü anpassen“). Schritt 3 erwähnt
+  „Anmelden“ – der Knopf ist nur bei konfigurierter Cloud sichtbar (derzeit der Fall).
+  Mit echtem Screenreader noch nicht durchgegangen.
+- CSV-Import (Phase 32): Ein Fach, das mit `'` und danach `=`, `+`, `-` oder `@` beginnt,
+  verliert beim Import das `'` (wird für Excel-Schutz gehalten). Ein Fach, das genau
+  „No subject“, „Sans matière“ o. ä. heisst, wird zu „Ohne Fach“. Zwei echte, gleiche
+  Einträge in derselben Minute zählen als Duplikat. Die Dateiauswahl auf einem echten
+  iPhone (iOS-App und Web-App) ist noch nicht getestet.
 - Branches: Am 9. November aufgeräumt (siehe Phase 16). Übrig sind `main`,
   der Arbeitsbranch `claude/app-website-next-steps-…` sowie lokal
   `hallmark-coral`/`hallmark-test` – deren Ordner (`Podomoro-Timer-coral`,

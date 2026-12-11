@@ -1,4 +1,4 @@
-const CACHE_NAME = "fokus-cache-v49";
+const CACHE_NAME = "fokus-cache-v56";
 
 const ASSETS = [
   "./",
@@ -44,6 +44,7 @@ const ASSETS = [
   "./img/stats.svg",
   "./img/stopwatch.svg",
   "./img/streak.svg",
+  "./img/theme.svg",
   "./img/timer.svg",
   "./img/todo.svg",
   "./img/user.svg",

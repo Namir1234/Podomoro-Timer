@@ -25,3 +25,20 @@
   --shadow-card: var(--edge-stock), var(--cast-stock);
   --tracking-display: -0.02em; --display-weight: 600;
 }
+
+/* Coral, helle Variante (Darstellung "Hell", js/design-boot.js setzt <html data-theme>): helles Papier,
+   dunkle warme Tinte, Koralle abgedunkelt. Kontraste nachgerechnet: Schrift >= 4.5:1 auf allen Flächen. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-paper: oklch(97% 0.008 70); --color-paper-2: oklch(94.5% 0.009 65); --color-paper-3: oklch(92% 0.01 60);
+  --color-stock: oklch(99.2% 0.004 80);
+  --color-ink: oklch(24% 0.012 50); --color-ink-2: oklch(38% 0.012 50); --color-muted: oklch(50% 0.014 55);
+  --color-rule: oklch(88% 0.01 60); --color-rule-2: oklch(82% 0.012 60);
+  --color-accent: oklch(52% 0.15 32); --color-accent-2: oklch(47% 0.15 32); --color-accent-ink: oklch(99% 0.004 80); --color-focus: oklch(52% 0.15 32);
+  --color-warn: oklch(49% 0.11 70); --color-error: oklch(52% 0.17 27); --color-success: oklch(48% 0.12 150);
+  --shade: 25% 0.02 50; --lit: 100% 0.005 80;
+  --edge-stock: inset 0 1px 0 oklch(var(--lit) / 0.7), 0 0 0 0.5px oklch(var(--shade) / 0.22);
+  --cast-stock: 6px 5px 12px -6px oklch(var(--shade) / 0.25); --cast-stock-lift: 12px 10px 20px -8px oklch(var(--shade) / 0.25);
+  --press-groove: inset 1px 1.5px 3px oklch(var(--shade) / 0.18), inset -1px -1px 0 oklch(var(--lit) / 0.6);
+  --shadow-card: var(--edge-stock), var(--cast-stock);
+}

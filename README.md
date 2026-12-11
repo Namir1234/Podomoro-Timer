@@ -38,8 +38,9 @@ ueber Supabase zwischen Geraeten ab. Derselbe Code laeuft als **Webseite**, als 
 <br>
 
 - Pomodoro mit Fokus, kurzer und langer Pause; dazu beliebig viele eigene Timer und Stoppuhren
-- Tagesziel, Streak, Ueberzeit („mehr gearbeitet“ / „Pause ueberzogen“)
-- Statistik pro Tag, Woche und Fach, Verlauf ueber 7 Tage, 12 Wochen oder 12 Monate, Export als CSV
+- Tagesziel, Wochenziel, Streak, Ueberzeit („mehr gearbeitet“ / „Pause ueberzogen“)
+- 9 Abzeichen (Erfolge) in der Statistik, z. B. erste Session, 100 Pomodoros, 7-Tage-Streak
+- Statistik pro Tag, Woche und Fach, Verlauf ueber 7 Tage, 12 Wochen oder 12 Monate, Export und Import als CSV (Backup wiederherstellen)
 - To-dos mit Faelligkeitsdatum; ▶ startet den Timer mit dem To-do als Fach und zeigt die investierte Zeit
 - Felder frei verschieben und in der Groesse aendern, Nur-Timer-Ansicht
 - Tastenkuerzel: <kbd>Leertaste</kbd> Start/Pause, <kbd>R</kbd> Reset, <kbd>N</kbd> Skip, <kbd>F</kbd> Nur Timer
@@ -47,7 +48,11 @@ ueber Supabase zwischen Geraeten ab. Derselbe Code laeuft als **Webseite**, als 
 - Konto direkt in der App loeschen (samt Cloud-Daten; lokale Daten auf Wunsch behalten)
 - Datenschutzerklaerung und Impressum als eigene Seite (`pages/datenschutz.html`, 5 Sprachen),
   online unter https://namir1234.github.io/Podomoro-Timer/pages/datenschutz.html
+- Barrierefrei: ganz per Tastatur bedienbar, sichtbarer Fokus, Screenreader-Ansagen, guter Kontrast
 - Deutsch, Englisch, Franzoesisch, Italienisch, Ungarisch; zwei Designs (Coral, Original)
+- Darstellung Hell, Dunkel oder wie das System, fuer beide Designs (pro Geraet gespeichert)
+- Hintergrundgeraeusche in der Fokuszeit (Regen, Cafe, weisses Rauschen, Ticken) mit Lautstaerke, selbst erzeugt ohne Audiodateien
+- Kurze Einfuehrung beim ersten Start (3 Schritte, ueberspringbar, jederzeit erneut ueber „Einfuehrung“ in der Seitenleiste)
 
 </details>
 
