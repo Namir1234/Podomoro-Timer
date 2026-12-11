@@ -4,7 +4,7 @@ Stand: 11. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Ti
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (144 Commits,
+Die Chronik weiter unten ist aus der Git-Historie erstellt (152 Commits,
 6. Oktober bis 11. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
@@ -1357,7 +1357,8 @@ aufräumen, vorzeigbar machen, ausbauen).
 | Zeit | Hash | Commit | Branch | Umfang |
 | --- | --- | --- | --- | --- |
 | 07:08 | 6decea0 | Felder anpassen oben entfernt, Texte entschlackt | claude/project-thread-bv7pqe | 7, +121 / −172 |
-| 07:12 | (dieser Commit) | Doku: Phase 34 | claude/project-thread-bv7pqe | 1 |
+| 07:12 | 59243fe | Doku: Phase 34 | claude/project-thread-bv7pqe | 1, +37 / −4 |
+| 07:11 | 2025722 | Merge pull request #5 | main | Merge |
 
 - Warum: Namir wollte „Felder anpassen“ nur noch im Seitenmenü und fand die vielen
   kleinen Erklärtexte typisch für KI-generierte Apps. Recherche zu „AI Slop“ (u. a.
@@ -1382,7 +1383,51 @@ aufräumen, vorzeigbar machen, ausbauen).
   - `CACHE_NAME` auf `fokus-cache-v57`.
   - Test: `npm test` (Build + Electron-Smoke-Test) grün; Layout-Modus über das
     Seitenmenü per Playwright geprüft.
-- Gepusht nach `origin/claude/project-thread-bv7pqe`, Pull Request nach `main` offen.
+- Gepusht nach `origin/claude/project-thread-bv7pqe`, per Pull Request #5 nach `main` gemergt.
+
+### Phase 35 – Schrift und Oberfläche grösser (11. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 07:23 | d028d06 | Schrift und Oberflaeche groesser, Statistik nicht mehr verkleinert | claude/project-thread-bmwluw | 9, +39 / −26 |
+| 07:23 | ea3b1cf | Doku: Phase 35 | claude/project-thread-bmwluw | 1, +34 / −4 |
+| 07:29 | f65cbc6 | Scrollen statt abschneiden, Diagramm am Handy, Fach-Spalte fix | claude/project-thread-bmwluw | 4, +23 / −17 |
+| 07:31 | 74131d3 | Doku: Phase 35 nachgefuehrt | claude/project-thread-bmwluw | 1, +12 / −4 |
+| 07:33 | fe95381 | Fach-Spalte schrumpft in schmalen Feldern | claude/project-thread-bmwluw | 5, +11 / −8 |
+| 07:35 | cb648e7 | Doku: Hashes nachgetragen | claude/project-thread-bmwluw | 1, +5 / −4 |
+| 08:05 | (dieser Commit) | Doppelte Handy-Regel fuer Modus-Knoepfe entfernt | claude/project-thread-bmwluw | 4 |
+
+- Warum: Namir fand die Windows-App viel zu klein (Statistik-Seite mit winziger Schrift).
+  Ursache: Die Statistik wurde wie die Timer-Seite auf einen Bildschirm eingepasst und
+  dafür per CSS `zoom` bis auf 45 % verkleinert (`FREE_FIT_MIN`). Dazu kamen kleine
+  Grundgrössen (Kleintext 12px, Beschriftungen 14px, Diagramm-Beschriftung 10px) und
+  eine Feld-Verkleinerung bis 50 % (`CARD_ZOOM_MIN`).
+  - Statistik wird nicht mehr verkleinert, sondern scrollt. Timer-Seite höchstens auf 0,8
+    (`FREE_FIT_MIN` je Raster). Felder schrumpfen höchstens auf 0,85, nur das Timer-Feld
+    mit fester Grösse auf 0,65 (`CARD_ZOOM_MIN_TIMER`).
+  - `tokens.css`: Kleintext 13px, Beschriftungen 15px, Überschriften etwas grösser. Gilt
+    für beide Designs. Feste Kleinwerte (Diagramm `.62rem`, Seiten-Plakette, To-do-Fokus,
+    Sprachmenü) auf die Tokens umgestellt.
+  - Nebenbei: „Nach Fach“ bricht die Minuten nicht mehr um; Modus-Knöpfe auf schmalen
+    Handys etwas schmaler; im Design Original überdeckten sich die Statistik-Felder, weil
+    das Raster nicht neu gemessen wurde, wenn beim Seitenwechsel Schriftschnitte
+    nachgeladen wurden (`freeRender` misst jetzt nach `document.fonts.ready` erneut).
+  - Geprüft per Screenshots in beiden Designs: Timer, Timer/Stoppuhr, To-do, Statistik,
+    Zitate, Seitenmenü, Sprach- und Darstellungsmenü, Menü anpassen, Einführung, Felder
+    anordnen, Konto, Handy-Ansicht.
+  - `CACHE_NAME` auf `fokus-cache-v58`.
+  - Test: `npm test` (Build + Electron-Smoke-Test) grün.
+  - Nach dem Review (f65cbc6): Timer- und Statistik-Seite hatten am Desktop `overflow: hidden`,
+    passte etwas nicht, wurde es abgeschnitten. `main` scrollt jetzt (`overflow: hidden auto`),
+    `#timer.active` schneidet nicht mehr ab. Dichtes Diagramm (12 Wochen/Monate) auf Handys
+    unter 480px mit 11px-Beschriftung und `min-width: 0`, damit es nicht breiter als das Feld
+    wird. Minuten-Spalte bei „Nach Fach“ wieder feste Breite (5em), damit alle Balken gleich
+    enden. `CACHE_NAME` auf `fokus-cache-v59`.
+  - Danach: Fachname schrumpft in sehr schmalen Statistik-Feldern (`flex: 0 1 8.5em`, Rest
+    mit „…“), damit die Zeile nicht übers Feld hinausragt. `CACHE_NAME` auf `fokus-cache-v60`.
+  - Die 480px-Regel für die Modus-Knöpfe wiederholte nur die 720px-Regel und ist entfernt
+    (die Knöpfe passen bei 390px Breite auch so ins Feld). `CACHE_NAME` auf `fokus-cache-v61`.
+- Gepusht nach `origin/claude/project-thread-bmwluw`, Pull Request #6 nach `main` offen.
 
 ---
 
@@ -1391,7 +1436,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | | |
 | --- | --- |
 | Zeitraum | 6. Oktober – 11. Dezember 2026 |
-| Commits | 144 (davon 5 Merges) |
+| Commits | 152 (davon 6 Merges) |
 | Aktive Tage | 17 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10., 11. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |

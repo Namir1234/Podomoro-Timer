@@ -93,7 +93,7 @@ body:has(#timer.active) main,
 body.page-timer main {
   height: 100vh;
   max-height: 100vh;
-  overflow: hidden !important;
+  overflow: hidden auto !important;   /* passt es auch verkleinert nicht, wird gescrollt statt abgeschnitten */
   padding: var(--space-md) var(--space-lg);
   display: flex;
   flex-direction: column;
@@ -105,7 +105,7 @@ body.page-timer main {
   width: 100%;
   flex: 1;
   min-height: 0;
-  overflow: hidden;
+  overflow: visible;
 }
 #timer.active .page-topbar {
   width: 100%;
@@ -119,11 +119,11 @@ body.page-timer main {
   position: relative;
 }
 
-/* Statistik: wie die Timer-Seite immer genau einen Bildschirm hoch – im Fenster und maximiert gleich.
-   Die untersten Felder reichen bis zum unteren Rand (Höhen setzt pomodoro.js). */
+/* Statistik: im Fenster und maximiert gleich aufgebaut, die untersten Felder reichen bis zum unteren
+   Rand (Höhen setzt pomodoro.js). Passt nicht alles auf einen Bildschirm, wird gescrollt statt verkleinert. */
 @media (min-width: 721px) {
   body.page-stats { height: 100vh; overflow: hidden !important; }
-  body.page-stats main { height: 100vh; overflow: hidden !important; padding: var(--space-md) var(--space-lg); display: flex; flex-direction: column; }
+  body.page-stats main { height: 100vh; overflow: hidden auto !important; padding: var(--space-md) var(--space-lg); display: flex; flex-direction: column; }
   #stats.active { display: flex; flex-direction: column; flex: 1; min-height: 0; }
   #stats.active .free-canvas { width: 100%; flex: 1; min-height: 0; }
 }
@@ -349,10 +349,10 @@ input::placeholder { color: var(--muted); }
 .bar-day { font-size: var(--text-xs); color: var(--muted); margin-top: var(--space-xs); }
 
 .subject-line { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm); font-size: var(--text-sm); }
-.subject-line .name { width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.subject-line .name { flex: 0 1 8.5em; min-width: 3em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .subject-line .track { flex: 1; height: 8px; background: var(--inset); border: var(--rule-hair) solid var(--border); overflow: hidden; }
 .subject-line .fill { height: 100%; background: var(--accent); }
-.subject-line .mins { width: 60px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.subject-line .mins { width: 5em; flex-shrink: 0; white-space: nowrap; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 .history li { list-style: none; display: flex; justify-content: space-between; padding: var(--space-xs) 0; border-bottom: var(--rule-hair) solid var(--border); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
 .history li span:last-child { color: var(--muted); }
@@ -975,7 +975,7 @@ body.layout-edit .free-screen.show { display: block; }
   border-radius: 6px;
   background: var(--bg);
   color: var(--accent);
-  font-size: var(--text-xs, .75rem);
+  font-size: var(--text-xs, .8125rem);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -1177,10 +1177,13 @@ body.zen .subject-row { width: min(100%, 420px); }
 .modes.chart-range { margin: 0 0 var(--space-sm); }
 .modes.chart-range button { padding: var(--space-2xs) var(--space-sm); font-size: var(--text-xs); }
 .chart.dense { gap: 3px; }
-.chart.dense .bar-val, .chart.dense .bar-day { font-size: .62rem; white-space: nowrap; }
+.chart.dense .bar-col { min-width: 0; }
+.chart.dense .bar-val, .chart.dense .bar-day { font-size: var(--text-xs); white-space: nowrap; }
+/* Schmale Handys: 12 Spalten brauchen etwas kleinere Beschriftung, sonst wird das Diagramm breiter als das Feld */
+@media (max-width: 480px) { .chart.dense .bar-val, .chart.dense .bar-day { font-size: .6875rem; } }
 .link-row { display: flex; flex-wrap: wrap; gap: var(--space-md); }
 .todo-time { color: var(--accent); border-color: var(--accent); }
-.todo-focus { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: .8rem; padding: var(--space-2xs) var(--space-xs); line-height: 1; transition: color var(--dur-micro) var(--ease-out); }
+.todo-focus { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: var(--text-sm); padding: var(--space-2xs) var(--space-xs); line-height: 1; transition: color var(--dur-micro) var(--ease-out); }
 .todo-focus:hover { color: var(--accent); }
 
 /* Handy: Uhr-Umschalter in eine eigene Zeile, sonst ueberlappt "Stoppuhr" die Symbol-Knoepfe */
@@ -1191,3 +1194,4 @@ body.zen .subject-row { width: min(100%, 420px); }
   .page-topbar-info .ttabs { width: 100%; }
   .page-topbar-info .ttabs button { flex: 1; }
 }
+

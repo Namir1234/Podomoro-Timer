@@ -3125,7 +3125,9 @@ function freeUpdateHeight(box) {
 // unteren Rand, die untersten Felder reichen immer bis dorthin (nur Anzeige, gespeichert bleibt die
 // eigene Höhe). Reicht das nicht, wird das ganze Raster verkleinert (CSS zoom) – bei mehr Platz wieder grösser.
 const FREE_FIT_BOXES = new Set(["timerCanvas", "statsCanvas"]);
-const FREE_FIT_MIN = 0.45;
+// Kleinster Massstab beim Einpassen. Darunter wird die Schrift zu klein: dann lieber scrollen.
+// Statistik wird nie verkleinert (viel Text, Scrollen ist dort normal), die Timer-Seite höchstens auf 0,8.
+const FREE_FIT_MIN = { timerCanvas: 0.8, statsCanvas: 1 };
 
 // Platz vom Raster bis zum unteren Bildschirmrand in Bildschirm-Pixeln – so wie ohne Bearbeiten
 // und ohne Scrollen (beim Bearbeiten sind Nicht-Timer-Seiten auf 0,8 verkleinert, das wird herausgerechnet)
@@ -3154,8 +3156,8 @@ function freeFitToScreen(box) {
   const fits = () => bottom() * freeOwnZoom(box) <= freeScreenRoom(box) + 1;   // in Bildschirm-Pixeln
   let own = 1;
   if (!fits()) {
-    let lo = FREE_FIT_MIN, hi = 1;
-    for (let i = 0; i < 10; i++) {
+    let lo = FREE_FIT_MIN[box.id] ?? 1, hi = 1;
+    for (let i = 0; i < 10 && lo < hi; i++) {
       const mid = (lo + hi) / 2;
       box.style.zoom = mid;
       if (fits()) lo = mid; else hi = mid;
@@ -3223,7 +3225,9 @@ function freeRender(box) {
     const hasAny = cards.some(c => freeValid(cfg[c.dataset.card]));
     if (!hasAny) {
       if (freeStackedMQ.matches) return;        // erst messen, wenn genug Platz für das Raster da ist
-      if (document.fonts && document.fonts.status !== "loaded") return; // fonts.ready rendert später erneut
+      // Schrift lädt noch (auch nachgeladene Schnitte beim Seitenwechsel): danach erneut messen,
+      // sonst bleibt das Raster ungeordnet und Felder überdecken sich
+      if (document.fonts && document.fonts.status !== "loaded") { document.fonts.ready.then(() => freeSchedule(box, true)); return; }
       freeMeasureDefaults(box);
     } else {
       freePlaceMissing(box);
@@ -3875,7 +3879,9 @@ freeStackedMQ.addEventListener?.("change", freeRenderAll);
    grösser nur gedämpft (1,5× so breit = ca. 1,2×) und höchstens bis CARD_ZOOM_MAX.
    Bei fester Feldhöhe wird nur so weit vergrössert, wie der Inhalt noch hineinpasst.
    ============================================================ */
-const CARD_ZOOM_MIN = 0.5, CARD_ZOOM_MAX = 1.3;   // kleinster / grösster Massstab
+// Kleiner als 0,85 wird Text schwer lesbar – schmale Felder brechen dann lieber um.
+// Nur das Timer-Feld mit fester Grösse darf weiter schrumpfen (Ring und Ziffern skalieren mit).
+const CARD_ZOOM_MIN = 0.85, CARD_ZOOM_MAX = 1.3, CARD_ZOOM_MIN_TIMER = 0.65;   // kleinster / grösster Massstab
 const FREE_DEFAULTS = freeGetInitialPositions();
 
 // Breite des Feldes geteilt durch seine Standardbreite
@@ -3910,7 +3916,7 @@ function applyCardZoom(card) {
   if (card.classList.contains("sized") && card.parentElement?.id === "timerCanvas") {
     // Timer-Seite mit fester Feldgrösse: Inhalt füllt das Feld aus –
     // grösster Massstab, bei dem in Höhe und Breite noch alles hineinpasst
-    let lo = CARD_ZOOM_MIN, hi = CARD_ZOOM_MAX;
+    let lo = CARD_ZOOM_MIN_TIMER, hi = CARD_ZOOM_MAX;
     setCardZoom(card, lo);
     if (cardFits(card)) {
       for (let i = 0; i < 8; i++) {
