@@ -10,6 +10,7 @@
     "start": "npm run build && electron .",
     "dist:win": "npm run build && electron-builder --win --publish never",
     "release:win": "npm run build && electron-builder --win --publish always",
+    "dist:store": "node tools/check-store.js && npm run build && electron-builder --win appx --x64 --publish never",
     "ios:sync": "npm run build && cap sync ios",
     "ios:open": "cap open ios",
     "test": "npm run build && electron tools/smoke-test.js",
@@ -35,7 +36,8 @@
       "img/icons/**"
     ],
     "directories": {
-      "output": "release"
+      "output": "release",
+      "buildResources": "build"
     },
     "publish": [
       {
@@ -60,6 +62,23 @@
     },
     "portable": {
       "artifactName": "${productName}-${version}-portable.${ext}"
+    },
+    "appx": {
+      "identityName": "NamirAlGorani.FokusPomodoro",
+      "publisher": "CN=A27D7C4D-2391-4DB1-9E56-CB8E48CFC21F",
+      "publisherDisplayName": "Namir Al Gorani",
+      "applicationId": "Fokus",
+      "displayName": "Fokus Pomodoro",
+      "backgroundColor": "#1b2119",
+      "showNameOnTiles": true,
+      "languages": [
+        "de-DE",
+        "en-US",
+        "fr-FR",
+        "it-IT",
+        "hu-HU"
+      ],
+      "artifactName": "${productName}-Store-${version}.${ext}"
     }
   },
   "allowScripts": {
