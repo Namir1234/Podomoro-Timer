@@ -1,11 +1,11 @@
 # Projektdokumentation – Fokus Pomodoro-Timer
 
-Stand: 11. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Timer · Branch `main`
+Stand: 23. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Timer · Branch `main`
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (156 Commits,
-6. Oktober bis 11. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
+Die Chronik weiter unten ist aus der Git-Historie erstellt (157 Commits,
+6. Oktober bis 23. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
 
@@ -1437,7 +1437,8 @@ aufräumen, vorzeigbar machen, ausbauen).
 | --- | --- | --- | --- | --- |
 | 19:02 | ac413ac | Store-Paket fuer den Microsoft Store (AppX) | claude/project-thread-gjyn99 | 31, +155 / −16 |
 | 19:31 | 3d33803 | Store-Identitaet aus dem Partner Center eingetragen | claude/project-thread-gjyn99 | 2, +13 / −10 |
-| 19:47 | (dieser Commit) | README: Hinweis zu makeappx beim Store-Build | claude/project-thread-gjyn99 | 2, +12 / −4 |
+| 19:47 | 82cb329 | README: Hinweis zu makeappx beim Store-Build | claude/project-thread-gjyn99 | 2, +12 / −4 |
+| 23.12. 20:35 | (dieser Commit) | Datenschutz und Impressum mit echten Angaben | claude/project-thread-gjyn99 | 3, +33 / −28 |
 
 - Warum: Namir will die Windows-App kostenlos im Microsoft Store anbieten. Als
   MSIX/AppX-Paket signiert und hostet der Store die App gratis, ein eigenes
@@ -1465,6 +1466,12 @@ aufräumen, vorzeigbar machen, ausbauen).
     Manifest geprüft). Das von electron-builder geladene `makeappx` startete dort nicht
     (Side-by-Side-Fehler); mit `ELECTRON_BUILDER_WINDOWS_KITS_PATH` auf das installierte
     Windows SDK 10.0.26100 ging es. Hinweis in der README.
+  - Im Partner Center (11.12.) ausgefüllt: Preise (kostenlos), Eigenschaften (Produktivität,
+    Datenschutz-URL), Altersfreigabe (USK 0 / PEGI 3), Paket hochgeladen (`runFullTrust`
+    begründet), Store-Einträge in DE/EN/FR/IT/HU mit Screenshot. Noch nicht eingereicht.
+  - 23.12.: `pages/datenschutz.html` mit echten Angaben in allen fünf Sprachen (Name,
+    Adresse in Bülach, Kontakt-E-Mail, Supabase-Region Nordeuropa/Stockholm `eu-north-1`).
+    `CACHE_NAME` auf `fokus-cache-v62`.
 
 ---
 
@@ -1472,9 +1479,9 @@ aufräumen, vorzeigbar machen, ausbauen).
 
 | | |
 | --- | --- |
-| Zeitraum | 6. Oktober – 11. Dezember 2026 |
-| Commits | 156 (davon 7 Merges) |
-| Aktive Tage | 17 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10., 11. Dez.) |
+| Zeitraum | 6. Oktober – 23. Dezember 2026 |
+| Commits | 157 (davon 7 Merges) |
+| Aktive Tage | 18 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10., 11., 23. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
 
@@ -1495,9 +1502,8 @@ aufräumen, vorzeigbar machen, ausbauen).
   einem Testkonto prüfen (Konto weg in Authentication → Users, keine Zeilen mehr in
   `user_data`). Andere angemeldete Geräte behalten ihr Token bis zum Ablauf (~1 h);
   deren Uploads scheitern danach.
-- Datenschutz/Impressum (`pages/datenschutz.html`): Platzhalter `[BITTE AUSFUELLEN]`
-  ausfüllen – Name, Adresse, Kontakt-E-Mail und die Supabase-Serverregion (steht im
-  Supabase-Dashboard). Der Text ist eine Vorlage und ersetzt keine Rechtsberatung;
+- Datenschutz/Impressum (`pages/datenschutz.html`): Angaben seit 23.12. ausgefüllt
+  (auf Branch `claude/project-thread-gjyn99`, online erst nach dem Merge). Der Text ist eine Vorlage und ersetzt keine Rechtsberatung;
   die Übersetzungen (EN, FR, IT, HU) sind ungeprüft.
 - App Store Connect: Datenschutz-URL
   https://namir1234.github.io/Podomoro-Timer/pages/datenschutz.html eintragen und die
