@@ -4,7 +4,7 @@ Stand: 25. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Ti
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (160 Commits,
+Die Chronik weiter unten ist aus der Git-Historie erstellt (163 Commits,
 6. Oktober bis 25. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
@@ -1478,7 +1478,8 @@ aufräumen, vorzeigbar machen, ausbauen).
 | Zeit | Hash | Commit | Branch | Umfang |
 | --- | --- | --- | --- | --- |
 | 12:59 | 75d067e | Menue mit den Zitaten entfernt | claude/project-thread-qoul5f | 15, +55 / −488 |
-| 19:36 | (dieser Commit) | Zitat-Karte auf der Timer-Seite entfernt | claude/project-thread-qoul5f | 9, +16 / −155 |
+| 19:36 | edfcddf | Zitat-Karte auf der Timer-Seite entfernt | claude/project-thread-qoul5f | 9, +16 / −155 |
+| 19:39 | (dieser Commit) | main eingefuehrt (Pull Request #9) | claude/project-thread-qoul5f | Merge |
 
 - Warum: Namir will das Menü mit den Zitaten nicht mehr in der App.
   - Menüpunkt „Zitate“ und die ganze Seite dahinter entfernt (Allgemein, Mönche,
@@ -1495,7 +1496,28 @@ aufräumen, vorzeigbar machen, ausbauen).
     Screenshots neu erzeugt. `CACHE_NAME` auf `fokus-cache-v63`.
   - Test: Build + Electron-Smoke-Test grün (3 Menüpunkte), altes Menü mit „Zitate“ in beiden
     Designs geprüft.
+  - Beim Einführen von `main` die `?v=`-Nummern der geänderten Dateien und `CACHE_NAME`
+    (`fokus-cache-v66`) hochgezählt.
   - Gepusht nach `origin/claude/project-thread-qoul5f`.
+
+### Phase 38 – Impressum im Seitenmenü nicht mehr abgeschnitten (25. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 13:02 | ff7db00 | Impressum im Menue nicht mehr abgeschnitten | claude/project-thread-xuy7r5 | 5, +43 / −21 |
+| 19:37 | 2602260 | Merge pull request #9 | main | Merge |
+
+- Warum: „Datenschutz & Impressum“ war seit der grösseren Schrift (Phase 35) breiter als
+  das Seitenmenü und wurde rechts abgeschnitten.
+  - Beide Designs: Das aufgeklappte Menü ist jetzt so breit wie sein längster Eintrag
+    (`max-content` statt fest 230/232 px), in jeder Sprache. Zugeklappt bleiben es 76 px.
+  - Handy: höchstens 82 % der Bildschirmbreite, zu lange Einträge brechen um.
+  - In niedrigen Fenstern (unter ca. 690 px) war der Eintrag unten gar nicht erreichbar.
+    Das Menü lässt sich jetzt scrollen.
+  - `CACHE_NAME` auf `fokus-cache-v64` (v63 nutzt Pull Request #8).
+  - Test: Build + Electron-Smoke-Test grün; Menü in beiden Designs, fünf Sprachen und vier
+    Fenstergrössen nachgemessen.
+  - Gepusht nach `origin/claude/project-thread-xuy7r5`.
 
 ---
 
@@ -1504,7 +1526,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | | |
 | --- | --- |
 | Zeitraum | 6. Oktober – 25. Dezember 2026 |
-| Commits | 160 (davon 8 Merges) |
+| Commits | 163 (davon 10 Merges) |
 | Aktive Tage | 19 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10., 11., 23., 25. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
