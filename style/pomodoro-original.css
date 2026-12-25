@@ -60,7 +60,7 @@
 body {
   background: var(--bg); color: var(--text);
   font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  letter-spacing: -.025em; /* Inter etwas enger: laeuft dann so breit wie General Sans (Coral), Zeilen brechen gleich um */
+  letter-spacing: -.025em; /* Inter etwas enger: laeuft dann so breit wie Coral, Zeilen brechen gleich um */
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   min-height: 100vh; display: flex; align-items: flex-start;
   transition: background .4s;
@@ -1200,8 +1200,31 @@ body.zen .subject-row { width: min(100%, 420px); }
   .presets button { min-width: 0; padding: var(--space-xs) var(--space-2xs); white-space: nowrap; }
 }
 
-/* Fette Knopfbeschriftungen (Inter 600) etwas enger, damit sie so breit laufen wie bei Coral (General Sans 500) */
+/* Fette Knopfbeschriftungen (Inter 600) etwas enger, damit sie so breit laufen wie bei Coral (500) */
 .modes button, .ttabs button, .btn, .btn-topbar, .presets button { letter-spacing: -.03em; }
 /* Feinabstimmung pro Schriftgrösse und -stärke, gemessen mit tools/compare-designs.js */
 .stat .desc, .today-stats span { letter-spacing: 0; }
 
+
+/* ===== Einstellungen als eigene Seite (beide Designs) ===== */
+.settings-page.active { display: block; }
+.settings-wrap { max-width: 920px; padding: var(--space-md) 0 var(--space-2xl); }
+.settings-title { font-size: var(--text-2xl); margin-bottom: var(--space-lg); }
+.settings-group { display: grid; grid-template-columns: minmax(140px, 200px) minmax(0, 1fr); gap: var(--space-xs) var(--space-xl); margin-bottom: var(--space-xl); }
+.settings-group h3 { font-size: var(--text-md); font-weight: 600; padding-top: var(--space-sm); }
+.settings-body { max-width: 620px; border-bottom: var(--rule-hair) solid var(--border); }
+.settings-body > .toggle,
+.settings-body > .noise-row,
+.settings-body > .back { margin: 0; padding: var(--space-sm) 0; border-top: var(--rule-hair) solid var(--border); }
+.settings-body > .toggle .switch { order: 2; margin-left: auto; }
+.settings-body > .hint { margin: 0 0 var(--space-sm); }
+.settings-body > .presets { padding: var(--space-sm) 0 var(--space-sm); margin: 0; }
+.settings-body > .steppers { border-top: var(--rule-hair) solid var(--border); padding: var(--space-2xs) 0; }
+.settings-body > .back { width: 100%; border-radius: 0; color: var(--text); background: transparent; justify-content: space-between; }
+.settings-body > .back:hover { background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+.settings-page .icon { display: none; }
+.time-summary { text-align: center; font-size: var(--text-sm); color: var(--muted); margin-top: var(--space-sm); }
+@media (max-width: 720px) {
+  .settings-group { grid-template-columns: minmax(0, 1fr); }
+  .settings-group h3 { padding-top: 0; }
+}

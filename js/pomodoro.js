@@ -43,6 +43,8 @@ function calcStreak() {
 }
 // Dauer einer Phase ("focus", "short", "long") in Sekunden
 const phaseSec = m => settings[m] * 60 + settings[m + "Sec"];
+// Dauer einer Phase als Text, z.B. "25 Min." oder "1 Min. 30 Sek."
+const fmtDur = m => [settings[m] && t("dur.min", { n: settings[m] }), settings[m + "Sec"] && t("dur.sec", { n: settings[m + "Sec"] })].filter(Boolean).join(" ");
 // Sessions ohne Fach werden mit diesem Wert gespeichert und beim Anzeigen übersetzt
 const NO_SUBJECT = "Ohne Fach";
 const subjectName = s => s === NO_SUBJECT ? t("subject.none") : s;
@@ -54,12 +56,14 @@ function updatePageTimerState() {
   const isTimer = $("timer")?.classList.contains("active");
   document.body.classList.toggle("page-timer", !!isTimer);
   document.body.classList.toggle("page-stats", !!$("stats")?.classList.contains("active"));
+  document.body.classList.toggle("page-settings", !!$("settings")?.classList.contains("active"));
 }
 
 document.querySelectorAll("nav button").forEach(btn => {
   btn.onclick = () => {
     document.querySelectorAll("nav button").forEach(b => { b.classList.remove("active"); b.removeAttribute("aria-current"); });
     document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    $("settingsBtn").classList.remove("active"); $("settingsBtn").removeAttribute("aria-current");
     btn.classList.add("active");
     btn.setAttribute("aria-current", "page");
     $(btn.dataset.page).classList.add("active");
@@ -70,6 +74,18 @@ document.querySelectorAll("nav button").forEach(btn => {
 });
 updatePageTimerState();
 
+// Einstellungen: eigene Seite, erreichbar über das Seitenmenü und "Zeiten ändern" auf der Timer-Seite
+function showSettings() {
+  document.querySelectorAll("nav button").forEach(b => { b.classList.remove("active"); b.removeAttribute("aria-current"); });
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  $("settings").classList.add("active");
+  $("settingsBtn").classList.add("active");
+  $("settingsBtn").setAttribute("aria-current", "page");
+  updatePageTimerState();
+}
+$("settingsBtn").onclick = showSettings;
+$("timesEditBtn").onclick = () => { showSettings(); $("settingsTitle").setAttribute("tabindex", "-1"); $("settingsTitle").focus({ preventScroll: true }); };
+
 /* ============================================================
    ANALOGE ANZEIGE
    Zifferblatt statt Ziffern für Pomodoro, Timer und Stoppuhr (pro Gerät, "fokus_analog").
@@ -79,7 +95,8 @@ updatePageTimerState();
 const ANALOG_KEY = "fokus_analog";
 const AN_C = 130;                    // Mitte im viewBox 0 0 260 260 (wie der Ring)
 let analogOn = false;
-try { analogOn = localStorage.getItem(ANALOG_KEY) === "1"; } catch {}
+// Ohne gespeicherte Wahl startet die App mit dem Zifferblatt
+try { analogOn = localStorage.getItem(ANALOG_KEY) !== "0"; } catch {}
 
 function analogFace() {
   const pt = (r, deg) => [AN_C + r * Math.sin(deg * Math.PI / 180), AN_C - r * Math.cos(deg * Math.PI / 180)].map(n => n.toFixed(2));
@@ -288,6 +305,7 @@ function draw() {
   const doneDots = focusDone + (over && mode === "focus" ? 1 : 0);
   $("dots").innerHTML = Array.from({ length: settings.rounds }, (_, i) => `<div class="dot ${i < doneDots ? "done" : ""}"></div>`).join("");
   $("dots").setAttribute("aria-label", t("a11y.rounds", { n: Math.min(doneDots, settings.rounds), r: settings.rounds }));
+  $("timeSummary").textContent = t("settings.summary", { f: fmtDur("focus"), s: fmtDur("short"), l: fmtDur("long") });
   drawLock();
   syncNativeNotify();
 }
@@ -1931,6 +1949,9 @@ const GRID_COLS = 12;
 const MIN_SPAN = 3;
 let layout = load("pomo_layout", {});
 if (typeof layout !== "object" || Array.isArray(layout)) layout = {};
+// Die Einstellungen sind seit Variante B eine eigene Seite: eine alte Timer-Anordnung mit dem Feld
+// "Zeiten einstellen" hätte sonst eine Lücke, also gilt dort wieder die Standard-Anordnung
+if (layout.timerCanvas?.free?.["timer-settings"]) { delete layout.timerCanvas; save("pomo_layout", layout); }
 const layoutBoxes = [...document.querySelectorAll(".page")].filter(box => box.querySelector(":scope > .card"));
 
 function getBoxCards(box) {
@@ -2703,9 +2724,8 @@ const freeBoxes = [...document.querySelectorAll(".free-canvas")];
 
 function freeGetInitialPositions() {
   return {
-    "timer-clock": { x: 0, y: 0, w: 0.38, z: 1 },
-    "timer-settings": { x: 0.395, y: 0, w: 0.33, z: 2 },
-    "timer-today": { x: 0.74, y: 0, w: 0.26, z: 3 }
+    "timer-clock": { x: 0, y: 0, w: 0.62, z: 1 },
+    "timer-today": { x: 0.635, y: 0, w: 0.365, z: 3 }
   };
 }
 

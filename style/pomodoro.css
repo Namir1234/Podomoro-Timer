@@ -1,5 +1,5 @@
 /* Hallmark · shape: app screen · genre: modern-minimal · theme: Coral (by request, dark colourway: evening desk) · redesign: restyle
- * nav: kept (collapsing sidebar, drawer under 720px) · signature: the timer as a pressed card on a dark desk, Geist Mono figures, coral ring warming to red as the session ends · states: empty (todo), saved, error (account), edit, zen · coral: dark
+ * nav: kept (collapsing sidebar, drawer under 720px) · Variante B (12/2026): flache Felder mit Linie, Schibsted Grotesk, Analoguhr · states: empty (todo), saved, error (account), edit, zen · coral: dark
  * axes: dark/grotesk-sans/warm · posture: restrained · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S3 R5 V4 · weakest: S, a timer is a common object; the pressed-card controls, the groove for the modes and the mono figures make it read as one made thing */
 /* Hallmark · waive 39b · .presets button holds a name over its minutes (Klassisch / 25 / 5) · two lines stand 60px and a one-line chip would drop the minutes the user picks by */
@@ -1159,3 +1159,83 @@ body.zen .subject-row { width: min(100%, 420px); }
   .page-topbar-info .ttabs button { flex: 1; }
 }
 
+
+/* ===== Einstellungen als eigene Seite (beide Designs) ===== */
+.settings-page.active { display: block; }
+.settings-wrap { max-width: 920px; padding: var(--space-md) 0 var(--space-2xl); }
+.settings-title { font-size: var(--text-2xl); margin-bottom: var(--space-lg); }
+.settings-group { display: grid; grid-template-columns: minmax(140px, 200px) minmax(0, 1fr); gap: var(--space-xs) var(--space-xl); margin-bottom: var(--space-xl); }
+.settings-group h3 { font-size: var(--text-md); font-weight: 600; padding-top: var(--space-sm); }
+.settings-body { max-width: 620px; border-bottom: var(--rule-hair) solid var(--border); }
+.settings-body > .toggle,
+.settings-body > .noise-row,
+.settings-body > .back { margin: 0; padding: var(--space-sm) 0; border-top: var(--rule-hair) solid var(--border); }
+.settings-body > .toggle .switch { order: 2; margin-left: auto; }
+.settings-body > .hint { margin: 0 0 var(--space-sm); }
+.settings-body > .presets { padding: var(--space-sm) 0 var(--space-sm); margin: 0; }
+.settings-body > .steppers { border-top: var(--rule-hair) solid var(--border); padding: var(--space-2xs) 0; }
+.settings-body > .back { width: 100%; border-radius: 0; color: var(--text); background: transparent; justify-content: space-between; }
+.settings-body > .back:hover { background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+.settings-page .icon { display: none; }
+.time-summary { text-align: center; font-size: var(--text-sm); color: var(--muted); margin-top: var(--space-sm); }
+@media (max-width: 720px) {
+  .settings-group { grid-template-columns: minmax(0, 1fr); }
+  .settings-group h3 { padding-top: 0; }
+}
+
+/* ===== Variante B (25.12.2026): flach, wenige klar abgegrenzte Flächen =====
+   Keine Schatten, Felder mit feiner Linie, Umschalter als Text mit Unterstrich,
+   Seitenmenü nur mit Text. Farben bleiben Coral. */
+:root, :root[data-theme] {
+  --edge-stock: 0 0 #0000; --cast-stock: 0 0 #0000; --cast-stock-lift: 0 0 #0000; --press-groove: 0 0 #0000;
+  --shadow-card: none;
+}
+.card { border: var(--rule-hair) solid var(--border); }
+.btn:hover, .btn:active { transform: none; }
+.btn.secondary { background: transparent; border: var(--rule-hair) solid var(--color-rule-2); }
+.btn.secondary:hover { border-color: var(--text); }
+#timerCanvas .controls .btn.secondary { border-color: transparent; padding: 0 var(--space-sm); }
+#timerCanvas .controls .btn.secondary:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Umschalter (Phase, Uhr, Zeitraum): Text mit Unterstrich statt Rille mit Knöpfen */
+.modes, .ttabs { background: none; padding: 0; gap: var(--space-lg); border-radius: 0; }
+.modes button, .ttabs button { background: none; border-radius: 0; padding: var(--space-xs) 0; border-bottom: 2px solid transparent; }
+.modes button:active, .ttabs button:active { background: none; }
+.modes button.active, .ttabs button.active { background: none; color: var(--text); font-weight: 600; border-bottom-color: currentColor; }
+.presets button { background: transparent; border: var(--rule-hair) solid var(--border); }
+.presets button.active { background: transparent; border-color: var(--text); }
+
+/* Seitenmenü: auf grossen Bildschirmen immer offen, nur Text */
+.sidebar .icon { display: none; }
+nav button.active { background: none; font-weight: 600; }
+nav button, .sidebar .back { font-size: var(--text-md); }
+@media (min-width: 721px) {
+  .sidebar, .sidebar:hover { position: sticky; flex: none; clip-path: none; padding: var(--space-lg) var(--space-md); }
+  .sidebar .label { opacity: 1; }
+  main { margin-left: 0; }
+}
+.sidebar-foot .back.active { color: var(--text); font-weight: 600; }
+
+/* Heute und Statistik: Zeilen statt Kacheln */
+.today-stats { flex-direction: column; border-bottom: 0; }
+.today-stats > div, .today-stats > div + div { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: baseline; gap: var(--space-sm); padding: var(--space-xs) 0; border-left: 0; border-bottom: var(--rule-hair) solid var(--border); }
+.today-stats strong { font-size: var(--text-xl); }
+.today-stats > div:first-child strong { color: var(--text); }
+.today-stats span { margin: 0; font-size: var(--text-sm); }
+.stat-grid { grid-template-columns: minmax(0, 1fr); }
+.stat, .stat:nth-child(even) { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: baseline; gap: var(--space-sm); padding: var(--space-xs) 0; border-left: 0; }
+.stat .num { font-size: var(--text-xl); }
+.stat:first-child .num { color: var(--text); }
+.stat .desc { margin: 0; }
+.stat .desc .icon { display: none; }
+.bar { background: color-mix(in oklab, var(--accent) 35%, var(--card)); }
+.bar-col:last-child .bar { background: var(--accent); }
+.subject-line .track, .goal-bar { height: 6px; border: 0; background: var(--track); }
+.subject-line .fill { background: var(--text); }
+h2 .icon { display: none; }
+@media (max-width: 720px) {
+  .free-canvas { align-items: stretch !important; }
+  #timerCanvas .controls { flex-wrap: wrap; gap: 0; }
+  #timerCanvas .controls .btn { padding: 0 var(--space-md); }
+  #timerCanvas .controls .btn.secondary { padding: 0 var(--space-2xs); }
+}
