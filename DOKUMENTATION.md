@@ -4,7 +4,7 @@ Stand: 25. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Ti
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (159 Commits,
+Die Chronik weiter unten ist aus der Git-Historie erstellt (162 Commits,
 6. Oktober bis 25. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
@@ -1475,11 +1475,31 @@ aufräumen, vorzeigbar machen, ausbauen).
     Adresse in Bülach, Kontakt-E-Mail, Supabase-Region Nordeuropa/Stockholm `eu-north-1`).
     `CACHE_NAME` auf `fokus-cache-v62`.
 
+### Phase 38 – Impressum im Seitenmenü nicht mehr abgeschnitten (25. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 13:02 | ff7db00 | Impressum im Menue nicht mehr abgeschnitten | claude/project-thread-xuy7r5 | 5, +43 / −21 |
+| 19:36 | 2602260 | Merge pull request #9 | main | Merge |
+
+- Warum: „Datenschutz & Impressum“ war seit der grösseren Schrift (Phase 35) breiter als
+  das Seitenmenü und wurde rechts abgeschnitten.
+  - Beide Designs: Das aufgeklappte Menü ist jetzt so breit wie sein längster Eintrag
+    (`max-content` statt fest 230/232 px), in jeder Sprache. Zugeklappt bleiben es 76 px.
+  - Handy: höchstens 82 % der Bildschirmbreite, zu lange Einträge brechen um.
+  - In niedrigen Fenstern (unter ca. 690 px) war der Eintrag unten gar nicht erreichbar.
+    Das Menü lässt sich jetzt scrollen.
+  - `CACHE_NAME` auf `fokus-cache-v64` (v63 nutzt Pull Request #8).
+  - Test: Build + Electron-Smoke-Test grün; Menü in beiden Designs, fünf Sprachen und vier
+    Fenstergrössen nachgemessen.
+  - Gepusht nach `origin/claude/project-thread-xuy7r5`.
+
 ### Phase 39 – Felder anordnen getestet und repariert (25. Dezember 2026)
 
 | Zeit | Hash | Commit | Branch | Umfang |
 | --- | --- | --- | --- | --- |
-| 13:11 | (dieser Commit) | Felder anordnen: Fehler beim Ziehen und Speichern behoben | claude/project-thread-47fmh2 | 7, +324 / −95 |
+| 13:11 | 516987a | Felder anordnen: Fehler beim Ziehen und Speichern behoben | claude/project-thread-47fmh2 | 7, +324 / −95 |
+| 19:37 | (dieser Commit) | main eingebunden (PR #9) | claude/project-thread-47fmh2 | Merge |
 
 - Warum: Namir wollte „Felder anordnen“ gründlich getestet und repariert haben. Getestet mit
   echten Maus- und Touch-Events und mit Hunderten zufälligen Zügen in beiden Designs und drei
@@ -1511,7 +1531,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | | |
 | --- | --- |
 | Zeitraum | 6. Oktober – 25. Dezember 2026 |
-| Commits | 159 (davon 8 Merges) |
+| Commits | 162 (davon 10 Merges) |
 | Aktive Tage | 19 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10., 11., 23., 25. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
