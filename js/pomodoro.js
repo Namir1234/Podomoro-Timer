@@ -1221,8 +1221,10 @@ function renderChart(days) {
   $("chart").classList.toggle("dense", bars.length > 7);
   $("chart").innerHTML = bars.map(d => `
     <div class="bar-col">
-      <div class="bar-val">${round1(d.val) || ""}</div>
-      <div class="bar" style="height:${(d.val / max) * 100}%"></div>
+      <div class="bar-track">
+        <div class="bar-val">${round1(d.val) || ""}</div>
+        <div class="bar" style="height:${(d.val / max) * 100}%"></div>
+      </div>
       <div class="bar-day">${esc(d.label)}</div>
     </div>`).join("");
 }

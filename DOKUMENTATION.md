@@ -4,7 +4,7 @@ Stand: 25. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Ti
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (172 Commits,
+Die Chronik weiter unten ist aus der Git-Historie erstellt (174 Commits,
 6. Oktober bis 25. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
@@ -1590,7 +1590,9 @@ aufräumen, vorzeigbar machen, ausbauen).
 
 | Zeit | Hash | Commit | Branch | Umfang |
 | --- | --- | --- | --- | --- |
-| 19:58 | (dieser Commit) | Version 1.2.0 fuer das Store-Update | claude/project-thread-gjyn99 | 3 Dateien |
+| 19:55 | 060ee6d | Version 1.2.0 fuer das Store-Update | claude/project-thread-gjyn99 | 3, +24 / −6 |
+| 19:55 | ee69800 | Merge pull request #12 | main | Merge |
+| 20:15 | (dieser Commit) | Wochendiagramm: hohe Balken nicht mehr abgeschnitten | claude/project-thread-gjyn99 | 6 Dateien |
 
 - Warum: Fokus Pomodoro ist seit dem 25.12. im Microsoft Store (Zertifizierung bestanden).
   Namir will, dass die überarbeiteten Funktionen (Phasen 37 bis 40) als Update in den Store
@@ -1599,7 +1601,12 @@ aufräumen, vorzeigbar machen, ausbauen).
   - Neue Store-Screenshots im neuen Design (Timer, Statistik, To-do, je DE/EN/FR/IT/HU,
     1600×1000) aus einer Kopie von `tools/screenshots.js`.
   - Paket `Fokus-Store-1.2.0.appx` wird auf Namirs Windows-PC gebaut und im Partner Center
-    als neue Einreichung hochgeladen.
+    als neue Einreichung hochgeladen. Erster Build 1.2.0 auf Namirs PC erfolgreich.
+  - Fehler beim Anschauen der Screenshots gefunden: Im Diagramm (Statistik) waren hohe Balken
+    gleich hoch. Die Balkenhöhe in Prozent bezog sich auf die ganze Spalte inklusive Zahl und
+    Datum, der Browser hat die zu hohen Balken dann gestaucht. Jetzt steckt Zahl und Balken in
+    einer eigenen Spur (`.bar-track`), oben mit Platz für die Zahl. In beiden Designs.
+    `?v=`-Nummern und `CACHE_NAME` (`fokus-cache-v68`) hochgezählt. Smoke-Test grün.
 
 ---
 
@@ -1608,7 +1615,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | | |
 | --- | --- |
 | Zeitraum | 6. Oktober – 25. Dezember 2026 |
-| Commits | 172 (davon 15 Merges) |
+| Commits | 174 (davon 16 Merges) |
 | Aktive Tage | 19 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10., 11., 23., 25. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
