@@ -14,7 +14,7 @@ app.setPath("userData", mkdtempSync(path.join(os.tmpdir(), "fokus-vergleich-")))
 
 const DIST = path.join(__dirname, "..", "dist");
 const SEITE = "app://fokus/pages/pomodoro.html";
-const SEITEN = ["timer", "todo", "stats", "zitate"];
+const SEITEN = ["timer", "todo", "stats"];
 const SELEKTOREN = process.argv.includes("--tief") ? "main *" : ".card, .modes, .ring-wrap, .controls, .presets button, .step-row, .stat, .toggle, .btn, .subject-row";
 const iShots = process.argv.indexOf("--shots");
 const SHOTS = iShots > 0 ? process.argv[iShots + 1] : null;
@@ -41,7 +41,7 @@ const MESSEN = `(() => {
 app.whenReady().then(async () => {
   protocol.handle("app", erstelleHandler(DIST));
   if (SHOTS) mkdirSync(SHOTS, { recursive: true });
-  // Fester Zufall: beide Designs zeigen dieselben Zitate, sonst brechen die Felder verschieden um
+  // Fester Zufall: beide Designs zeigen dasselbe
   const zufall = path.join(app.getPath("userData"), "zufall.js");
   writeFileSync(zufall, "let z = 7; Math.random = () => (z = (z * 9301 + 49297) % 233280) / 233280;");
   const win = new BrowserWindow({ show: false, width: BREITE, height: 900, paintWhenInitiallyHidden: true,

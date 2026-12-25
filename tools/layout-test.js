@@ -50,7 +50,7 @@ app.whenReady().then(async () => {
       "Ein Klick ohne Ziehen veraendert die Anordnung");
 
     pruefe(await js(`const a = gespeichert();
-      await ziehe(feld("timer-quote"), -200, 60, async () => {
+      await ziehe(feld("timer-today"), -200, 60, async () => {
         document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
       return a === gespeichert() && document.body.classList.contains("layout-edit") && !document.body.classList.contains("free-dragging")`),
       "Esc beim Ziehen bricht nicht nur das Ziehen ab");
@@ -60,7 +60,7 @@ app.whenReady().then(async () => {
       return layout.timerCanvas.free["timer-clock"].w > 0.45`), "Timer-Feld laesst sich nicht verbreitern");
 
     pruefe(await js(`let zwei = 0;
-      await ziehe(feld("timer-quote"), -30, 0, async () => {
+      await ziehe(feld("timer-today"), -30, 0, async () => {
         zeiger(feld("timer-clock"), "pointerdown", 200, 300, 2); zeiger(feld("timer-clock"), "pointermove", 260, 300, 2);
         zwei = document.querySelectorAll(".free-active").length; });
       return zwei === 1`), "Zweiter Finger zieht ein zweites Feld");

@@ -17,7 +17,7 @@
 
 <br><br>
 
-**Pomodoro-Timer mit Statistik, To-dos und Zitaten.**<br>
+**Pomodoro-Timer mit Statistik und To-dos.**<br>
 Die Daten liegen auf dem Geraet (`localStorage`). Wer will, meldet sich an und gleicht sie<br>
 ueber Supabase zwischen Geraeten ab. Derselbe Code laeuft als **Webseite**, als **Windows-Programm** und als **iOS-App**.
 
