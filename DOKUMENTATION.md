@@ -4,7 +4,7 @@ Stand: 25. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Ti
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (167 Commits,
+Die Chronik weiter unten ist aus der Git-Historie erstellt (170 Commits,
 6. Oktober bis 25. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
@@ -46,7 +46,9 @@ an und gleicht sie über **Supabase** zwischen Geräten ab.
 - Analoge Anzeige („Analog“ oben, Taste A): Zifferblatt statt Ziffern für
   Pomodoro, Timer und Stoppuhr; bei Countdowns zeigt ein Keil die
   Restminuten, bei der Stoppuhr Minuten- und Sekundenzeiger; die Zeit steht
-  klein darunter. Pro Gerät gespeichert
+  klein darunter. Pro Gerät gespeichert. Seit Phase 40 ist das Zifferblatt der Standard
+- Einstellungen als eigene Seite (Seitenmenü unten, oder „Zeiten ändern“ unter der Uhr):
+  Zeiten, Ablauf, Mitteilungen, Darstellung (Sprache, Design, Hell/Dunkel), Weiteres
 - Umschalter oben auf der Timer-Seite: **Pomodoro**, **Timer**, **Stoppuhr** –
   beliebig viele eigene Timer und Stoppuhren (mit Runden), laufen auch nach
   dem Neuladen weiter
@@ -106,7 +108,7 @@ an und gleicht sie über **Supabase** zwischen Geräten ab.
   die nächste Phase ohne Popup und ohne Überzeit; im Hintergrund kommt eine
   Mitteilung „Weiter geht’s automatisch.“
 - Hintergrundgeräusche während der Fokuszeit: Regen, Café, weisses Rauschen oder
-  Ticken, mit Lautstärkeregler und 4 s Vorhören (Einstellungen, Karte Timer). Rein im
+  Ticken, mit Lautstärkeregler und 4 s Vorhören (Einstellungen, Gruppe Ablauf). Rein im
   Browser erzeugt (Web Audio, keine Audiodateien/Lizenzen); still in Pausen und Überzeit;
   Einstellung im Cloud-Sync
 - Wochenziel und Abzeichen: Wochenziel (Pomodoros pro Woche, Standard 20, 1–100, Woche
@@ -1481,7 +1483,8 @@ aufräumen, vorzeigbar machen, ausbauen).
 | 12:59 | 75d067e | Menue mit den Zitaten entfernt | claude/project-thread-qoul5f | 15, +55 / −488 |
 | 19:36 | edfcddf | Zitat-Karte auf der Timer-Seite entfernt | claude/project-thread-qoul5f | 9, +16 / −155 |
 | 19:39 | 3cccafe | main eingefuehrt (Pull Request #9) | claude/project-thread-qoul5f | Merge |
-| 19:40 | (dieser Commit) | main eingefuehrt (Pull Request #10) | claude/project-thread-qoul5f | Merge |
+| 19:40 | 33cd1ff | main eingefuehrt (Pull Request #10) | claude/project-thread-qoul5f | Merge |
+| 19:41 | fa1abaf | Merge pull request #8 | main | Merge |
 
 - Warum: Namir will das Menü mit den Zitaten nicht mehr in der App.
   - Menüpunkt „Zitate“ und die ganze Seite dahinter entfernt (Allgemein, Mönche,
@@ -1553,6 +1556,35 @@ aufräumen, vorzeigbar machen, ausbauen).
   - Test: Build, Smoke-Test und Layout-Test grün.
   - Gepusht nach `origin/claude/project-thread-47fmh2`.
 
+### Phase 40 – Design Variante B: flacher, weniger „generiert“ (25. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 19:43 | 2995d9c | Design Variante B: flache Felder, eigene Einstellungsseite, Analoguhr | claude/project-thread-bv7pqe | 23, +381 / −93 |
+| 19:45 | (dieser Commit) | Doku: Variante B nachgefuehrt | claude/project-thread-bv7pqe | 1 Datei |
+
+- Warum: Namir fand die App immer noch stark nach KI aussehend. Nach Recherche zu typischen
+  Merkmalen (Schatten auf jeder Karte, Kachel-Kennzahlen, Rillen-Umschalter, Symbol vor jedem
+  Eintrag, Mono-Schrift als Deko) ein Mockup mit vier Varianten gebaut. Namir wählte Variante B:
+  Coral-Farben und grosse Analoguhr behalten, aber flach mit klaren Abgrenzungen.
+  - Coral: keine Schatten mehr, Felder mit feiner Linie. Phase- und Uhr-Umschalter als Text
+    mit Unterstrich. „Start“ flach, „Zurücksetzen“ und „Überspringen“ als Textknöpfe.
+  - Seitenmenü auf grossen Bildschirmen immer offen und nur Text (kein Aufklappen, keine
+    Symbole). Handy-Menü unverändert.
+  - Schrift Schibsted Grotesk (OFL, `style/fonts/`) statt General Sans und Geist Mono.
+  - „Heute“ und Statistik als Zeilen statt Kacheln.
+  - Einstellungen aus der Timer-Seite auf eine eigene Seite verschoben (beide Designs). Unter
+    der Uhr steht eine Zeile mit den Zeiten und „Zeiten ändern“. Gespeicherte Anordnungen mit
+    der alten Einstellungs-Karte werden einmal auf den Standard gesetzt.
+  - Analoguhr ist jetzt der Standard (wer Ziffern gewählt hat, behält sie).
+  - Begriffe (DE): Runden statt Sessions, „Tage in Folge“, Zurücksetzen, Überspringen,
+    „Lange Blöcke“ statt Deep Work. Passend in FR, IT, HU.
+  - Handy: Felder volle Breite, Knöpfe passen in eine Zeile.
+  - `?v=`-Nummern und `CACHE_NAME` (`fokus-cache-v67`) hochgezählt.
+  - Test: Build, Smoke-Test und Layout-Test grün. Screenshots hell, dunkel, Handy, Statistik,
+    Einstellungen und Original geprüft.
+  - Gepusht nach `origin/claude/project-thread-bv7pqe`.
+
 ---
 
 ## 4. Zahlen
@@ -1560,7 +1592,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | | |
 | --- | --- |
 | Zeitraum | 6. Oktober – 25. Dezember 2026 |
-| Commits | 167 (davon 13 Merges) |
+| Commits | 170 (davon 14 Merges) |
 | Aktive Tage | 19 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10., 11., 23., 25. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
