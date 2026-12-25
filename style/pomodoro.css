@@ -983,6 +983,7 @@ body.layout-edit .free-screen.show { display: block; }
 
 /* Schmale Bildschirme: Felder einfach untereinander */
 @media (max-width: 720px) {
+  #layoutEditBtn { display: none; }   /* hier gibt es nichts anzuordnen */
   .free-canvas,
   .free-canvas.free-ready {
     display: flex !important;

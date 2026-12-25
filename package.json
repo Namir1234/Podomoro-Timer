@@ -13,7 +13,7 @@
     "dist:store": "node tools/check-store.js && npm run build && electron-builder --win appx --x64 --publish never",
     "ios:sync": "npm run build && cap sync ios",
     "ios:open": "cap open ios",
-    "test": "npm run build && electron tools/smoke-test.js",
+    "test": "npm run build && electron tools/smoke-test.js && electron tools/layout-test.js",
     "icons": "electron tools/render-icons.js",
     "screenshots": "npm run build && electron tools/screenshots.js"
   },

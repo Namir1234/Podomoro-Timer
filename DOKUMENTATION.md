@@ -4,7 +4,7 @@ Stand: 25. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Ti
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (159 Commits,
+Die Chronik weiter unten ist aus der Git-Historie erstellt (162 Commits,
 6. Oktober bis 25. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
@@ -55,7 +55,8 @@ an und gleicht sie über **Supabase** zwischen Geräten ab.
   Statistik-Seite passen immer auf einen Bildschirm, die untersten Felder
   reichen bis zum unteren Rand; beim Anordnen zeigt eine gestrichelte Linie,
   wo der Bildschirm endet (untere Feldkanten rasten dort ein); die Leiste
-  „Layout bearbeiten“ lässt sich verschieben
+  „Layout bearbeiten“ lässt sich verschieben. Esc bricht ein laufendes Ziehen ab. Auf
+  schmalen Bildschirmen (bis 720 px) stehen die Felder fest untereinander
 - To-dos (mit optionaler Deadline); ▶ startet den Timer mit dem To-do als
   Fach, daneben steht die schon investierte Fokuszeit
 - Statistik-Verlauf wählbar: 7 Tage (Minuten), 12 Wochen oder 12 Monate
@@ -1478,7 +1479,8 @@ aufräumen, vorzeigbar machen, ausbauen).
 
 | Zeit | Hash | Commit | Branch | Umfang |
 | --- | --- | --- | --- | --- |
-| 13:02 | (dieser Commit) | Impressum im Menue nicht mehr abgeschnitten | claude/project-thread-xuy7r5 | 5, +43 / −21 |
+| 13:02 | ff7db00 | Impressum im Menue nicht mehr abgeschnitten | claude/project-thread-xuy7r5 | 5, +43 / −21 |
+| 19:36 | 2602260 | Merge pull request #9 | main | Merge |
 
 - Warum: „Datenschutz & Impressum“ war seit der grösseren Schrift (Phase 35) breiter als
   das Seitenmenü und wurde rechts abgeschnitten.
@@ -1492,6 +1494,36 @@ aufräumen, vorzeigbar machen, ausbauen).
     Fenstergrössen nachgemessen.
   - Gepusht nach `origin/claude/project-thread-xuy7r5`.
 
+### Phase 39 – Felder anordnen getestet und repariert (25. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 13:11 | 516987a | Felder anordnen: Fehler beim Ziehen und Speichern behoben | claude/project-thread-47fmh2 | 7, +324 / −95 |
+| 19:37 | (dieser Commit) | main eingebunden (PR #9) | claude/project-thread-47fmh2 | Merge |
+
+- Warum: Namir wollte „Felder anordnen“ gründlich getestet und repariert haben. Getestet mit
+  echten Maus- und Touch-Events und mit Hunderten zufälligen Zügen in beiden Designs und drei
+  Fenstergrössen.
+  - **Anordnung ging verloren:** Eine alte Umstellung setzte die Timer-Seite bei jedem Start
+    zurück, sobald das Timer-Feld breiter als 45 % war oder „Heute“ weit unten lag. Entfernt.
+  - Ein blosser Klick auf ein Feld speicherte angezeigte statt gewählter Masse. Gezogen wird
+    jetzt erst ab 4 px. Nur wer oben oder unten zieht, ändert die Höhe.
+  - Doppelklick auf eine Kante (Höhe automatisch) kam nie beim Griff an, geht jetzt.
+  - Felder sprangen beim Loslassen. Die Vorschau rechnet nun mit denselben Höhen und demselben
+    Massstab wie das Ergebnis und löst Überdeckungen schon beim Ziehen auf.
+  - Statistik: Scrollen am Rand und mit dem Mausrad beim Ziehen geht (die Seite scrollt in
+    `<main>`, nicht im Fenster). Die Linie sagt dort richtig „darunter muss man scrollen“.
+  - Esc bricht beim Ziehen nur das Ziehen ab, bei offenem Dialog schliesst es nur den Dialog.
+  - Ein zweiter Finger zieht kein zweites Feld mehr.
+  - Schmale Bildschirme: Der Menüpunkt tat dort nichts und ist ausgeblendet, ebenso Schritt 2
+    der Einführung.
+  - Der Massstab des Inhalts hängt nicht mehr davon ab, wie hoch ein Feld vorher war. Nach dem
+    Neuladen sieht alles gleich aus.
+  - Neu: `tools/layout-test.js`, läuft bei `npm test` mit.
+  - `CACHE_NAME` auf `fokus-cache-v65` (v63 und v64 nutzen Pull Requests #8 und #9).
+  - Test: Build, Smoke-Test und Layout-Test grün.
+  - Gepusht nach `origin/claude/project-thread-47fmh2`.
+
 ---
 
 ## 4. Zahlen
@@ -1499,7 +1531,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | | |
 | --- | --- |
 | Zeitraum | 6. Oktober – 25. Dezember 2026 |
-| Commits | 159 (davon 8 Merges) |
+| Commits | 162 (davon 10 Merges) |
 | Aktive Tage | 19 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10., 11., 23., 25. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
@@ -1587,8 +1619,7 @@ aufräumen, vorzeigbar machen, ausbauen).
   sperren. Eine Änderung der Einstellungen auf einem anderen Gerät ist erst nach dem
   Neuladen sichtbar.
 - Einführung (Phase 31): Bestehende Nutzer sehen sie nach dem Update einmal pro Gerät
-  (`pomo_onboarded` ist gerätelokal). Esc im Modus „Layout bearbeiten“ schliesst den Dialog
-  und beendet zugleich den Layout-Modus (wie schon bei „Menü anpassen“). Schritt 3 erwähnt
+  (`pomo_onboarded` ist gerätelokal). Schritt 3 erwähnt
   „Anmelden“ – der Knopf ist nur bei konfigurierter Cloud sichtbar (derzeit der Fall).
   Mit echtem Screenreader noch nicht durchgegangen.
 - CSV-Import (Phase 32): Ein Fach, das mit `'` und danach `=`, `+`, `-` oder `@` beginnt,

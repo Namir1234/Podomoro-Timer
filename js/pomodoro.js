@@ -1005,7 +1005,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("timeUp
 // Kurze Einführung in drei Schritten: erscheint beim ersten Start (pro Gerät, siehe
 // DEVICE_ONLY in cloud.js) und jederzeit über "Einführung" im Seitenmenü.
 const ONB_KEY = "pomo_onboarded";
-const ONB_STEPS = ["s1", "s2", "s3"];
+let ONB_STEPS = ["s1", "s2", "s3"];
 let onbIdx = 0;
 let onbLiveTimer = null;
 const onbOpen = () => !$("onbModal").hidden;
@@ -1039,6 +1039,8 @@ function renderOnb(say) {
 }
 function openOnb() {
   onbIdx = 0;
+  // Schmale Bildschirme: "Felder anordnen" gibt es dort nicht
+  ONB_STEPS = freeStackedMQ.matches ? ["s1", "s3"] : ["s1", "s2", "s3"];
   $("onbLive").textContent = "";
   renderOnb(false);   // beim Öffnen liest der Screenreader Titel und Text des Dialogs selbst
   openModal($("onbModal"), $("onbNext"));
@@ -2217,6 +2219,7 @@ applyMenu();
 const GRID_COLS = 12;
 const MIN_SPAN = 3;
 let layout = load("pomo_layout", {});
+if (typeof layout !== "object" || Array.isArray(layout)) layout = {};
 const layoutBoxes = [...document.querySelectorAll(".page, .qview")].filter(box => box.querySelector(":scope > .card"));
 
 function getBoxCards(box) {
@@ -2666,6 +2669,7 @@ document.addEventListener("click", e => {
 
 // Drag & Drop
 let draggedCard = null;
+let freeCancelDrag = null;   // bricht das laufende Ziehen im freien Layout ab (null = es wird nicht gezogen)
 
 document.addEventListener("dragstart", e => {
   if (!document.body.classList.contains("layout-edit")) return;
@@ -2878,6 +2882,8 @@ document.addEventListener("dblclick", e => {
 });
 
 function setLayoutEdit(on) {
+  if (on && freeStackedMQ.matches) return;   // schmaler Bildschirm: Felder stehen fest untereinander
+  freeCancelDrag?.();
   document.body.classList.toggle("layout-edit", on);
   $("layoutBar").hidden = !on;
   if (on) placeLayoutBar();
@@ -2909,7 +2915,14 @@ if ($("layoutReset")) $("layoutReset").onclick = () => {
   });
   freeResetAll();
 };
-document.addEventListener("keydown", e => { if (e.key === "Escape") setLayoutEdit(false); });
+// In der Capture-Phase: so ist ein offener Dialog noch offen. Esc schliesst dann nur ihn,
+// und beim Ziehen bricht es nur das Ziehen ab.
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || !document.body.classList.contains("layout-edit")) return;
+  if (document.querySelector(".modal:not([hidden])")) return;
+  if (freeCancelDrag) freeCancelDrag();
+  else setLayoutEdit(false);
+}, true);
 
 // Die Leiste "Layout bearbeiten" lässt sich an eine freie Stelle ziehen, damit sie keine Felder verdeckt.
 // Gemerkt pro Gerät als Anteil des freien Platzes (fx/fy 0..1), Doppelklick = zurück an den Standardplatz.
@@ -2984,15 +2997,6 @@ function freeGetInitialPositions() {
     "timer-today": { x: 0.74, y: 0, w: 0.26, z: 3 },
     "timer-quote": { x: 0.74, y: 285, w: 0.26, z: 4 }
   };
-}
-
-// Altes 2-Zeilen-Überlauf-Layout automatisch auf 1-Seiten-Ansicht migrieren
-if (layout.timerCanvas?.free) {
-  const tc = layout.timerCanvas.free;
-  if (tc["timer-today"]?.y >= 500 || !tc["timer-clock"]?.w || tc["timer-clock"]?.w >= 0.45) {
-    Object.assign(tc, freeGetInitialPositions());
-    saveLayout();
-  }
 }
 
 function freeCards(box) {
@@ -3244,6 +3248,9 @@ function freeRender(box) {
   freeResolveOverlaps(box);
   freeUpdateHeight(box);
   cards.forEach(c => freeUpdateBadge(c, cfg[c.dataset.card]));
+  // Wechselt ein Feld zwischen fester und Auto-Höhe, ohne dass sich seine Grösse ändert,
+  // meldet sich der ResizeObserver nicht: Massstab des Inhalts darum hier nachführen
+  requestAnimationFrame(() => { if (!freeCancelDrag) cards.forEach(applyCardZoom); });
 }
 
 // Garantiert, dass sich keine Felder überlappen: Überlappende Felder werden nach unten geschoben.
@@ -3348,7 +3355,7 @@ freeBoxes.forEach(box => {
 });
 
 // Beim Bearbeiten: gestrichelte Linie dort, wo ein Bildschirm ohne Bearbeiten endet.
-// Felder oberhalb sieht man ohne Scrollen (Timer/Statistik: ohne Verkleinern).
+// Felder oberhalb sieht man ohne Scrollen (Timer: ohne Verkleinern).
 // Position in Feld-Pixeln (wie p.y), unabhängig von der Verkleinerung beim Bearbeiten.
 function freeScreenLine(box) {
   const line = box.querySelector(".free-screen");
@@ -3361,7 +3368,7 @@ function freeScreenLine(box) {
   box._screenY = y;
   line.style.top = y + "px";
   line.classList.add("show");
-  line.firstChild.textContent = t(FREE_FIT_BOXES.has(box.id) ? "layout.screenFit" : "layout.screenScroll");
+  line.firstChild.textContent = t((FREE_FIT_MIN[box.id] ?? 1) < 1 ? "layout.screenFit" : "layout.screenScroll");
 }
 window.addEventListener("resize", () => freeBoxes.forEach(freeScreenLine));
 
@@ -3421,10 +3428,31 @@ function freeFindSpot(b0, a0, occupied, W) {
   return { l: Math.min(b0.l, Math.max(0, W - b0.w)), t: bottom + FREE_GAP, w: Math.min(b0.w, W), h: b0.h };
 }
 
+// Der Bereich, der auf dieser Seite scrollt: Timer und Statistik scrollen in <main>, der Rest im Fenster
+function freeScroller() {
+  const main = $("main");
+  return /auto|scroll/.test(getComputedStyle(main).overflowY) ? main : document.scrollingElement;
+}
+
+// Höhe eines Feldes ohne das Verlängern bis zum unteren Bildschirmrand (Letzteres ist nur Anzeige).
+// Statistik: nie kleiner als der Inhalt, wie in freeCapHeights.
+function freeBaseHeight(card, p, box) {
+  const shown = card.offsetHeight, inline = card.style.height;
+  card.style.removeProperty("height");
+  const natural = card.offsetHeight;
+  card.style.height = inline;
+  if (!p?.h) return natural;
+  if (box.id === "timerCanvas") return Math.min(p.h, shown);
+  return box.id === "statsCanvas" ? Math.max(natural, p.h) : p.h;
+}
+
+const FREE_START = 4;   // so weit (px) muss der Zeiger wandern, bis ein Klick zum Ziehen wird
+
 // Verschieben & Grösse ändern per Pointer Events (Maus, Stift, Touch)
 document.addEventListener("pointerdown", e => {
   if (!document.body.classList.contains("layout-edit")) return;
   if (e.button !== 0 || freeStackedMQ.matches) return;
+  if (freeCancelDrag) return;                 // zweiter Finger: es wird schon gezogen
   const card = e.target.closest(".free-canvas.free-ready > .card");
   if (!card) return;
   if (e.target.closest("button, input, select, textarea, a")) return;
@@ -3459,63 +3487,91 @@ document.addEventListener("pointerdown", e => {
   const cfg = freeCfg(box);
   const id = card.dataset.card;
   const p = { ...cfg[id] };
+  const orig = { ...p };
   const W = box.clientWidth;
   const z = zoomOf(box);
-  const rectOf = c => ({ l: c.offsetLeft, t: c.offsetTop, w: c.offsetWidth, h: c.offsetHeight });
-  const a0 = rectOf(card);
-  const startX = e.clientX + window.scrollX;
-  const startY = e.clientY + window.scrollY;
-  const hadH = !!p.h;
+  const scroller = freeScroller();
+  const startX = e.clientX;
+  const startY = e.clientY + scroller.scrollTop;
+  // Die Timer-Seite passt auf einen Bildschirm: dort nur scrollen, wenn sie es ohnehin schon tut
+  const mayScroll = box.id !== "timerCanvas" || scroller.scrollHeight > scroller.clientHeight + 1;
+  let a0, others, snapEdges, preview, started = false;
 
-  // Alle anderen Felder mit ihrer Ausgangslage
-  const others = freeCards(box).filter(c => c !== card).map(c => {
-    const op = cfg[c.dataset.card] || {};
-    return { c, r0: rectOf(c), origH: op.h || null };
-  });
-  const snapEdges = others.map(o => ({ l: o.r0.l, t: o.r0.t, r: o.r0.l + o.r0.w, b: o.r0.t + o.r0.h }));
-  let preview = new Map(others.map(o => [o.c, { ...o.r0 }]));
+  // Erst wenn sich der Zeiger wirklich bewegt: ein blosser Klick darf nichts verändern
+  function begin() {
+    started = true;
+    const rectOf = (c, h) => ({ l: c.offsetLeft, t: c.offsetTop, w: c.offsetWidth, h });
+    a0 = rectOf(card, mode === "resize" ? card.offsetHeight : freeBaseHeight(card, orig, box));
+    // Alle anderen Felder mit ihrer Ausgangslage
+    others = freeCards(box).filter(c => c !== card).map(c => {
+      const op = cfg[c.dataset.card] || {};
+      return { c, r0: rectOf(c, freeBaseHeight(c, op, box)), hasH: !!op.h };
+    });
+    snapEdges = others.map(o => ({ l: o.r0.l, t: o.r0.t, r: o.r0.l + o.r0.w, b: o.r0.t + o.r0.h }));
+    preview = new Map(others.map(o => [o.c, { ...o.r0 }]));
 
-  // Gezogenes Feld nach vorne holen, andere Felder weich mitgleiten lassen
-  p.z = Math.max(0, ...freeCards(box).map(c => (cfg[c.dataset.card] || {}).z || 0)) + 1;
-  card.classList.add("free-active");
-  others.forEach(o => o.c.classList.add("free-anim"));
-  document.body.classList.add(mode === "move" ? "free-dragging" : "free-resizing");
-  if (mode === "resize") document.body.setAttribute("data-resize-dir", resizeDir);
-  try { card.setPointerCapture(e.pointerId); } catch {}
+    // Gezogenes Feld nach vorne holen, andere Felder weich mitgleiten lassen
+    p.z = Math.max(0, ...freeCards(box).map(c => (cfg[c.dataset.card] || {}).z || 0)) + 1;
+    if (mode === "move") showHeight(card, orig.h ? a0.h : 0);
+    card.classList.add("free-active");
+    others.forEach(o => o.c.classList.add("free-anim"));
+    document.body.classList.add(mode === "move" ? "free-dragging" : "free-resizing");
+    if (mode === "resize") document.body.setAttribute("data-resize-dir", resizeDir);
+  }
+  // Am Griff festhalten, nicht am Feld: sonst käme der Doppelklick nicht beim Griff an
+  try { (handleEl || card).setPointerCapture(e.pointerId); } catch {}
 
-  // Vorschau eines anderen Feldes anwenden (Höhe nur, wenn sie verändert wurde)
+  function showHeight(c, h) {
+    if (h) c.style.height = h + "px"; else c.style.removeProperty("height");
+    c.classList.toggle("sized", !!h);
+  }
+
+  // Vorschau eines anderen Feldes anwenden (feste Höhe nur, wenn es eine hat oder sie verändert wurde)
   function showPreview(o, r) {
     o.c.style.left = (r.l / W * 100) + "%";
     o.c.style.width = (r.w / W * 100) + "%";
     o.c.style.top = r.t + "px";
-    const h = r.fixedH ? r.h : o.origH;
-    if (h) {
-      o.c.style.height = h + "px";
-      o.c.classList.add("sized");
-    } else {
-      o.c.style.removeProperty("height");
-      o.c.classList.remove("sized");
-    }
+    let h = r.fixedH ? r.h : o.hasH ? o.r0.h : 0;
+    showHeight(o.c, 0);
+    if (h && box.id === "statsCanvas") h = Math.max(h, o.c.offsetHeight);   // nie kleiner als der Inhalt
+    showHeight(o.c, h);
     freeUpdateBadge(o.c, { h });
+  }
+
+  // Was sich danach noch überdeckt (schmaler gewordener Text wird höher, verdrängte Felder stossen an
+  // weitere), rutscht nach unten. So liegt beim Loslassen alles dort, wo die Vorschau es gezeigt hat.
+  function settle() {
+    const placed = [{ l: p.x * W, t: p.y, w: p.w * W, h: card.offsetHeight }];
+    others.map(o => ({ o, r: preview.get(o.c) }))
+      .sort((m, n) => m.r.t - n.r.t || m.r.l - n.r.l)
+      .forEach(({ o, r }) => {
+        const me = { l: r.l, t: r.t, w: r.w, h: o.c.offsetHeight };
+        for (let hit; (hit = placed.find(q => freeOverlaps(me, q)));) me.t = hit.t + hit.h + FREE_GAP;
+        placed.push(me);
+        if (me.t !== r.t) {
+          preview.set(o.c, { ...r, t: me.t });
+          o.c.style.top = me.t + "px";
+        }
+      });
   }
 
   let lastX = e.clientX, lastY = e.clientY, alt = e.altKey, raf = 0, done = false;
 
-  function tick() {
+  function tick(final) {
     raf = 0;
     if (done) return;
 
-    // Auto-Scroll, wenn der Zeiger am oberen/unteren Fensterrand ist
-    const edge = 48;
+    // Auto-Scroll, wenn der Zeiger zum oberen/unteren Fensterrand gezogen wird
+    const edge = 48, fromY = e.clientY;
     let scrollDy = 0;
-    if (lastY > window.innerHeight - edge) scrollDy = Math.ceil((lastY - (window.innerHeight - edge)) / 3);
-    else if (lastY < edge) scrollDy = -Math.ceil((edge - lastY) / 3);
-    const beforeScroll = window.scrollY;
-    if (scrollDy) window.scrollBy(0, scrollDy);
-    const scrolled = window.scrollY !== beforeScroll;
+    if (lastY > window.innerHeight - edge && lastY > fromY + FREE_START) scrollDy = Math.ceil((lastY - (window.innerHeight - edge)) / 3);
+    else if (lastY < edge && lastY < fromY - FREE_START) scrollDy = -Math.ceil((edge - lastY) / 3);
+    const beforeScroll = scroller.scrollTop;
+    if (scrollDy && mayScroll && !final) scroller.scrollTop += scrollDy;
+    const scrolled = scroller.scrollTop !== beforeScroll;
 
-    const dx = (lastX + window.scrollX - startX) / z;
-    const dy = (lastY + window.scrollY - startY) / z;
+    const dx = (lastX - startX) / z;
+    const dy = (lastY + scroller.scrollTop - startY) / z;
     let sx = null, sy = null;
 
     if (mode === "move") {
@@ -3562,7 +3618,8 @@ document.addEventListener("pointerdown", e => {
       let Wd = a0.w;
       let T = a0.t;
       let Hd = a0.h;
-      let touchH = hadH;
+      let touchH = false;                       // nur wer oben oder unten zieht, ändert die Höhe
+      let minH = FREE_MIN_H;
 
       // === HORIZONTALE ÄNDERUNG ===
       if (resizeDir.includes("e")) {
@@ -3639,14 +3696,24 @@ document.addEventListener("pointerdown", e => {
         Wd = R_fixed - targetL;
       }
 
+      p.x = L / W;
+      p.w = Wd / W;
+      card.style.left = (p.x * 100) + "%";
+      card.style.width = (p.w * 100) + "%";
+      // Statistik: ein Feld wird nie kleiner als sein Inhalt (bei der neuen Breite gemessen)
+      if (box.id === "statsCanvas") {
+        card.style.removeProperty("height");
+        minH = Math.max(minH, card.offsetHeight);
+      }
+
       // === VERTIKALE ÄNDERUNG ===
       if (resizeDir.includes("s")) {
         // Untere Kante ziehen
-        touchH = hadH || Math.abs(dy) > 4;
-        let targetH = Math.max(FREE_MIN_H, a0.h + dy);
+        touchH = Math.abs(dy) > FREE_START;
+        let targetH = Math.max(minH, a0.h + dy);
         if (!alt && touchH) {
           sy = freeBestSnap([{ edge: a0.t + targetH, targets: [...snapEdges.flatMap(o => [o.b, o.t, o.t - FREE_GAP]), ...(box._screenY ? [box._screenY] : [])] }]);
-          if (sy) targetH = Math.max(FREE_MIN_H, targetH + sy.d);
+          if (sy) targetH = Math.max(minH, targetH + sy.d);
         }
 
         if (touchH) {
@@ -3676,12 +3743,12 @@ document.addEventListener("pointerdown", e => {
         Hd = targetH;
       } else if (resizeDir.includes("n")) {
         // Obere Kante ziehen (untere Kante B_fixed bleibt fix)
-        touchH = hadH || Math.abs(dy) > 4;
+        touchH = Math.abs(dy) > FREE_START;
         const B_fixed = a0.t + a0.h;
-        let targetT = Math.max(0, Math.min(B_fixed - FREE_MIN_H, a0.t + dy));
+        let targetT = Math.max(0, Math.min(B_fixed - minH, a0.t + dy));
         if (!alt && touchH) {
           sy = freeBestSnap([{ edge: targetT, targets: [0, ...snapEdges.flatMap(o => [o.t, o.b, o.b + FREE_GAP])] }]);
-          if (sy) targetT = Math.max(0, Math.min(B_fixed - FREE_MIN_H, targetT + sy.d));
+          if (sy) targetT = Math.max(0, Math.min(B_fixed - minH, targetT + sy.d));
         }
 
         if (touchH) {
@@ -3708,50 +3775,84 @@ document.addEventListener("pointerdown", e => {
           });
         }
 
-        T = targetT;
-        Hd = B_fixed - targetT;
+        if (touchH) {
+          T = targetT;
+          Hd = Math.max(minH, B_fixed - targetT);
+        }
       }
-
-      p.x = L / W;
-      p.w = Wd / W;
-      card.style.left = (p.x * 100) + "%";
-      card.style.width = (p.w * 100) + "%";
 
       p.y = Math.round(T);
       card.style.top = p.y + "px";
 
       if (touchH) {
         p.h = Math.round(Hd);
-        card.style.height = p.h + "px";
-        card.classList.add("sized");
+        showHeight(card, p.h);
+      } else {
+        if (orig.h) p.h = orig.h; else delete p.h;
+        // Höhe unverändert. Statistik mit Auto-Höhe: folgt dem Inhalt bei der neuen Breite
+        if (box.id === "statsCanvas") showHeight(card, orig.h ? Math.max(minH, orig.h) : 0);
+        else if (orig.h) showHeight(card, a0.h);
       }
       freeUpdateBadge(card, p);
     }
 
     others.forEach(o => showPreview(o, preview.get(o.c)));
+    settle();
     freeShowGuides(box, sx, sy);
     freeUpdateHeight(box);
-    if (scrolled) raf = requestAnimationFrame(tick);
+    if (scrolled) raf = requestAnimationFrame(() => tick());
+  }
+
+  function schedule() {
+    if (started && !raf) raf = requestAnimationFrame(() => tick());
   }
 
   function onMove(ev) {
+    if (ev.pointerId !== e.pointerId) return;
     lastX = ev.clientX;
     lastY = ev.clientY;
     alt = ev.altKey;
-    if (!raf) raf = requestAnimationFrame(tick);
+    if (!started && Math.hypot(lastX - e.clientX, lastY - e.clientY) >= FREE_START) begin();
+    schedule();
   }
 
-  function onUp(ev) {
+  // Räumt auf. Danach zeigt freeRender den gespeicherten Stand.
+  function stop() {
     done = true;
+    freeCancelDrag = null;
     if (raf) cancelAnimationFrame(raf);
-    try { card.releasePointerCapture(ev.pointerId); } catch {}
+    try { (handleEl || card).releasePointerCapture(e.pointerId); } catch {}
     document.removeEventListener("pointermove", onMove);
     document.removeEventListener("pointerup", onUp);
-    document.removeEventListener("pointercancel", onUp);
+    document.removeEventListener("pointercancel", onCancel);
+    document.removeEventListener("scroll", schedule, true);
+    if (!started) return;
     card.classList.remove("free-active");
+    others.forEach(o => o.c.classList.remove("free-anim"));
     document.body.classList.remove("free-dragging", "free-resizing");
     document.body.removeAttribute("data-resize-dir");
     freeShowGuides(box, null, null);
+  }
+
+  // Vom System abgebrochen (z. B. Touch-Geste) oder Esc: alles bleibt, wie es war
+  function onCancel(ev) {
+    if (ev && ev.pointerId !== e.pointerId) return;
+    stop();
+    if (started) freeRender(box);
+  }
+
+  function onUp(ev) {
+    if (ev.pointerId !== e.pointerId) return;
+    if (started) {
+      // Letzte Zeigerposition noch übernehmen und ohne Animation messen
+      lastX = ev.clientX;
+      lastY = ev.clientY;
+      others.forEach(o => o.c.classList.remove("free-anim"));
+      if (raf) cancelAnimationFrame(raf);
+      tick(true);
+    }
+    stop();
+    if (!started) return;
 
     // Neue Lage aller Felder speichern
     cfg[id] = freeSanitize(p);
@@ -3763,13 +3864,14 @@ document.addEventListener("pointerdown", e => {
     });
     freeNormalizeZ(box);
     saveLayout();
-    others.forEach(o => o.c.classList.remove("free-anim"));
     freeRender(box);
   }
 
+  freeCancelDrag = () => onCancel();
   document.addEventListener("pointermove", onMove);
   document.addEventListener("pointerup", onUp);
-  document.addEventListener("pointercancel", onUp);
+  document.addEventListener("pointercancel", onCancel);
+  document.addEventListener("scroll", schedule, true);
 });
 
 // Dynamischer Cursor beim Überfahren der Karten im Bearbeitungsmodus
@@ -3870,7 +3972,10 @@ if ("ResizeObserver" in window) {
 } else {
   window.addEventListener("resize", freeRenderAll);
 }
-freeStackedMQ.addEventListener?.("change", freeRenderAll);
+freeStackedMQ.addEventListener?.("change", () => {
+  if (freeStackedMQ.matches && document.body.classList.contains("layout-edit")) setLayoutEdit(false);
+  else freeRenderAll();
+});
 
 /* ============================================================
    INHALT WÄCHST MIT DEM FELD
@@ -3893,7 +3998,8 @@ function cardWidthRatio(card) {
     // Andere Seiten: Standard ist das Raster – halbe Breite, ein einzelnes Feld ganze Breite
     const def = box.id === "timerCanvas" ? FREE_DEFAULTS[card.dataset.card]?.w
       : (freeCards(box).length === 1 ? 1 : 0.5 - FREE_GAP / 2 / (box.clientWidth || 1));
-    return p && def ? p.w / def : 1;
+    const w = parseFloat(card.style.width) / 100 || p?.w;   // beim Ziehen gilt schon die neue Breite
+    return w && def ? w / def : 1;
   }
   const s = getCardSize(card);
   if (!s.w) return 1;
@@ -3928,10 +4034,14 @@ function applyCardZoom(card) {
     z = lo;
   } else {
     const r = cardWidthRatio(card);
-    z = Math.min(CARD_ZOOM_MAX, Math.max(CARD_ZOOM_MIN, r < 1 ? r : Math.sqrt(r)));
+    // Gerundet, damit ein Pixel Unterschied in der Breite nicht gleich alles auf 0,99 verkleinert
+    z = Math.round(Math.min(CARD_ZOOM_MAX, Math.max(CARD_ZOOM_MIN, r < 1 ? r : Math.sqrt(r))) * 100) / 100;
     setCardZoom(card, z);
-    // Feste Höhe: Vergrösserung zurücknehmen, bis nichts mehr übersteht (nie kleiner als normal)
-    for (let i = 0; i < 3 && z > 1 && card.classList.contains("sized") && !cardFits(card); i++) {
+    // Feste Höhe: Vergrösserung zurücknehmen, bis nichts mehr übersteht (nie kleiner als normal).
+    // Nicht in der Statistik: dort wächst das Feld mit dem Inhalt, der Massstab hinge sonst davon ab,
+    // wie hoch das Feld vorher war.
+    const grows = card.parentElement?.id === "statsCanvas";
+    for (let i = 0; i < 3 && !grows && z > 1 && card.classList.contains("sized") && !cardFits(card); i++) {
       z = Math.max(1, z * card.clientHeight / card.scrollHeight);
       setCardZoom(card, z);
     }
