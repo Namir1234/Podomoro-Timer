@@ -364,21 +364,6 @@ input::placeholder { color: var(--muted); }
 }
 .link-btn:hover { color: var(--text); text-decoration-thickness: 2px; }
 
-/* ===== Zitate ===== */
-.quote-main { text-align: center; padding: var(--space-xl) var(--space-lg); }
-.quote-main blockquote { font-size: var(--text-2xl); line-height: 1.35; font-weight: 500; letter-spacing: -.015em; text-wrap: balance; }
-.quote-main cite { display: block; margin-top: var(--space-md); color: var(--muted); font-style: normal; font-weight: 500; font-size: var(--text-sm); }
-.quote-list .q { padding: var(--space-sm) 0; border-bottom: var(--rule-hair) solid var(--border); font-size: var(--text-md); line-height: 1.5; color: var(--color-ink-2); }
-.quote-list .q small { color: var(--muted); display: block; margin-top: var(--space-2xs); font-size: var(--text-sm); }
-.fav { cursor: pointer; float: right; margin-left: var(--space-sm); font-size: 1.1rem; background: none; border: 0; color: var(--muted); transition: color var(--dur-micro) var(--ease-out); }
-.fav:hover { color: var(--text); }
-.fav.on { color: var(--accent); }
-.quote-list .q .lang { float: right; margin-left: var(--space-sm); color: var(--muted); font-size: var(--text-xs); }
-.chips { display: flex; gap: var(--space-xs); margin-bottom: var(--space-md); }
-.chips button { border: var(--rule-hair) solid var(--border); background: transparent; color: var(--muted); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-stock); cursor: pointer; font-size: var(--text-sm); font-weight: 500; transition: border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
-.chips button:hover { color: var(--text); border-color: var(--muted); }
-.chips button.active { border-color: var(--color-rule-2); background: var(--hover); color: var(--text); }
-
 /* ===== Piktogramme (SVG-Dateien aus dem Ordner img) ===== */
 .icon { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; margin-right: var(--space-sm); }
 nav .icon { opacity: .6; }
@@ -398,8 +383,6 @@ h2 .icon { width: 18px; height: 18px; margin-right: var(--space-xs); opacity: .8
 .back:active { background: var(--border); }
 .back .icon { opacity: .6; }
 .back:hover .icon { opacity: 1; }
-
-.quote-list .q .orig { display: block; color: var(--muted); font-style: italic; margin-top: var(--space-2xs); }
 
 /* ===== Umschalter Pomodoro / Timer / Stoppuhr ===== */
 /* Umschalter oben auf der Timer-Seite: nur die gewählte Ansicht zeigen */
@@ -469,15 +452,6 @@ h2 .icon { width: 18px; height: 18px; margin-right: var(--space-xs); opacity: .8
 .todo-del { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 1rem; padding: var(--space-2xs) var(--space-xs); line-height: 1; transition: color var(--dur-micro) var(--ease-out); }
 .todo-del:hover { color: var(--color-error); }
 
-/* ===== Zitate: eine Seite, drei Arten ===== */
-#zitate.page.active { display: block; }
-.qtabs { display: flex; gap: var(--space-xs); flex-wrap: wrap; margin-bottom: var(--space-md); }
-.qtabs button { border: 1.5px solid var(--border); background: transparent; color: var(--muted); padding: var(--space-xs) 20px; min-height: 40px; border-radius: var(--radius-stock); cursor: pointer; font-size: var(--text-sm); font-weight: 600; transition: border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out); }
-.qtabs button:hover { color: var(--text); border-color: var(--muted); }
-.qtabs button.active { border-color: transparent; background: var(--hover); color: var(--text); box-shadow: var(--edge-stock), var(--cast-stock); }
-.qview { display: none; }
-.qview.active { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-md); align-items: start; }
-
 /* ===== Timer-Seite: Übersicht ===== */
 .today-stats { display: flex; gap: 0; flex-wrap: wrap; border-top: var(--rule-hair) solid var(--color-rule-2); border-bottom: var(--rule-hair) solid var(--border); }
 .today-stats > div { flex: 1; min-width: 72px; padding: var(--space-sm) var(--space-sm) var(--space-sm) 0; }
@@ -501,14 +475,6 @@ h2 .icon { width: 18px; height: 18px; margin-right: var(--space-xs); opacity: .8
 
 .quote-card blockquote { font-size: var(--text-lg); line-height: 1.45; font-weight: 500; letter-spacing: -.01em; }
 .quote-card cite { display: block; margin-top: var(--space-sm); color: var(--muted); font-style: normal; font-weight: 500; font-size: var(--text-sm); }
-
-/* ===== Eigene Zitate hinzufügen ===== */
-.quote-add { display: grid; grid-template-columns: minmax(0, 1fr) 172px auto; gap: var(--space-xs); margin-bottom: var(--space-md); }
-.quote-add .btn { padding: var(--space-xs) 20px; }
-.quote-list .q .qdel { float: right; margin-left: var(--space-xs); background: none; border: 0; color: var(--muted); cursor: pointer; font-size: var(--text-md); line-height: 1; transition: color var(--dur-micro) var(--ease-out); }
-.quote-list .q .qdel:hover { color: var(--color-error); }
-@media (max-width: 560px) { .quote-add { grid-template-columns: minmax(0, 1fr); } }
-.chips .shuffle { margin-left: auto; }
 
 /* ===== Menü anpassen ===== */
 nav button[hidden] { display: none; }
@@ -790,13 +756,11 @@ body.layout-edit .card-resize {
 }
 
 /* Karten im Bearbeitungsmodus */
-body.layout-edit .page .card,
-body.layout-edit .qview .card {
+body.layout-edit .page .card {
   outline: 1.5px dashed var(--accent);
   outline-offset: -2px;
 }
-body.layout-edit .page .card:hover,
-body.layout-edit .qview .card:hover {
+body.layout-edit .page .card:hover {
   outline-color: var(--color-accent-2);
 }
 body.layout-edit .card > *:not(.card-edit-bar):not(.card-resize):not(.free-handle) {

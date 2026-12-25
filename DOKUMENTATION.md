@@ -1,17 +1,17 @@
 # Projektdokumentation – Fokus Pomodoro-Timer
 
-Stand: 23. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Timer · Branch `main`
+Stand: 25. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Timer · Branch `main`
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (157 Commits,
-6. Oktober bis 23. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
+Die Chronik weiter unten ist aus der Git-Historie erstellt (159 Commits,
+6. Oktober bis 25. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
 
 ## 1. Überblick
 
-**Fokus** ist ein Pomodoro-Timer mit Statistik, To-dos und Zitaten. Derselbe Web-Code läuft auf drei Arten.
+**Fokus** ist ein Pomodoro-Timer mit Statistik und To-dos. Derselbe Web-Code läuft auf drei Arten.
 Online unter **https://namir1234.github.io/Podomoro-Timer/** (GitHub Pages, Branch `main`):
 
 | Plattform | Technik | Start |
@@ -50,7 +50,7 @@ an und gleicht sie über **Supabase** zwischen Geräten ab.
 - Umschalter oben auf der Timer-Seite: **Pomodoro**, **Timer**, **Stoppuhr** –
   beliebig viele eigene Timer und Stoppuhren (mit Runden), laufen auch nach
   dem Neuladen weiter
-- Felder auf allen Seiten (Timer, To-do, Statistik, Zitate)
+- Felder auf allen Seiten (Timer, To-do, Statistik)
   frei verschieben und in der Grösse ändern, Inhalt skaliert mit; Timer- und
   Statistik-Seite passen immer auf einen Bildschirm, die untersten Felder
   reichen bis zum unteren Rand; beim Anordnen zeigt eine gestrichelte Linie,
@@ -67,7 +67,7 @@ an und gleicht sie über **Supabase** zwischen Geräten ab.
   maximierten Uhr Leertaste Start/Pause und R Reset)
 - Startseite mit Screenshots (erzeugt mit `npm run screenshots`) und Link
   zum Quellcode
-- Zitate: grosser Pool, zufällige Auswahl, eigene Zitate mit Autor
+- Zitat-Karte auf der Timer-Seite: bei jedem Öffnen ein zufälliges Zitat
 - Seitenmenü klappt beim Darüberfahren auf, Menüpunkte ein-/ausblenden und sortieren
 - Mobile Ansicht mit Hamburger-Menü
 - Sprache: Deutsch, Englisch, Französisch, Italienisch, Ungarisch
@@ -1438,7 +1438,8 @@ aufräumen, vorzeigbar machen, ausbauen).
 | 19:02 | ac413ac | Store-Paket fuer den Microsoft Store (AppX) | claude/project-thread-gjyn99 | 31, +155 / −16 |
 | 19:31 | 3d33803 | Store-Identitaet aus dem Partner Center eingetragen | claude/project-thread-gjyn99 | 2, +13 / −10 |
 | 19:47 | 82cb329 | README: Hinweis zu makeappx beim Store-Build | claude/project-thread-gjyn99 | 2, +12 / −4 |
-| 23.12. 20:35 | (dieser Commit) | Datenschutz und Impressum mit echten Angaben | claude/project-thread-gjyn99 | 3, +33 / −28 |
+| 23.12. 20:32 | 859ac8b | Datenschutz und Impressum mit echten Angaben | claude/project-thread-gjyn99 | 3, +33 / −28 |
+| 23.12. 20:34 | 95fa3f4 | Merge pull request #7 | main | Merge |
 
 - Warum: Namir will die Windows-App kostenlos im Microsoft Store anbieten. Als
   MSIX/AppX-Paket signiert und hostet der Store die App gratis, ein eigenes
@@ -1473,15 +1474,36 @@ aufräumen, vorzeigbar machen, ausbauen).
     Adresse in Bülach, Kontakt-E-Mail, Supabase-Region Nordeuropa/Stockholm `eu-north-1`).
     `CACHE_NAME` auf `fokus-cache-v62`.
 
+### Phase 37 – Zitate-Menü entfernt (25. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 12:59 | (dieser Commit) | Menue mit den Zitaten entfernt | claude/project-thread-qoul5f | 15, +55 / −488 |
+
+- Warum: Namir will das Menü mit den Zitaten nicht mehr in der App.
+  - Menüpunkt „Zitate“ und die ganze Seite dahinter entfernt (Allgemein, Mönche,
+    Revolutionäre, Favoriten, eigene Zitate hinzufügen), samt Code, Stilen in beiden
+    Designs, Übersetzungen in allen fünf Sprachen und `img/quote.svg`.
+  - Geblieben: die Zitat-Karte „Zum Fokussieren“ auf der Timer-Seite und das Zitat auf der
+    Startseite.
+  - Gespeicherte Daten (`pomo_favs`, `pomo_custom_quotes`) werden nicht gelöscht. Früher
+    hinzugefügte eigene Zitate erscheinen weiter auf der Timer-Karte. Ein gespeichertes Menü
+    mit dem alten Punkt wird beim Laden bereinigt.
+  - `tools/screenshots.js`: Sprache wird jetzt richtig gesetzt (vorher kam die Systemsprache).
+    Screenshots neu erzeugt. `CACHE_NAME` auf `fokus-cache-v63`.
+  - Test: Build + Electron-Smoke-Test grün (3 Menüpunkte), altes Menü mit „Zitate“ in beiden
+    Designs geprüft.
+  - Gepusht nach `origin/claude/project-thread-qoul5f`.
+
 ---
 
 ## 4. Zahlen
 
 | | |
 | --- | --- |
-| Zeitraum | 6. Oktober – 23. Dezember 2026 |
-| Commits | 157 (davon 7 Merges) |
-| Aktive Tage | 18 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10., 11., 23. Dez.) |
+| Zeitraum | 6. Oktober – 25. Dezember 2026 |
+| Commits | 159 (davon 8 Merges) |
+| Aktive Tage | 19 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10., 11., 23., 25. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
 
@@ -1502,8 +1524,8 @@ aufräumen, vorzeigbar machen, ausbauen).
   einem Testkonto prüfen (Konto weg in Authentication → Users, keine Zeilen mehr in
   `user_data`). Andere angemeldete Geräte behalten ihr Token bis zum Ablauf (~1 h);
   deren Uploads scheitern danach.
-- Datenschutz/Impressum (`pages/datenschutz.html`): Angaben seit 23.12. ausgefüllt
-  (auf Branch `claude/project-thread-gjyn99`, online erst nach dem Merge). Der Text ist eine Vorlage und ersetzt keine Rechtsberatung;
+- Datenschutz/Impressum (`pages/datenschutz.html`): Angaben seit 23.12. ausgefüllt und
+  online. Der Text ist eine Vorlage und ersetzt keine Rechtsberatung;
   die Übersetzungen (EN, FR, IT, HU) sind ungeprüft.
 - App Store Connect: Datenschutz-URL
   https://namir1234.github.io/Podomoro-Timer/pages/datenschutz.html eintragen und die

@@ -48,7 +48,7 @@ const BEISPIEL = `(() => {
     { id: 4, text: "Projektarbeit", done: true, due: "" }
   ]));
   localStorage.setItem("pomo_chart_range", "weeks");
-  localStorage.setItem("pomo_lang", "de");
+  localStorage.setItem("pomo_lang", JSON.stringify("de"));
   localStorage.setItem("pomo_onboarded", "true");   // Einfuehrung nicht ueber den Bildern
 })()`;
 

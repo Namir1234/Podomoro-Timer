@@ -67,49 +67,12 @@ const QUOTES = [
   { t: { de: "Motivation bringt dich in Gang. Gewohnheit hält dich in Bewegung.", en: "Motivation is what gets you started. Habit is what keeps you going.", fr: "La motivation te fait démarrer. L’habitude te fait continuer.", it: "La motivazione ti fa iniziare. L’abitudine ti fa continuare.", hu: "A motiváció elindít. A szokás tovább visz." }, a: "Jim Ryun", n: ["attr"] }
 ];
 
-// Zitate asiatischer Mönche in der Originalsprache (a = Name im Original, r = Umschrift)
-const MONK_QUOTES = [
-  { t: "門松は冥土の旅の一里塚　めでたくもありめでたくもなし", a: "一休宗純", r: "Ikkyū Sōjun", lang: "ja" },
-  { t: "世の中は食うて糞して寝て起きて　さてその後は死ぬるばかりぞ", a: "一休宗純", r: "Ikkyū Sōjun", n: ["attr"], lang: "ja" },
-  { t: "祖死、父死、子死、孫死。", a: "仙厓義梵", r: "Sengai Gibon", n: ["attr"], lang: "ja" },
-  { t: "死にとうない。", a: "仙厓義梵", r: "Sengai Gibon", n: ["last", "attr"], lang: "ja" },
-  { t: "災難に逢う時節には災難に逢うがよく候。死ぬ時節には死ぬがよく候。是はこれ災難をのがるる妙法にて候。", a: "良寛", r: "Ryōkan", lang: "ja" },
-  { t: "散る桜　残る桜も　散る桜", a: "良寛", r: "Ryōkan", n: ["attr"], lang: "ja" },
-  { t: "逢佛殺佛，逢祖殺祖。", a: "臨濟義玄", r: "Linji Yixuan", lang: "zh-Hant" },
-  { t: "「如何是佛？」「乾屎橛。」", a: "雲門文偃", r: "Yunmen Wenyan", lang: "zh-Hant" },
-  { t: "我當時若見，一棒打殺與狗子喫卻，貴圖天下太平。", a: "雲門文偃", r: "Yunmen Wenyan", lang: "zh-Hant" },
-  { t: "「如何是佛？」「麻三斤。」", a: "洞山守初", r: "Dongshan Shouchu", lang: "zh-Hant" },
-  { t: "「狗子還有佛性也無？」「無。」", a: "趙州從諗", r: "Zhaozhou Congshen", lang: "zh-Hant" },
-  { t: "「喫粥了也未？」「喫粥了也。」「洗鉢盂去。」", a: "趙州從諗", r: "Zhaozhou Congshen", lang: "zh-Hant" },
-  { t: "道得也三十棒，道不得也三十棒。", a: "德山宣鑒", r: "Deshan Xuanjian", lang: "zh-Hant" },
-  { t: "大眾道得即救，道不得即斬卻也。", a: "南泉普願", r: "Nanquan Puyuan", lang: "zh-Hant" },
-  { t: "既無舍利，更取兩尊燒。", a: "丹霞天然", r: "Danxia Tianran", lang: "zh-Hant" },
-  { t: "내 말에 속지 마라.", a: "성철", r: "Seongcheol", lang: "ko" },
-  { t: "일생 동안 남녀의 무리를 속여서 하늘을 넘치는 죄업은 수미산을 지나친다.", a: "성철", r: "Seongcheol", n: ["farewell"], lang: "ko" }
-];
-
-// Zitate berühmter Revolutionäre (o = Original; wird nur gezeigt, wenn es von der Übersetzung abweicht)
-const REVO_QUOTES = [
-  { t: { de: "Seien wir realistisch – verlangen wir das Unmögliche.", en: "Let's be realistic – let's demand the impossible.", fr: "Soyons réalistes, exigeons l’impossible.", it: "Siamo realisti, esigiamo l’impossibile.", hu: "Legyünk realisták, követeljük a lehetetlent." }, a: "Che Guevara", n: ["attr"], o: "Seamos realistas, exijamos lo imposible." },
-  { t: { de: "Freiheit ist immer die Freiheit der Andersdenkenden.", en: "Freedom is always the freedom of those who think differently.", fr: "La liberté, c’est toujours la liberté de celui qui pense autrement.", it: "La libertà è sempre la libertà di chi la pensa diversamente.", hu: "A szabadság mindig a másként gondolkodók szabadsága." }, a: "Rosa Luxemburg", o: "Freiheit ist immer die Freiheit der Andersdenkenden." },
-  { t: { de: "Nach dem Erklimmen eines hohen Berges entdeckt man nur, dass es noch viele weitere Berge zu erklimmen gibt.", en: "After climbing a great hill, one only finds that there are many more hills to climb.", fr: "Après avoir gravi une haute colline, on découvre seulement qu’il reste beaucoup d’autres collines à gravir.", it: "Dopo aver scalato una grande collina, si scopre solo che ci sono molte altre colline da scalare.", hu: "Egy nagy hegy megmászása után az ember csak azt látja, hogy még sok hegyet kell megmásznia." }, a: "Nelson Mandela", o: "After climbing a great hill, one only finds that there are many more hills to climb." },
-  { t: { de: "Das Vaterland oder den Tod – wir werden siegen.", en: "Homeland or death – we will win.", fr: "La patrie ou la mort, nous vaincrons.", it: "La patria o la morte, vinceremo.", hu: "Haza vagy halál – győzni fogunk." }, a: "Thomas Sankara", o: "La patrie ou la mort, nous vaincrons." },
-  { t: { de: "Nichts ist kostbarer als Unabhängigkeit und Freiheit.", en: "Nothing is more precious than independence and freedom.", fr: "Rien n’est plus précieux que l’indépendance et la liberté.", it: "Niente è più prezioso dell’indipendenza e della libertà.", hu: "Semmi sem értékesebb a függetlenségnél és a szabadságnál." }, a: "Hồ Chí Minh", o: "Không có gì quý hơn độc lập, tự do." },
-  { t: { de: "Lieber im Stehen sterben als auf den Knien leben.", en: "I would rather die on my feet than live on my knees.", fr: "Je préfère mourir debout que vivre à genoux.", it: "Preferisco morire in piedi che vivere in ginocchio.", hu: "Inkább halok meg állva, mint hogy térden éljek." }, a: "Emiliano Zapata", n: ["attr"], o: "Prefiero morir de pie que vivir de rodillas." },
-  { t: { de: "Die Philosophen haben die Welt nur verschieden interpretiert; es kommt aber darauf an, sie zu verändern.", en: "The philosophers have only interpreted the world in various ways; the point, however, is to change it.", fr: "Les philosophes n’ont fait qu’interpréter le monde de différentes manières ; ce qui importe, c’est de le transformer.", it: "I filosofi hanno soltanto interpretato il mondo in modi diversi; ma si tratta di trasformarlo.", hu: "A filozófusok csak különbözőképpen értelmezték a világot; a feladat az, hogy megváltoztassuk." }, a: "Karl Marx", o: "Die Philosophen haben die Welt nur verschieden interpretiert; es kommt aber darauf an, sie zu verändern." },
-  { t: { de: "Die Zukunft gehört denen, die sich heute darauf vorbereiten.", en: "The future belongs to those who prepare for it today.", fr: "L’avenir appartient à ceux qui s’y préparent aujourd’hui.", it: "Il futuro appartiene a chi si prepara oggi.", hu: "A jövő azoké, akik ma felkészülnek rá." }, a: "Malcolm X", o: "The future belongs to those who prepare for it today." },
-  { t: { de: "Die Kunst zu siegen lernt man in den Niederlagen.", en: "The art of winning is learned in defeat.", fr: "L’art de vaincre s’apprend dans les défaites.", it: "L’arte di vincere si impara nelle sconfitte.", hu: "A győzelem művészetét a vereségekből tanuljuk." }, a: "Simón Bolívar", o: "El arte de vencer se aprende en las derrotas." },
-  { t: { de: "Sei selbst die Veränderung, die du dir für die Welt wünschst.", en: "Be the change that you wish to see in the world.", fr: "Sois le changement que tu veux voir dans le monde.", it: "Sii il cambiamento che vuoi vedere nel mondo.", hu: "Légy te magad a változás, amit látni szeretnél a világban." }, a: "Mahatma Gandhi", n: ["attr"], o: "Be the change that you wish to see in the world." },
-  { t: { de: "Mit meinem Sturz hat man nur den Stamm des Freiheitsbaumes gefällt – er treibt aus den Wurzeln neu aus, denn sie sind tief und zahlreich.", en: "In overthrowing me, you have cut down only the trunk of the tree of liberty. It will spring up again from the roots, for they are numerous and deep.", fr: "En me renversant, on n'a abattu à Saint-Domingue que le tronc de l'arbre de la liberté des Noirs ; il repoussera par les racines, car elles sont profondes et nombreuses.", it: "Rovesciandomi, avete abbattuto soltanto il tronco dell’albero della libertà: ricrescerà dalle radici, perché sono profonde e numerose.", hu: "Megbuktatásommal csak a szabadság fájának törzsét vágták ki – a gyökereiből újra kihajt, mert azok mélyek és számosak." }, a: "Toussaint Louverture", o: "En me renversant, on n'a abattu à Saint-Domingue que le tronc de l'arbre de la liberté des Noirs ; il repoussera par les racines, car elles sont profondes et nombreuses." }
-];
-
 // Autor mit Zusätzen, z. B. "Mark Twain (zugeschrieben)"
 const noteText = n => (n || []).map(k => t("q." + k));
 function authorText(q) {
   const notes = noteText(q.n);
   return L(q.a) + (notes.length ? ` (${notes.join(", ")})` : "");
 }
-const monkAuthor = q => `${q.a} (${[q.r, ...noteText(q.n)].join(", ")})`;
 const wrapQuote = s => t("q.wrap", { t: s });
 
 const DEFAULTS = { focus: 25, focusSec: 0, short: 5, shortSec: 0, long: 15, longSec: 0, rounds: 4, sound: 1, notify: 1, autoBreak: 0, autoFocus: 0, useSeconds: false, goal: 4, weekGoal: 20, noise: "off", noiseVol: 40 };
@@ -122,8 +85,7 @@ const save = (key, value) => { if (cloud.wiping) return; try { localStorage.setI
 let settings = { ...DEFAULTS, ...load("pomo_settings", {}) };
 let sessions = load("pomo_sessions", []);       // [{date:"2026-10-06", ts:..., min:25, subject:"...", over: Minuten länger gearbeitet}]
 let breaks = load("pomo_breaks", []);           // [{date, ts, min, kind:"short"|"long", over: Minuten Pause überzogen}]
-let favs = load("pomo_favs", []).map(f => typeof f === "number" ? "b" + f : f);   // Favoriten als IDs
-let customQuotes = load("pomo_custom_quotes", []);   // eigene Zitate [{ id, t, a }]
+let customQuotes = load("pomo_custom_quotes", []);   // früher hinzugefügte eigene Zitate [{ id, t, a }], nur noch für die Karte auf der Timer-Seite
 
 const $ = id => document.getElementById(id);
 const dayKey = d => { const x = new Date(d); return x.getFullYear() + "-" + String(x.getMonth()+1).padStart(2,"0") + "-" + String(x.getDate()).padStart(2,"0"); };
@@ -1632,16 +1594,13 @@ $("clearBtn").onclick = () => {
 };
 
 /* ============================================================
-   ZITATE
+   ZITAT-KARTE (Timer-Seite)
    ============================================================ */
-let currentQuote = "";
-let filter = "all";
-
 // Eingebaute + eigene Zitate, jedes mit stabiler ID (Text und Autor in der aktuellen Sprache)
 function allQuotes() {
   return [
-    ...QUOTES.map((q, i) => ({ t: L(q.t), a: authorText(q), id: "b" + i, custom: false })),
-    ...customQuotes.map(q => ({ t: q.t, a: !q.a || q.a === "Unbekannt" ? t("q.unknown") : q.a, id: q.id, custom: true }))
+    ...QUOTES.map((q, i) => ({ t: L(q.t), a: authorText(q), id: "b" + i })),
+    ...customQuotes.map(q => ({ t: q.t, a: !q.a || q.a === "Unbekannt" ? t("q.unknown") : q.a, id: q.id }))
   ];
 }
 
@@ -1652,154 +1611,6 @@ function paintQuote(textEl, authorEl, id) {
   $(authorEl).textContent = "– " + q.a;
   return true;
 }
-
-function showQuote() {
-  const list = allQuotes();
-  let i;
-  do { i = Math.floor(Math.random() * list.length); } while (list[i].id === currentQuote && list.length > 1);
-  currentQuote = list[i].id;
-  paintQuote("qText", "qAuthor", currentQuote);
-}
-
-// Pro Seitenaufruf wird nur eine zufällige Auswahl gezeigt – bei jedem Öffnen eine andere
-const QUOTE_BATCH = 10;
-let quoteBatch = [];
-function shuffleQuoteBatch() {
-  const ids = allQuotes().map(q => q.id);
-  for (let i = ids.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [ids[i], ids[j]] = [ids[j], ids[i]];
-  }
-  quoteBatch = ids.slice(0, QUOTE_BATCH);
-}
-shuffleQuoteBatch();
-
-function renderQuoteList() {
-  const all = allQuotes();
-  const list = filter === "fav"
-    ? all.filter(q => favs.includes(q.id))
-    : quoteBatch.map(id => all.find(q => q.id === id)).filter(Boolean);
-  $("quoteList").innerHTML = list.length ? list.map(q => `
-    <div class="q">
-      <button type="button" class="fav ${favs.includes(q.id) ? "on" : ""}" data-id="${q.id}" title="${esc(t("q.fav"))}" aria-label="${esc(t("q.fav"))}" aria-pressed="${favs.includes(q.id)}">${favs.includes(q.id) ? "★" : "☆"}</button>
-      ${q.custom ? `<button type="button" class="qdel" data-id="${q.id}" title="${esc(t("q.delOwn"))}" aria-label="${esc(t("a11y.item", { action: t("btn.delete"), name: q.t }))}">✕</button>` : ""}
-      ${esc(wrapQuote(q.t))}<small>– ${esc(q.a)}</small>
-    </div>`).join("") : `<p style="color:var(--muted)">${esc(t("q.noFavs"))}</p>`;
-  $("quoteList").querySelectorAll(".fav").forEach(b => b.onclick = () => {
-    const id = b.dataset.id;
-    favs = favs.includes(id) ? favs.filter(f => f !== id) : [...favs, id];
-    save("pomo_favs", favs);
-    renderQuoteList();
-    // Liste wird neu gezeichnet: Fokus auf denselben Stern zurück (falls noch sichtbar)
-    $("quoteList").querySelector(`.fav[data-id="${id}"]`)?.focus();
-  });
-  $("quoteList").querySelectorAll(".qdel").forEach(b => b.onclick = () => {
-    const id = b.dataset.id;
-    customQuotes = customQuotes.filter(q => q.id !== id);
-    favs = favs.filter(f => f !== id);
-    save("pomo_custom_quotes", customQuotes);
-    save("pomo_favs", favs);
-    renderQuoteList();
-  });
-}
-
-$("quoteAddForm").onsubmit = e => {
-  e.preventDefault();
-  const t = $("qNewText").value.trim();
-  if (!t) return;
-  const a = $("qNewAuthor").value.trim();   // leer = "Unbekannt" in der jeweiligen Sprache
-  const id = "c" + Date.now();
-  customQuotes.push({ id, t, a });
-  save("pomo_custom_quotes", customQuotes);
-  quoteBatch = [id, ...quoteBatch];   // neues Zitat sofort oben anzeigen
-  $("qNewText").value = ""; $("qNewAuthor").value = "";
-  renderQuoteList();
-};
-
-function markFilter() {
-  document.querySelectorAll(".chips button[data-filter]").forEach(x => {
-    x.classList.toggle("active", x.dataset.filter === filter);
-    x.setAttribute("aria-pressed", String(x.dataset.filter === filter));
-  });
-}
-document.querySelectorAll(".chips button[data-filter]").forEach(b => b.onclick = () => {
-  filter = b.dataset.filter; markFilter(); renderQuoteList();
-});
-$("nextQuote").onclick = showQuote;
-$("shuffleQuotes").onclick = () => {
-  shuffleQuoteBatch();
-  filter = "all";
-  markFilter();
-  renderQuoteList();
-};
-
-// Umschalten zwischen den drei Zitat-Arten auf der einen Zitate-Seite
-document.querySelectorAll(".qtabs button").forEach(b => b.onclick = () => {
-  document.querySelectorAll(".qtabs button").forEach(x => { x.classList.remove("active"); x.setAttribute("aria-pressed", "false"); });
-  document.querySelectorAll(".qview").forEach(v => v.classList.remove("active"));
-  b.classList.add("active");
-  b.setAttribute("aria-pressed", "true");
-  $("qview-" + b.dataset.qtab).classList.add("active");
-});
-
-/* ============================================================
-   MÖNCHS-ZITATE (in der Originalsprache)
-   ============================================================ */
-let currentMonk = -1;
-
-function showMonkQuote() {
-  let i;
-  do { i = Math.floor(Math.random() * MONK_QUOTES.length); } while (i === currentMonk && MONK_QUOTES.length > 1);
-  currentMonk = i;
-  paintMonkQuote();
-}
-
-function paintMonkQuote() {
-  const q = MONK_QUOTES[currentMonk];
-  $("mText").textContent = q.t;
-  $("mText").lang = q.lang;
-  $("mAuthor").textContent = "– " + monkAuthor(q);
-}
-
-function renderMonkList() {
-  $("monkList").innerHTML = MONK_QUOTES.map(q => `
-    <div class="q">
-      <span class="lang">${esc(t("lang." + q.lang))}</span>
-      <span lang="${q.lang}">${esc(q.t)}</span><small>– ${esc(monkAuthor(q))}</small>
-    </div>`).join("");
-}
-
-$("nextMonk").onclick = showMonkQuote;
-
-/* ============================================================
-   REVOLUTIONÄRE
-   ============================================================ */
-let currentRevo = -1;
-
-function showRevoQuote() {
-  let i;
-  do { i = Math.floor(Math.random() * REVO_QUOTES.length); } while (i === currentRevo && REVO_QUOTES.length > 1);
-  currentRevo = i;
-  paintRevoQuote();
-}
-
-function paintRevoQuote() {
-  const q = REVO_QUOTES[currentRevo];
-  $("rText").textContent = wrapQuote(L(q.t));
-  $("rAuthor").textContent = "– " + authorText(q);
-}
-
-function renderRevoList() {
-  $("revoList").innerHTML = REVO_QUOTES.map(q => {
-    const text = L(q.t);
-    return `
-    <div class="q">
-      ${esc(wrapQuote(text))}${q.o && q.o !== text ? `<span class="orig">${esc(q.o)}</span>` : ""}<small>– ${esc(authorText(q))}</small>
-    </div>`;
-  }).join("");
-}
-
-$("nextRevo").onclick = showRevoQuote;
 
 /* ============================================================
    TO-DO (im Browser gespeichert)
@@ -2217,7 +2028,7 @@ applyMenu();
 const GRID_COLS = 12;
 const MIN_SPAN = 3;
 let layout = load("pomo_layout", {});
-const layoutBoxes = [...document.querySelectorAll(".page, .qview")].filter(box => box.querySelector(":scope > .card"));
+const layoutBoxes = [...document.querySelectorAll(".page")].filter(box => box.querySelector(":scope > .card"));
 
 function getBoxCards(box) {
   return [...box.children].filter(el => el.classList.contains("card"));
@@ -2669,7 +2480,7 @@ let draggedCard = null;
 
 document.addEventListener("dragstart", e => {
   if (!document.body.classList.contains("layout-edit")) return;
-  const card = e.target.closest(".page .card, .qview .card");
+  const card = e.target.closest(".page .card");
   if (!card || card.closest(".free-canvas")) return;
   draggedCard = card;
   card.classList.add("is-dragging");
@@ -2679,7 +2490,7 @@ document.addEventListener("dragstart", e => {
 
 document.addEventListener("dragover", e => {
   if (!draggedCard) return;
-  const target = e.target.closest(".page .card, .qview .card");
+  const target = e.target.closest(".page .card");
   if (!target || target === draggedCard || target.parentElement !== draggedCard.parentElement) return;
   e.preventDefault();
   e.dataTransfer.dropEffect = "move";
@@ -2884,7 +2695,7 @@ function setLayoutEdit(on) {
   $("layoutEditBtn")?.classList.toggle("active", on);
 
   // Felder im freien Layout werden per Pointer-Events verschoben, nicht per HTML5-Drag
-  document.querySelectorAll(".page .card, .qview .card").forEach(card => {
+  document.querySelectorAll(".page .card").forEach(card => {
     card.draggable = on && !card.closest(".free-canvas");
   });
 
@@ -3027,7 +2838,7 @@ function freeMeasureDefaults(box) {
     Object.assign(cfg, freeGetInitialPositions());
     return;
   }
-  // Übernimmt die alte Raster-Anordnung (gespeichert unter der Seite bzw. dem Zitate-Tab)
+  // Übernimmt die alte Raster-Anordnung (gespeichert unter der Seite)
   const legacy = layout[box.parentElement?.id || ""] || {};
   const order = Array.isArray(legacy.order) ? legacy.order : [];
   const sizes = legacy.size || {};
@@ -3942,7 +3753,7 @@ function applyCardZoom(card) {
   if (changed && card.parentElement?.classList.contains("free-canvas")) freeSchedule(card.parentElement, true);
 }
 
-const allCards = () => document.querySelectorAll(".page .card, .qview .card");
+const allCards = () => document.querySelectorAll(".page .card");
 if ("ResizeObserver" in window) {
   // Erst im nächsten Frame anwenden – sonst meldet der Browser eine ResizeObserver-Schleife
   const zoomRO = new ResizeObserver(entries => {
@@ -4003,13 +3814,7 @@ document.addEventListener("langchange", themeLabel);
 
 document.addEventListener("langchange", () => {
   draw();
-  if (!paintQuote("qText", "qAuthor", currentQuote)) showQuote();
   if (!paintQuote("tQuote", "tQuoteAuthor", timerQuote)) showTimerQuote();
-  renderQuoteList();
-  paintMonkQuote();
-  renderMonkList();
-  paintRevoQuote();
-  renderRevoList();
   renderTodos();
   renderClocks();
   renderToday();
@@ -4028,12 +3833,6 @@ applyI18n();
 freeHandleTitles();
 draw();
 applyTimer(load("pomo_timer", null));
-showQuote();
-renderQuoteList();
-showMonkQuote();
-renderMonkList();
-showRevoQuote();
-renderRevoList();
 renderTodos();
 clockCheckDone(true);
 renderClocks();

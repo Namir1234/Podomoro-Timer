@@ -27,7 +27,6 @@
   --error-text: #e08a6d;  /* Fehlermeldung im Konto-Fenster */
   --warn-text: #e8c468;   /* bald fällig */
   --strong-text: #fff;    /* Schrift auf Hover-Flächen der kleinen Knöpfe */
-  --fav: #ffd34d;         /* Favoriten-Stern */
   --radius: 16px;
 }
 /* Helle Variante (Darstellung "Hell", js/design-boot.js setzt <html data-theme>). Steht nach dem
@@ -56,7 +55,6 @@
   --error-text: #9a3a28;
   --strong-text: #1f261c;
   --warn-text: #735400;
-  --fav: #9a6e00;         /* Symbol: >= 3:1 */
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
@@ -389,19 +387,6 @@ input:focus:not(:focus-visible), select:focus:not(:focus-visible) { outline: non
 .history li span.over { color: var(--accent-text); font-weight: 600; }
 .link-btn { background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: var(--text-sm); margin-top: var(--space-sm); }
 
-/* ===== Zitate ===== */
-.quote-main { text-align: center; padding: var(--space-xl) var(--space-lg); }
-.quote-main blockquote { font-size: var(--text-2xl); line-height: 1.35; font-weight: 600; }
-.quote-main cite { display: block; margin-top: var(--space-md); color: var(--accent-text); font-style: normal; font-weight: 600; font-size: var(--text-sm); }
-.quote-list .q { padding: var(--space-sm) 0; border-bottom: 1px solid var(--border); font-size: var(--text-md); line-height: 1.5; }
-.quote-list .q small { color: var(--muted); display: block; margin-top: var(--space-2xs); font-size: var(--text-sm); }
-.fav { cursor: pointer; float: right; margin-left: var(--space-sm); font-size: 1.1rem; background: none; border: 0; color: var(--muted); }
-.fav.on { color: var(--fav); }
-.quote-list .q .lang { float: right; margin-left: var(--space-sm); color: var(--muted); font-size: var(--text-xs); }
-.chips { display: flex; gap: var(--space-xs); margin-bottom: var(--space-md); }
-.chips button { border: 1px solid var(--border); background: transparent; color: var(--muted); padding: var(--space-xs) var(--space-sm); border-radius: 999px; cursor: pointer; font-size: var(--text-sm); }
-.chips button.active { border-color: var(--accent); color: var(--accent-text); }
-
 /* ===== Piktogramme (SVG-Dateien aus dem Ordner img) ===== */
 .icon { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; margin-right: var(--space-sm); }
 nav .icon { opacity: .6; }
@@ -420,8 +405,6 @@ h2 .icon { margin-right: var(--space-xs); width: 18px; height: 18px; }
 .back:hover { background: var(--hover); color: var(--text); }
 .back .icon { opacity: .6; }
 .back:hover .icon { opacity: 1; }
-
-.quote-list .q .orig { display: block; color: var(--muted); font-style: italic; margin-top: var(--space-2xs); }
 
 /* ===== Umschalter Pomodoro / Timer / Stoppuhr ===== */
 /* Umschalter oben auf der Timer-Seite: nur die gewählte Ansicht zeigen */
@@ -488,15 +471,6 @@ h2 .icon { margin-right: var(--space-xs); width: 18px; height: 18px; }
 .todo-del { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 1rem; padding: var(--space-2xs) var(--space-xs); line-height: 1; }
 .todo-del:hover { color: var(--accent); }
 
-/* ===== Zitate: eine Seite, drei Arten ===== */
-#zitate.page.active { display: block; }
-.qtabs { display: flex; gap: var(--space-xs); flex-wrap: wrap; margin-bottom: var(--space-md); }
-.qtabs button { border: 1px solid var(--border); background: transparent; color: var(--muted); padding: var(--space-xs) 20px; border-radius: 999px; cursor: pointer; font-size: var(--text-sm); font-weight: 600; min-height: 40px; }
-.qtabs button:hover { color: var(--text); }
-.qtabs button.active { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
-.qview { display: none; }
-.qview.active { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-md); align-items: start; }
-
 /* ===== Timer-Seite: Übersicht ===== */
 /* Kacheln wie bei .stat: Masse wie bei Coral, die Kachel ist ein ::before */
 .today-stats { display: flex; gap: 0; flex-wrap: wrap; border-top: 1px solid transparent; border-bottom: 1px solid transparent; }
@@ -519,14 +493,6 @@ h2 .icon { margin-right: var(--space-xs); width: 18px; height: 18px; }
 
 .quote-card blockquote { font-size: var(--text-lg); line-height: 1.45; font-weight: 500; }
 .quote-card cite { display: block; margin-top: var(--space-sm); color: var(--accent); font-style: normal; font-weight: 600; font-size: var(--text-sm); }
-
-/* ===== Eigene Zitate hinzufügen ===== */
-.quote-add { display: grid; grid-template-columns: minmax(0, 1fr) 172px auto; gap: var(--space-xs); margin-bottom: var(--space-md); }
-.quote-add .btn { padding: var(--space-xs) 20px; box-shadow: none; }
-.quote-list .q .qdel { float: right; margin-left: var(--space-xs); background: none; border: 0; color: var(--muted); cursor: pointer; font-size: var(--text-md); line-height: 1; }
-.quote-list .q .qdel:hover { color: var(--accent); }
-@media (max-width: 560px) { .quote-add { grid-template-columns: minmax(0, 1fr); } }
-.chips .shuffle { margin-left: auto; }
 
 /* ===== Menü anpassen ===== */
 nav button[hidden] { display: none; }
@@ -818,14 +784,12 @@ body.layout-edit .card-resize {
 }
 
 /* Karten im Bearbeitungsmodus */
-body.layout-edit .page .card,
-body.layout-edit .qview .card {
+body.layout-edit .page .card {
   outline: 2px dashed var(--accent);
   outline-offset: -2px;
   transition: outline-color .2s;
 }
-body.layout-edit .page .card:hover,
-body.layout-edit .qview .card:hover {
+body.layout-edit .page .card:hover {
   outline-color: var(--break);
 }
 body.layout-edit .card > *:not(.card-edit-bar):not(.card-resize):not(.free-handle) {
@@ -1236,8 +1200,8 @@ body.zen .subject-row { width: min(100%, 420px); }
 }
 
 /* Fette Knopfbeschriftungen (Inter 600) etwas enger, damit sie so breit laufen wie bei Coral (General Sans 500) */
-.modes button, .ttabs button, .btn, .qtabs button, .btn-topbar, .presets button { letter-spacing: -.03em; }
+.modes button, .ttabs button, .btn, .btn-topbar, .presets button { letter-spacing: -.03em; }
 /* Feinabstimmung pro Schriftgrösse und -stärke, gemessen mit tools/compare-designs.js */
 .stat .desc, .today-stats span { letter-spacing: 0; }
-.quote-main blockquote, .quote-card blockquote { letter-spacing: -.035em; }
+.quote-card blockquote { letter-spacing: -.035em; }
 
