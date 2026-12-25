@@ -70,15 +70,16 @@ body {
 body.pause { --accent: var(--break); --on-accent: #1b2119; }
 :root[data-theme="light"] body.pause { --on-accent: #fff; }
 
-/* Seitenmenü links – schmal, wird beim Darüberfahren breiter */
+/* Seitenmenü links – schmal, wird beim Darüberfahren so breit wie der längste Eintrag */
 .sidebar {
   width: 76px; background: var(--card);
   position: fixed; left: 0; top: 0; height: 100vh; z-index: 100;
-  padding: var(--space-lg) var(--space-sm); overflow: hidden; white-space: nowrap;
+  padding: var(--space-lg) var(--space-sm); overflow: hidden auto; scrollbar-width: none; white-space: nowrap;
   display: flex; flex-direction: column;
+  interpolate-size: allow-keywords;   /* Breite bis max-content animieren */
   transition: width .22s ease;
 }
-.sidebar:hover, .sidebar.menu-open, .sidebar:has(:focus-visible) { width: 230px; box-shadow: 6px 0 28px rgba(0,0,0,.45); }
+.sidebar:hover, .sidebar.menu-open, .sidebar:has(:focus-visible) { width: max-content; box-shadow: 6px 0 28px rgba(0,0,0,.45); }
 
 /* Beschriftungen nur sichtbar, wenn die Leiste aufgeklappt ist */
 .sidebar .label { opacity: 0; transition: opacity .15s ease; }
@@ -210,14 +211,15 @@ body.page-timer main {
   .hamburger { display: flex; }
   .sidebar-overlay { display: block; }
   .sidebar, .sidebar:hover, .sidebar:has(:focus-visible) {
-    width: min(260px, 82%); height: 100vh; position: fixed; left: 0; top: 0;
+    width: max-content; max-width: 82%; height: 100vh; position: fixed; left: 0; top: 0;
     padding: 72px var(--space-sm) var(--space-lg); box-shadow: none;
     transform: translateX(-100%);
     transition: transform .25s ease, box-shadow .25s ease;
     overflow-y: auto; z-index: 300;
   }
   .sidebar.open { transform: translateX(0); box-shadow: 10px 0 36px rgba(0,0,0,.5); }
-  .sidebar .label { opacity: 1; }
+  .sidebar .label { opacity: 1; white-space: normal; }   /* zu lange Einträge brechen um */
+  .sidebar .icon { flex-shrink: 0; }
   h1 { padding-bottom: var(--space-sm); }
   nav { flex-direction: column; }
   nav button { text-align: left; white-space: nowrap; justify-content: flex-start; }
