@@ -1,4 +1,4 @@
-const CACHE_NAME = "fokus-cache-v66";
+const CACHE_NAME = "fokus-cache-v67";
 
 const ASSETS = [
   "./",
@@ -21,11 +21,14 @@ const ASSETS = [
   "./style/tokens.css",
   "./style/base.css",
   "./style/fonts/coral.css",
-  "./style/fonts/general-sans-400.woff2",
-  "./style/fonts/general-sans-500.woff2",
-  "./style/fonts/general-sans-600.woff2",
-  "./style/fonts/geist-mono-latin-400.woff2",
-  "./style/fonts/geist-mono-latin-ext-400.woff2",
+  "./style/fonts/schibsted-grotesk-latin-400.woff2",
+  "./style/fonts/schibsted-grotesk-latin-ext-400.woff2",
+  "./style/fonts/schibsted-grotesk-latin-500.woff2",
+  "./style/fonts/schibsted-grotesk-latin-ext-500.woff2",
+  "./style/fonts/schibsted-grotesk-latin-600.woff2",
+  "./style/fonts/schibsted-grotesk-latin-ext-600.woff2",
+  "./style/fonts/schibsted-grotesk-latin-700.woff2",
+  "./style/fonts/schibsted-grotesk-latin-ext-700.woff2",
   "./style/fonts/inter.css",
   "./style/fonts/inter-1.woff2",
   "./style/fonts/inter-10.woff2",

@@ -134,7 +134,7 @@ async function befundErheben() {
     // Erfolge: Karte mit allen Abzeichen und Wochenziel-Balken
     abzeichen: abzeichenZaehlen(),
     wochenziel: !!document.querySelector("#weekGoalBar[role=progressbar]"),
-    // Schrift des aktiven Designs (Coral: General Sans, Original: Inter)
+    // Schrift des aktiven Designs (Coral: Schibsted Grotesk, Original: Inter)
     schrift: getComputedStyle(document.body).fontFamily.split(",")[0].trim().replace(/["']/g, ""),
     schriftGeladen: (() => {
       const fam = getComputedStyle(document.body).fontFamily.split(",")[0].trim().replace(/["']/g, "");

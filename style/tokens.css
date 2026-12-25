@@ -17,8 +17,8 @@
   --color-accent: oklch(73% 0.125 32); --color-accent-2: oklch(79% 0.11 34); --color-accent-ink: oklch(19% 0.012 40); --color-focus: oklch(78% 0.12 33);
   --color-warn: oklch(83% 0.11 80);
   --shade: 5% 0.01 40; --lit: 100% 0.005 80;
-  --font-display: "General Sans", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display);
-  --font-outlier: "Geist Mono", ui-monospace, monospace;
+  --font-display: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display);
+  --font-outlier: var(--font-display);
   --radius-card: 8px; --radius-input: 6px; --radius-groove: 12px; --radius-pill: 999px; --radius-stock: 8px; --rule-hair: 1px;
   --edge-stock: inset 0 1px 0 oklch(var(--lit) / 0.06), 0 0 0 0.5px oklch(var(--shade) / 0.7);
   --cast-stock: 6px 5px 12px -6px oklch(var(--shade) / 0.65); --cast-stock-lift: 12px 10px 20px -8px oklch(var(--shade) / 0.7);
