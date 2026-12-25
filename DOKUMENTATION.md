@@ -4,7 +4,7 @@ Stand: 25. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Ti
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (170 Commits,
+Die Chronik weiter unten ist aus der Git-Historie erstellt (172 Commits,
 6. Oktober bis 25. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
@@ -1561,7 +1561,8 @@ aufräumen, vorzeigbar machen, ausbauen).
 | Zeit | Hash | Commit | Branch | Umfang |
 | --- | --- | --- | --- | --- |
 | 19:43 | 2995d9c | Design Variante B: flache Felder, eigene Einstellungsseite, Analoguhr | claude/project-thread-bv7pqe | 23, +381 / −93 |
-| 19:45 | (dieser Commit) | Doku: Variante B nachgefuehrt | claude/project-thread-bv7pqe | 1 Datei |
+| 19:45 | 0bffa5e | Doku: Variante B nachgefuehrt | claude/project-thread-bv7pqe | 1 Datei |
+| 19:52 | bbc4623 | Merge pull request #11 | main | Merge |
 
 - Warum: Namir fand die App immer noch stark nach KI aussehend. Nach Recherche zu typischen
   Merkmalen (Schatten auf jeder Karte, Kachel-Kennzahlen, Rillen-Umschalter, Symbol vor jedem
@@ -1585,6 +1586,21 @@ aufräumen, vorzeigbar machen, ausbauen).
     Einstellungen und Original geprüft.
   - Gepusht nach `origin/claude/project-thread-bv7pqe`.
 
+### Phase 41 – Store-Update 1.2.0 (25. Dezember 2026)
+
+| Zeit | Hash | Commit | Branch | Umfang |
+| --- | --- | --- | --- | --- |
+| 19:58 | (dieser Commit) | Version 1.2.0 fuer das Store-Update | claude/project-thread-gjyn99 | 3 Dateien |
+
+- Warum: Fokus Pomodoro ist seit dem 25.12. im Microsoft Store (Zertifizierung bestanden).
+  Namir will, dass die überarbeiteten Funktionen (Phasen 37 bis 40) als Update in den Store
+  kommen. Der Store nimmt nur ein Paket mit höherer Version an.
+  - `package.json` / `package-lock.json`: Version 1.1.0 → 1.2.0.
+  - Neue Store-Screenshots im neuen Design (Timer, Statistik, To-do, je DE/EN/FR/IT/HU,
+    1600×1000) aus einer Kopie von `tools/screenshots.js`.
+  - Paket `Fokus-Store-1.2.0.appx` wird auf Namirs Windows-PC gebaut und im Partner Center
+    als neue Einreichung hochgeladen.
+
 ---
 
 ## 4. Zahlen
@@ -1592,7 +1608,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | | |
 | --- | --- |
 | Zeitraum | 6. Oktober – 25. Dezember 2026 |
-| Commits | 170 (davon 14 Merges) |
+| Commits | 172 (davon 15 Merges) |
 | Aktive Tage | 19 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10., 11., 23., 25. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |
@@ -1614,6 +1630,8 @@ aufräumen, vorzeigbar machen, ausbauen).
   einem Testkonto prüfen (Konto weg in Authentication → Users, keine Zeilen mehr in
   `user_data`). Andere angemeldete Geräte behalten ihr Token bis zum Ablauf (~1 h);
   deren Uploads scheitern danach.
+- Microsoft Store: App seit 25.12. veröffentlicht (Store-ID 9P3C2ZZGL2X8). Für ein Update
+  Version hochzählen, auf Windows `npm run dist:store`, im Partner Center neue Einreichung.
 - Datenschutz/Impressum (`pages/datenschutz.html`): Angaben seit 23.12. ausgefüllt und
   online. Der Text ist eine Vorlage und ersetzt keine Rechtsberatung;
   die Übersetzungen (EN, FR, IT, HU) sind ungeprüft.
