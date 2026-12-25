@@ -4,7 +4,7 @@ Stand: 25. Dezember 2026 · Repository: https://github.com/Namir1234/Podomoro-Ti
 
 Diese Dokumentation fasst das ganze Projekt zusammen: was die App kann, wie sie
 aufgebaut ist und wie sie sich vom ersten Commit bis heute entwickelt hat.
-Die Chronik weiter unten ist aus der Git-Historie erstellt (159 Commits,
+Die Chronik weiter unten ist aus der Git-Historie erstellt (160 Commits,
 6. Oktober bis 25. Dezember 2026) und wird bei jedem Commit und Push nachgeführt.
 
 ---
@@ -37,7 +37,7 @@ an und gleicht sie über **Supabase** zwischen Geräten ab.
 - Überzeit: Nach Ablauf zählt der Pomodoro-Timer mit „+“ weiter (max. 60 min),
   bis man die nächste Phase startet – „Mehr gearbeitet“ bzw. „Pause überzogen“
 - Oberfläche färbt sich gegen Ende der Phase rot
-- Übersicht „Heute“: Fortschritt mit Tagesziel, Statistik, Zitat-Karte
+- Übersicht „Heute“: Fortschritt mit Tagesziel, Statistik
 - Statistik „Pausen & Überzeit“: Pausenminuten (heute/Woche), überzogene Pause
   und mehr gearbeitete Zeit (Woche) sowie Gesamtwerte
 - Nur-Timer-Ansicht (Timer gross, alles andere ausgeblendet) – für den
@@ -67,7 +67,6 @@ an und gleicht sie über **Supabase** zwischen Geräten ab.
   maximierten Uhr Leertaste Start/Pause und R Reset)
 - Startseite mit Screenshots (erzeugt mit `npm run screenshots`) und Link
   zum Quellcode
-- Zitat-Karte auf der Timer-Seite: bei jedem Öffnen ein zufälliges Zitat
 - Seitenmenü klappt beim Darüberfahren auf, Menüpunkte ein-/ausblenden und sortieren
 - Mobile Ansicht mit Hamburger-Menü
 - Sprache: Deutsch, Englisch, Französisch, Italienisch, Ungarisch
@@ -1478,16 +1477,19 @@ aufräumen, vorzeigbar machen, ausbauen).
 
 | Zeit | Hash | Commit | Branch | Umfang |
 | --- | --- | --- | --- | --- |
-| 12:59 | (dieser Commit) | Menue mit den Zitaten entfernt | claude/project-thread-qoul5f | 15, +55 / −488 |
+| 12:59 | 75d067e | Menue mit den Zitaten entfernt | claude/project-thread-qoul5f | 15, +55 / −488 |
+| 19:36 | (dieser Commit) | Zitat-Karte auf der Timer-Seite entfernt | claude/project-thread-qoul5f | 9, +16 / −155 |
 
 - Warum: Namir will das Menü mit den Zitaten nicht mehr in der App.
   - Menüpunkt „Zitate“ und die ganze Seite dahinter entfernt (Allgemein, Mönche,
     Revolutionäre, Favoriten, eigene Zitate hinzufügen), samt Code, Stilen in beiden
     Designs, Übersetzungen in allen fünf Sprachen und `img/quote.svg`.
-  - Geblieben: die Zitat-Karte „Zum Fokussieren“ auf der Timer-Seite und das Zitat auf der
-    Startseite.
-  - Gespeicherte Daten (`pomo_favs`, `pomo_custom_quotes`) werden nicht gelöscht. Früher
-    hinzugefügte eigene Zitate erscheinen weiter auf der Timer-Karte. Ein gespeichertes Menü
+  - Danach auf Wunsch auch die Zitat-Karte „Zum Fokussieren“ auf der Timer-Seite entfernt,
+    samt allen Zitaten in `js/pomodoro.js`. „Heute“ reicht im Standard-Layout jetzt bis unten;
+    wer „Heute“ selbst verschoben hat, behält seine Position. `CACHE_NAME` auf `fokus-cache-v64`.
+  - Geblieben: das Zitat auf der Startseite.
+  - Gespeicherte Daten (`pomo_favs`, `pomo_custom_quotes`) werden nicht gelöscht, aber
+    nicht mehr angezeigt. Ein gespeichertes Menü
     mit dem alten Punkt wird beim Laden bereinigt.
   - `tools/screenshots.js`: Sprache wird jetzt richtig gesetzt (vorher kam die Systemsprache).
     Screenshots neu erzeugt. `CACHE_NAME` auf `fokus-cache-v63`.
@@ -1502,7 +1504,7 @@ aufräumen, vorzeigbar machen, ausbauen).
 | | |
 | --- | --- |
 | Zeitraum | 6. Oktober – 25. Dezember 2026 |
-| Commits | 159 (davon 8 Merges) |
+| Commits | 160 (davon 8 Merges) |
 | Aktive Tage | 19 (6., 7., 8., 9., 21., 22. Okt., 1., 2., 3., 4., 5., 6., 8., 9., 11. Nov., 10., 11., 23., 25. Dez.) |
 | Meiste Commits an einem Tag | 7. Oktober (17) |
 | Grösster Commit | `26003a3` Windows- und iOS-App (+5713 Zeilen) |

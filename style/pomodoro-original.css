@@ -491,8 +491,6 @@ h2 .icon { margin-right: var(--space-xs); width: 18px; height: 18px; }
 /* Wochenziel unter dem Tagesziel, durch eine Linie getrennt */
 .week-goal { padding-top: var(--space-md); border-top: 1px solid var(--border); }
 
-.quote-card blockquote { font-size: var(--text-lg); line-height: 1.45; font-weight: 500; }
-.quote-card cite { display: block; margin-top: var(--space-sm); color: var(--accent); font-style: normal; font-weight: 600; font-size: var(--text-sm); }
 
 /* ===== Menü anpassen ===== */
 nav button[hidden] { display: none; }
@@ -1203,5 +1201,4 @@ body.zen .subject-row { width: min(100%, 420px); }
 .modes button, .ttabs button, .btn, .btn-topbar, .presets button { letter-spacing: -.03em; }
 /* Feinabstimmung pro Schriftgrösse und -stärke, gemessen mit tools/compare-designs.js */
 .stat .desc, .today-stats span { letter-spacing: 0; }
-.quote-card blockquote { letter-spacing: -.035em; }
 

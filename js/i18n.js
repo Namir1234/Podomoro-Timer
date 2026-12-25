@@ -108,7 +108,6 @@ const I18N = {
     "card.timer": "Timer",
     "card.settings": "Zeiten einstellen",
     "card.today": "Heute",
-    "card.quote": "Zum Fokussieren",
     "mode.focus": "Fokus",
     "mode.short": "Kurze Pause",
     "mode.long": "Lange Pause",
@@ -233,12 +232,6 @@ const I18N = {
     "imp.errRead": "Die Datei konnte nicht gelesen werden (höchstens 5 MB).",
     "todo.time": "Fokuszeit für dieses To-do",
     "todo.focus": "Mit diesem To-do fokussieren",
-
-    // Zitate
-    "q.wrap": "«{t}»",
-    "q.unknown": "Unbekannt",
-    "q.attr": "zugeschrieben",
-    "q.para": "sinngemäss",
 
     // Menü anpassen
     "menuEdit.title": "Menü anpassen",
@@ -459,7 +452,6 @@ const I18N = {
     "card.timer": "Timer",
     "card.settings": "Set durations",
     "card.today": "Today",
-    "card.quote": "Stay focused",
     "mode.focus": "Focus",
     "mode.short": "Short break",
     "mode.long": "Long break",
@@ -585,10 +577,6 @@ const I18N = {
     "todo.time": "Focus time for this task",
     "todo.focus": "Focus on this task",
 
-    "q.wrap": "“{t}”",
-    "q.unknown": "Unknown",
-    "q.attr": "attributed",
-    "q.para": "paraphrased",
 
     "menuEdit.title": "Customize menu",
     "menuEdit.up": "move up",
@@ -805,7 +793,6 @@ const I18N = {
     "card.timer": "Minuteur",
     "card.settings": "Régler les durées",
     "card.today": "Aujourd’hui",
-    "card.quote": "Pour se concentrer",
     "mode.focus": "Focus",
     "mode.short": "Pause courte",
     "mode.long": "Pause longue",
@@ -931,10 +918,6 @@ const I18N = {
     "todo.time": "Temps de concentration pour cette tâche",
     "todo.focus": "Se concentrer sur cette tâche",
 
-    "q.wrap": "« {t} »",
-    "q.unknown": "Inconnu",
-    "q.attr": "attribué",
-    "q.para": "librement",
 
     "menuEdit.title": "Personnaliser le menu",
     "menuEdit.up": "monter",
@@ -1151,7 +1134,6 @@ const I18N = {
     "card.timer": "Timer",
     "card.settings": "Imposta le durate",
     "card.today": "Oggi",
-    "card.quote": "Per concentrarsi",
     "mode.focus": "Focus",
     "mode.short": "Pausa breve",
     "mode.long": "Pausa lunga",
@@ -1277,10 +1259,6 @@ const I18N = {
     "todo.time": "Tempo di concentrazione per questa attività",
     "todo.focus": "Concentrati su questa attività",
 
-    "q.wrap": "«{t}»",
-    "q.unknown": "Sconosciuto",
-    "q.attr": "attribuita",
-    "q.para": "parafrasata",
 
     "menuEdit.title": "Personalizza il menu",
     "menuEdit.up": "su",
@@ -1497,7 +1475,6 @@ const I18N = {
     "card.timer": "Időzítő",
     "card.settings": "Időtartamok beállítása",
     "card.today": "Ma",
-    "card.quote": "A fókuszhoz",
     "mode.focus": "Fókusz",
     "mode.short": "Rövid szünet",
     "mode.long": "Hosszú szünet",
@@ -1623,10 +1600,6 @@ const I18N = {
     "todo.time": "Fókuszidő ehhez a feladathoz",
     "todo.focus": "Fókuszálás erre a feladatra",
 
-    "q.wrap": "„{t}”",
-    "q.unknown": "Ismeretlen",
-    "q.attr": "neki tulajdonítják",
-    "q.para": "szabadon",
 
     "menuEdit.title": "Menü testreszabása",
     "menuEdit.up": "feljebb",

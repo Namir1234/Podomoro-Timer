@@ -1,80 +1,7 @@
 /* ============================================================
    DATEN & HILFSFUNKTIONEN
    Alles wird im localStorage des Browsers gespeichert.
-   Zitate: t = Text { de, en, fr, it, hu }, a = Autor (Text oder { de, en, … }), n = Zusätze wie "attr" (zugeschrieben)
    ============================================================ */
-const PROVERB = { de: "Sprichwort", en: "Proverb", fr: "Proverbe", it: "Proverbio", hu: "Közmondás" };
-const CN_PROVERB = { de: "Chinesisches Sprichwort", en: "Chinese proverb", fr: "Proverbe chinois", it: "Proverbio cinese", hu: "Kínai közmondás" };
-const UNKNOWN = { de: "Unbekannt", en: "Unknown", fr: "Inconnu", it: "Sconosciuto", hu: "Ismeretlen" };
-
-const QUOTES = [
-  { t: { de: "Es ist nicht genug zu wissen, man muss auch anwenden.", en: "Knowing is not enough; we must apply.", fr: "Il ne suffit pas de savoir, il faut aussi appliquer.", it: "Non basta sapere, bisogna anche applicare.", hu: "Nem elég tudni, alkalmazni is kell." }, a: "Johann Wolfgang von Goethe" },
-  { t: { de: "Die einzige Art, grossartige Arbeit zu leisten, ist zu lieben, was man tut.", en: "The only way to do great work is to love what you do.", fr: "La seule façon de faire du bon travail, c’est d’aimer ce que l’on fait.", it: "L’unico modo di fare un ottimo lavoro è amare quello che fai.", hu: "Nagyszerű munkát csak úgy végezhetsz, ha szereted, amit csinálsz." }, a: "Steve Jobs" },
-  { t: { de: "Es scheint immer unmöglich, bis es geschafft ist.", en: "It always seems impossible until it's done.", fr: "Cela semble toujours impossible, jusqu’à ce que ce soit fait.", it: "Sembra sempre impossibile finché non viene fatto.", hu: "Mindig lehetetlennek tűnik, amíg meg nem csinálják." }, a: "Nelson Mandela" },
-  { t: { de: "Erfolg ist die Summe kleiner Anstrengungen, die Tag für Tag wiederholt werden.", en: "Success is the sum of small efforts, repeated day in and day out.", fr: "Le succès est la somme de petits efforts, répétés jour après jour.", it: "Il successo è la somma di piccoli sforzi, ripetuti giorno dopo giorno.", hu: "A siker apró erőfeszítések összege, amelyeket nap mint nap megismételünk." }, a: "Robert Collier" },
-  { t: { de: "Ob du denkst, du kannst es, oder du kannst es nicht – du hast recht.", en: "Whether you think you can, or you think you can't – you're right.", fr: "Que vous pensiez pouvoir le faire ou non, vous avez raison.", it: "Che tu pensi di potercela fare o di non potercela fare, hai ragione.", hu: "Akár azt hiszed, hogy képes vagy rá, akár azt, hogy nem – igazad van." }, a: "Henry Ford" },
-  { t: { de: "Fall siebenmal hin, steh achtmal auf.", en: "Fall seven times, stand up eight.", fr: "Tombe sept fois, relève-toi huit.", it: "Cadi sette volte, rialzati otto.", hu: "Ess el hétszer, állj fel nyolcszor." }, a: { de: "Japanisches Sprichwort", en: "Japanese proverb", fr: "Proverbe japonais", it: "Proverbio giapponese", hu: "Japán közmondás" } },
-  { t: { de: "Ich fürchte nicht den, der 10'000 verschiedene Kicks geübt hat, sondern den, der einen Kick 10'000 Mal geübt hat.", en: "I fear not the man who has practiced 10,000 kicks once, but I fear the man who has practiced one kick 10,000 times.", fr: "Je ne crains pas celui qui a pratiqué 10 000 coups de pied une fois, mais celui qui a pratiqué un coup de pied 10 000 fois.", it: "Non temo chi ha praticato 10.000 calci una volta, ma chi ha praticato un calcio 10.000 volte.", hu: "Nem attól tartok, aki 10 000 különböző rúgást gyakorolt egyszer, hanem attól, aki egy rúgást gyakorolt 10 000-szer." }, a: "Bruce Lee", n: ["attr"] },
-  { t: { de: "Das Geheimnis des Vorankommens ist, anzufangen.", en: "The secret of getting ahead is getting started.", fr: "Le secret pour avancer, c’est de commencer.", it: "Il segreto per andare avanti è iniziare.", hu: "Az előrejutás titka az, hogy elkezded." }, a: "Mark Twain", n: ["attr"] },
-  { t: { de: "Du musst nicht gross sein, um anzufangen, aber du musst anfangen, um gross zu werden.", en: "You don't have to be great to start, but you have to start to be great.", fr: "Pas besoin d’être grand pour commencer, mais il faut commencer pour devenir grand.", it: "Non devi essere grande per iniziare, ma devi iniziare per diventare grande.", hu: "Nem kell nagyszerűnek lenned ahhoz, hogy elkezdd, de el kell kezdened ahhoz, hogy nagyszerű légy." }, a: "Zig Ziglar" },
-  { t: { de: "Phantasie ist wichtiger als Wissen.", en: "Imagination is more important than knowledge.", fr: "L’imagination est plus importante que le savoir.", it: "L’immaginazione è più importante della conoscenza.", hu: "A képzelet fontosabb a tudásnál." }, a: "Albert Einstein" },
-  { t: { de: "Wir sind, was wir wiederholt tun. Vortrefflichkeit ist daher keine Handlung, sondern eine Gewohnheit.", en: "We are what we repeatedly do. Excellence, then, is not an act, but a habit.", fr: "Nous sommes ce que nous faisons de manière répétée. L’excellence n’est donc pas un acte, mais une habitude.", it: "Siamo ciò che facciamo ripetutamente. L’eccellenza, quindi, non è un atto ma un’abitudine.", hu: "Azok vagyunk, amit ismételten teszünk. A kiválóság tehát nem cselekedet, hanem szokás." }, a: "Will Durant" },
-  { t: { de: "Ich habe in meinem Leben immer wieder versagt. Und deshalb habe ich Erfolg.", en: "I've failed over and over and over again in my life. And that is why I succeed.", fr: "J’ai échoué encore et encore dans ma vie. Et c’est pour cela que je réussis.", it: "Nella mia vita ho fallito più e più volte. Ed è per questo che ho successo.", hu: "Életemben újra és újra kudarcot vallottam. És ezért vagyok sikeres." }, a: "Michael Jordan" },
-  { t: { de: "Wer kämpft, kann verlieren. Wer nicht kämpft, hat schon verloren.", en: "Those who fight can lose. Those who don't fight have already lost.", fr: "Celui qui se bat peut perdre. Celui qui ne se bat pas a déjà perdu.", it: "Chi lotta può perdere. Chi non lotta ha già perso.", hu: "Aki harcol, veszíthet. Aki nem harcol, már veszített." }, a: "Bertolt Brecht" },
-  { t: { de: "Der beste Zeitpunkt, einen Baum zu pflanzen, war vor 20 Jahren. Der zweitbeste ist jetzt.", en: "The best time to plant a tree was 20 years ago. The second best time is now.", fr: "Le meilleur moment pour planter un arbre, c’était il y a 20 ans. Le deuxième meilleur moment, c’est maintenant.", it: "Il momento migliore per piantare un albero era 20 anni fa. Il secondo momento migliore è adesso.", hu: "A legjobb idő egy fa elültetésére 20 évvel ezelőtt volt. A második legjobb most van." }, a: CN_PROVERB },
-  { t: { de: "Der Weg von tausend Meilen beginnt mit dem ersten Schritt.", en: "The journey of a thousand miles begins with a single step.", fr: "Un voyage de mille lieues commence par un premier pas.", it: "Un viaggio di mille miglia comincia con il primo passo.", hu: "Az ezer mérföldes út is egyetlen lépéssel kezdődik." }, a: "Laozi" },
-  { t: { de: "Bildung ist die mächtigste Waffe, die du verwenden kannst, um die Welt zu verändern.", en: "Education is the most powerful weapon which you can use to change the world.", fr: "L’éducation est l’arme la plus puissante que l’on puisse utiliser pour changer le monde.", it: "L’istruzione è l’arma più potente che puoi usare per cambiare il mondo.", hu: "Az oktatás a leghatásosabb fegyver, amellyel megváltoztathatod a világot." }, a: "Nelson Mandela" },
-  { t: { de: "Was ich nicht weiss, macht mich neugierig.", en: "What I don't know makes me curious.", fr: "Ce que je ne sais pas me rend curieuse.", it: "Ciò che non so mi rende curiosa.", hu: "Amit nem tudok, az kíváncsivá tesz." }, a: "Marie Curie", n: ["para"] },
-  { t: { de: "Disziplin ist die Brücke zwischen Zielen und Erfolg.", en: "Discipline is the bridge between goals and accomplishment.", fr: "La discipline est le pont entre les objectifs et la réussite.", it: "La disciplina è il ponte tra gli obiettivi e i risultati.", hu: "A fegyelem a híd a célok és a megvalósítás között." }, a: "Jim Rohn" },
-  { t: { de: "Wer andere kennt, ist klug. Wer sich selbst kennt, ist weise.", en: "Knowing others is intelligence; knowing yourself is true wisdom.", fr: "Connaître les autres, c’est être intelligent ; se connaître soi-même, c’est être sage.", it: "Chi conosce gli altri è intelligente; chi conosce sé stesso è saggio.", hu: "Aki másokat ismer, okos. Aki önmagát ismeri, bölcs." }, a: "Laozi" },
-  { t: { de: "Nicht weil es schwer ist, wagen wir es nicht, sondern weil wir es nicht wagen, ist es schwer.", en: "It is not because things are difficult that we do not dare; it is because we do not dare that they are difficult.", fr: "Ce n’est pas parce que les choses sont difficiles que nous n’osons pas, c’est parce que nous n’osons pas qu’elles sont difficiles.", it: "Non è perché le cose sono difficili che non osiamo, è perché non osiamo che sono difficili.", hu: "Nem azért nem merünk, mert a dolgok nehezek, hanem azért nehezek, mert nem merünk." }, a: "Seneca" },
-  { t: { de: "Solange du lebst, lerne zu leben.", en: "As long as you live, keep learning how to live.", fr: "Tant que tu vis, apprends à vivre.", it: "Finché vivi, continua a imparare a vivere.", hu: "Amíg élsz, tanulj meg élni." }, a: "Seneca" },
-  { t: { de: "Was im Weg steht, wird zum Weg.", en: "What stands in the way becomes the way.", fr: "Ce qui fait obstacle devient le chemin.", it: "Ciò che ostacola il cammino diventa il cammino.", hu: "Ami az utadba áll, az lesz az út." }, a: { de: "Marc Aurel", en: "Marcus Aurelius", fr: "Marc Aurèle", it: "Marco Aurelio", hu: "Marcus Aurelius" }, n: ["para"] },
-  { t: { de: "Es sind nicht die Dinge, die uns beunruhigen, sondern unsere Urteile über die Dinge.", en: "It is not things that disturb us, but our judgments about things.", fr: "Ce ne sont pas les choses qui nous troublent, mais les jugements que nous portons sur elles.", it: "Non sono le cose a turbarci, ma i giudizi che diamo sulle cose.", hu: "Nem a dolgok nyugtalanítanak minket, hanem a dolgokról alkotott ítéleteink." }, a: { de: "Epiktet", en: "Epictetus", fr: "Épictète", it: "Epitteto", hu: "Epiktétosz" } },
-  { t: { de: "Der Anfang ist der wichtigste Teil der Arbeit.", en: "The beginning is the most important part of the work.", fr: "Le commencement est la partie la plus importante du travail.", it: "L’inizio è la parte più importante del lavoro.", hu: "A kezdet a munka legfontosabb része." }, a: { de: "Platon", en: "Plato", fr: "Platon", it: "Platone", hu: "Platón" } },
-  { t: { de: "Einfachheit ist die höchste Form der Raffinesse.", en: "Simplicity is the ultimate sophistication.", fr: "La simplicité est la sophistication suprême.", it: "La semplicità è la massima raffinatezza.", hu: "Az egyszerűség a kifinomultság csúcsa." }, a: "Leonardo da Vinci", n: ["attr"] },
-  { t: { de: "Genie ist ein Prozent Inspiration und neunundneunzig Prozent Transpiration.", en: "Genius is one percent inspiration and ninety-nine percent perspiration.", fr: "Le génie, c’est un pour cent d’inspiration et quatre-vingt-dix-neuf pour cent de transpiration.", it: "Il genio è per l’uno per cento ispirazione e per il novantanove per cento sudore.", hu: "A zsenialitás egy százalék ihlet és kilencvenkilenc százalék verejték." }, a: "Thomas Edison" },
-  { t: { de: "Ich bin nicht gescheitert. Ich habe nur 10'000 Wege gefunden, die nicht funktionieren.", en: "I have not failed. I've just found 10,000 ways that won't work.", fr: "Je n’ai pas échoué. J’ai simplement trouvé 10 000 solutions qui ne fonctionnent pas.", it: "Non ho fallito. Ho solo trovato 10.000 modi che non funzionano.", hu: "Nem buktam el. Csak találtam 10 000 módszert, ami nem működik." }, a: "Thomas Edison", n: ["attr"] },
-  { t: { de: "Eine Investition in Wissen bringt noch immer die besten Zinsen.", en: "An investment in knowledge pays the best interest.", fr: "Un investissement dans le savoir rapporte toujours les meilleurs intérêts.", it: "Un investimento nella conoscenza paga sempre il miglior interesse.", hu: "A tudásba fektetett pénz hozza a legjobb kamatot." }, a: "Benjamin Franklin" },
-  { t: { de: "Sei du selbst – alle anderen sind bereits vergeben.", en: "Be yourself; everyone else is already taken.", fr: "Sois toi-même, les autres sont déjà pris.", it: "Sii te stesso, tutti gli altri sono già occupati.", hu: "Légy önmagad – mindenki más már foglalt." }, a: "Oscar Wilde", n: ["attr"] },
-  { t: { de: "Was mich nicht umbringt, macht mich stärker.", en: "What does not kill me makes me stronger.", fr: "Ce qui ne me tue pas me rend plus fort.", it: "Ciò che non mi uccide mi rende più forte.", hu: "Ami nem öl meg, az megerősít." }, a: "Friedrich Nietzsche" },
-  { t: { de: "Wer ein Warum zum Leben hat, erträgt fast jedes Wie.", en: "He who has a why to live can bear almost any how.", fr: "Celui qui a un pourquoi pour vivre peut supporter presque n’importe quel comment.", it: "Chi ha un perché per vivere può sopportare quasi ogni come.", hu: "Akinek van miért élnie, az szinte bármilyen hogyant elvisel." }, a: "Friedrich Nietzsche" },
-  { t: { de: "Die Zukunft soll man nicht voraussehen wollen, sondern möglich machen.", en: "As for the future, your task is not to foresee it, but to enable it.", fr: "Pour ce qui est de l’avenir, il ne s’agit pas de le prévoir, mais de le rendre possible.", it: "Quanto al futuro, il tuo compito non è prevederlo, ma renderlo possibile.", hu: "A jövőt nem megjósolni kell, hanem lehetővé tenni." }, a: "Antoine de Saint-Exupéry" },
-  { t: { de: "Man sieht nur mit dem Herzen gut.", en: "One sees clearly only with the heart.", fr: "On ne voit bien qu’avec le cœur.", it: "Non si vede bene che col cuore.", hu: "Jól csak a szívével lát az ember." }, a: "Antoine de Saint-Exupéry" },
-  { t: { de: "Wenn ich weiter gesehen habe, dann weil ich auf den Schultern von Riesen stand.", en: "If I have seen further, it is by standing on the shoulders of giants.", fr: "Si j’ai vu plus loin, c’est en me tenant sur les épaules de géants.", it: "Se ho visto più lontano, è perché stavo sulle spalle di giganti.", hu: "Ha messzebbre láttam, az azért van, mert óriások vállán álltam." }, a: "Isaac Newton" },
-  { t: { de: "Nichts im Leben muss man fürchten, man muss es nur verstehen.", en: "Nothing in life is to be feared, it is only to be understood.", fr: "Dans la vie, rien n’est à craindre, tout est à comprendre.", it: "Nella vita non c’è nulla da temere, solo da comprendere.", hu: "Az életben semmitől sem kell félni, csak meg kell érteni." }, a: "Marie Curie" },
-  { t: { de: "Der einzige Ort, wo Erfolg vor Arbeit kommt, ist das Wörterbuch.", en: "The only place success comes before work is in the dictionary.", fr: "Le seul endroit où le succès vient avant le travail, c’est dans le dictionnaire.", it: "L’unico posto in cui il successo viene prima del lavoro è il dizionario.", hu: "A siker csak a szótárban előzi meg a munkát." }, a: "Vince Lombardi", n: ["attr"] },
-  { t: { de: "Erfolg ist nicht endgültig, Misserfolg nicht fatal: Was zählt, ist der Mut weiterzumachen.", en: "Success is not final, failure is not fatal: it is the courage to continue that counts.", fr: "Le succès n’est pas définitif, l’échec n’est pas fatal : c’est le courage de continuer qui compte.", it: "Il successo non è definitivo, il fallimento non è fatale: ciò che conta è il coraggio di continuare.", hu: "A siker nem végleges, a kudarc nem végzetes: a folytatáshoz szükséges bátorság számít." }, a: "Winston Churchill", n: ["attr"] },
-  { t: { de: "Es ist besser, ein kleines Licht anzuzünden, als die Dunkelheit zu verfluchen.", en: "It is better to light a small candle than to curse the darkness.", fr: "Mieux vaut allumer une petite bougie que maudire l’obscurité.", it: "È meglio accendere una piccola candela che maledire l’oscurità.", hu: "Jobb egy kis gyertyát gyújtani, mint átkozni a sötétséget." }, a: { de: "Konfuzius", en: "Confucius", fr: "Confucius", it: "Confucio", hu: "Konfuciusz" }, n: ["attr"] },
-  { t: { de: "Wer einen Berg versetzen will, beginnt damit, kleine Steine wegzutragen.", en: "The man who moves a mountain begins by carrying away small stones.", fr: "Celui qui déplace une montagne commence par enlever de petites pierres.", it: "Chi vuole spostare una montagna comincia portando via piccole pietre.", hu: "Aki hegyet akar elmozdítani, az apró kövek elhordásával kezdi." }, a: { de: "Konfuzius", en: "Confucius", fr: "Confucius", it: "Confucio", hu: "Konfuciusz" }, n: ["attr"] },
-  { t: { de: "Es ist egal, wie langsam du gehst, solange du nicht stehen bleibst.", en: "It does not matter how slowly you go as long as you do not stop.", fr: "Peu importe la lenteur avec laquelle tu avances, tant que tu ne t’arrêtes pas.", it: "Non importa quanto vai piano, l’importante è non fermarsi.", hu: "Nem számít, milyen lassan haladsz, amíg meg nem állsz." }, a: { de: "Konfuzius", en: "Confucius", fr: "Confucius", it: "Confucio", hu: "Konfuciusz" }, n: ["attr"] },
-  { t: { de: "Ich weiss, dass ich nichts weiss.", en: "I know that I know nothing.", fr: "Je sais que je ne sais rien.", it: "So di non sapere.", hu: "Tudom, hogy nem tudok semmit." }, a: { de: "Sokrates", en: "Socrates", fr: "Socrate", it: "Socrate", hu: "Szókratész" }, n: ["attr"] },
-  { t: { de: "Lerne von gestern, lebe für heute, hoffe für morgen.", en: "Learn from yesterday, live for today, hope for tomorrow.", fr: "Apprends d’hier, vis pour aujourd’hui, espère pour demain.", it: "Impara da ieri, vivi per oggi, spera per domani.", hu: "Tanulj a tegnapból, élj a mának, remélj a holnapban." }, a: "Albert Einstein", n: ["attr"] },
-  { t: { de: "Wer nie einen Fehler gemacht hat, hat nie etwas Neues ausprobiert.", en: "Anyone who has never made a mistake has never tried anything new.", fr: "Celui qui n’a jamais commis d’erreur n’a jamais tenté quelque chose de nouveau.", it: "Chi non ha mai commesso un errore non ha mai provato nulla di nuovo.", hu: "Aki sosem hibázott, az sosem próbált ki semmi újat." }, a: "Albert Einstein", n: ["attr"] },
-  { t: { de: "Der beste Weg, anzufangen, ist, aufzuhören zu reden und anzufangen zu tun.", en: "The way to get started is to quit talking and begin doing.", fr: "Pour commencer, il faut arrêter de parler et commencer à agir.", it: "Il modo per iniziare è smettere di parlare e cominciare a fare.", hu: "Úgy kezdhetsz bele, hogy abbahagyod a beszédet, és elkezdesz cselekedni." }, a: "Walt Disney", n: ["attr"] },
-  { t: { de: "Zwischen Reiz und Reaktion liegt ein Raum. In diesem Raum liegt unsere Freiheit.", en: "Between stimulus and response there is a space. In that space is our freedom.", fr: "Entre le stimulus et la réponse, il y a un espace. Dans cet espace se trouve notre liberté.", it: "Tra stimolo e risposta c’è uno spazio. In quello spazio c’è la nostra libertà.", hu: "Az inger és a válasz között van egy tér. Ebben a térben rejlik a szabadságunk." }, a: "Viktor Frankl", n: ["attr"] },
-  { t: { de: "Gestern war ich klug und wollte die Welt verändern. Heute bin ich weise und verändere mich selbst.", en: "Yesterday I was clever, so I wanted to change the world. Today I am wise, so I am changing myself.", fr: "Hier j’étais intelligent et je voulais changer le monde. Aujourd’hui je suis sage et je me change moi-même.", it: "Ieri ero intelligente e volevo cambiare il mondo. Oggi sono saggio e sto cambiando me stesso.", hu: "Tegnap okos voltam, ezért meg akartam változtatni a világot. Ma bölcs vagyok, ezért önmagamat változtatom meg." }, a: "Rumi", n: ["attr"] },
-  { t: { de: "Was wir denken, das werden wir.", en: "What we think, we become.", fr: "Nous devenons ce que nous pensons.", it: "Diventiamo ciò che pensiamo.", hu: "Azzá válunk, amit gondolunk." }, a: "Buddha", n: ["attr"] },
-  { t: { de: "Erfolg ist kein Zufall. Er ist harte Arbeit, Ausdauer, Lernen und Hingabe.", en: "Success is no accident. It is hard work, perseverance, learning and dedication.", fr: "Le succès n’est pas un hasard. C’est du travail, de la persévérance, de l’apprentissage et du dévouement.", it: "Il successo non è un caso. È duro lavoro, perseveranza, apprendimento e dedizione.", hu: "A siker nem véletlen. Kemény munka, kitartás, tanulás és odaadás." }, a: "Pelé", n: ["attr"] },
-  { t: { de: "Mut steht am Anfang des Handelns, Glück am Ende.", en: "Courage is the beginning of action, happiness its end.", fr: "Le courage est le commencement de l’action, le bonheur en est la fin.", it: "Il coraggio è l’inizio dell’azione, la felicità la sua fine.", hu: "A bátorság a cselekvés kezdete, a boldogság a vége." }, a: { de: "Demokrit", en: "Democritus", fr: "Démocrite", it: "Democrito", hu: "Démokritosz" }, n: ["attr"] },
-  { t: { de: "Übung macht den Meister.", en: "Practice makes perfect.", fr: "C’est en forgeant qu’on devient forgeron.", it: "La pratica rende perfetti.", hu: "Gyakorlat teszi a mestert." }, a: PROVERB },
-  { t: { de: "Steter Tropfen höhlt den Stein.", en: "Dripping water hollows out stone.", fr: "La goutte d’eau creuse la pierre.", it: "La goccia scava la pietra.", hu: "Lassú víz partot mos." }, a: "Ovid", n: ["para"] },
-  { t: { de: "Wo ein Wille ist, ist auch ein Weg.", en: "Where there's a will, there's a way.", fr: "Vouloir, c’est pouvoir.", it: "Volere è potere.", hu: "Ahol akarat van, ott út is van." }, a: PROVERB },
-  { t: { de: "Auch der längste Marsch beginnt mit dem ersten Schritt.", en: "Even the longest march begins with the first step.", fr: "Même la plus longue marche commence par un premier pas.", it: "Anche la marcia più lunga comincia con il primo passo.", hu: "A leghosszabb menetelés is az első lépéssel kezdődik." }, a: CN_PROVERB },
-  { t: { de: "Konzentration ist die Wurzel aller höheren Fähigkeiten des Menschen.", en: "Concentration is the root of all the higher abilities in man.", fr: "La concentration est la racine de toutes les capacités supérieures de l’homme.", it: "La concentrazione è la radice di tutte le capacità superiori dell’uomo.", hu: "Az összpontosítás az ember minden magasabb képességének gyökere." }, a: "Bruce Lee", n: ["attr"] },
-  { t: { de: "Tu heute etwas, wofür dir dein zukünftiges Ich danken wird.", en: "Do something today that your future self will thank you for.", fr: "Fais aujourd’hui quelque chose dont ton futur toi te remerciera.", it: "Fai oggi qualcosa per cui il tuo io futuro ti ringrazierà.", hu: "Tegyél ma valamit, amit a jövőbeli éned megköszön majd." }, a: UNKNOWN },
-  { t: { de: "Kleine Schritte sind besser als gar keine Schritte.", en: "Small steps are better than no steps at all.", fr: "De petits pas valent mieux que pas de pas du tout.", it: "Piccoli passi sono meglio di nessun passo.", hu: "Kis lépések jobbak, mint semmilyen lépés." }, a: UNKNOWN },
-  { t: { de: "Motivation bringt dich in Gang. Gewohnheit hält dich in Bewegung.", en: "Motivation is what gets you started. Habit is what keeps you going.", fr: "La motivation te fait démarrer. L’habitude te fait continuer.", it: "La motivazione ti fa iniziare. L’abitudine ti fa continuare.", hu: "A motiváció elindít. A szokás tovább visz." }, a: "Jim Ryun", n: ["attr"] }
-];
-
-// Autor mit Zusätzen, z. B. "Mark Twain (zugeschrieben)"
-const noteText = n => (n || []).map(k => t("q." + k));
-function authorText(q) {
-  const notes = noteText(q.n);
-  return L(q.a) + (notes.length ? ` (${notes.join(", ")})` : "");
-}
-const wrapQuote = s => t("q.wrap", { t: s });
-
 const DEFAULTS = { focus: 25, focusSec: 0, short: 5, shortSec: 0, long: 15, longSec: 0, rounds: 4, sound: 1, notify: 1, autoBreak: 0, autoFocus: 0, useSeconds: false, goal: 4, weekGoal: 20, noise: "off", noiseVol: 40 };
 const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
 // cloud.push lädt die Änderung hoch, wenn jemand angemeldet ist (sonst passiert nichts).
@@ -85,7 +12,6 @@ const save = (key, value) => { if (cloud.wiping) return; try { localStorage.setI
 let settings = { ...DEFAULTS, ...load("pomo_settings", {}) };
 let sessions = load("pomo_sessions", []);       // [{date:"2026-10-06", ts:..., min:25, subject:"...", over: Minuten länger gearbeitet}]
 let breaks = load("pomo_breaks", []);           // [{date, ts, min, kind:"short"|"long", over: Minuten Pause überzogen}]
-let customQuotes = load("pomo_custom_quotes", []);   // früher hinzugefügte eigene Zitate [{ id, t, a }], nur noch für die Karte auf der Timer-Seite
 
 const $ = id => document.getElementById(id);
 const dayKey = d => { const x = new Date(d); return x.getFullYear() + "-" + String(x.getMonth()+1).padStart(2,"0") + "-" + String(x.getDate()).padStart(2,"0"); };
@@ -1594,25 +1520,6 @@ $("clearBtn").onclick = () => {
 };
 
 /* ============================================================
-   ZITAT-KARTE (Timer-Seite)
-   ============================================================ */
-// Eingebaute + eigene Zitate, jedes mit stabiler ID (Text und Autor in der aktuellen Sprache)
-function allQuotes() {
-  return [
-    ...QUOTES.map((q, i) => ({ t: L(q.t), a: authorText(q), id: "b" + i })),
-    ...customQuotes.map(q => ({ t: q.t, a: !q.a || q.a === "Unbekannt" ? t("q.unknown") : q.a, id: q.id }))
-  ];
-}
-
-function paintQuote(textEl, authorEl, id) {
-  const q = allQuotes().find(x => x.id === id);
-  if (!q) return false;
-  $(textEl).textContent = wrapQuote(q.t);
-  $(authorEl).textContent = "– " + q.a;
-  return true;
-}
-
-/* ============================================================
    TO-DO (im Browser gespeichert)
    ============================================================ */
 let todos = load("pomo_todos", []);   // [{ id, text, done, due }]  (due: "2026-10-31" oder leer)
@@ -1685,7 +1592,7 @@ $("todoForm").onsubmit = e => {
 $("clearDone").onclick = () => { todos = todos.filter(t => !t.done); saveTodos(); renderTodos(); };
 
 /* ============================================================
-   TIMER-ÜBERSICHT: Heute-Werte, Tagesziel, Zitat
+   TIMER-ÜBERSICHT: Heute-Werte, Tagesziel
    ============================================================ */
 function renderToday() {
   const todayKey = dayKey(new Date());
@@ -1719,13 +1626,6 @@ $("goalMinus").onclick = () => { settings.goal = Math.max((settings.goal || 4) -
 $("goalPlus").onclick = () => { settings.goal = Math.min((settings.goal || 4) + 1, 12); save("pomo_settings", settings); renderToday(); };
 $("weekGoalMinus").onclick = () => { settings.weekGoal = Math.max((settings.weekGoal || 20) - 1, 1); save("pomo_settings", settings); renderToday(); };
 $("weekGoalPlus").onclick = () => { settings.weekGoal = Math.min((settings.weekGoal || 20) + 1, 100); save("pomo_settings", settings); renderToday(); };
-
-let timerQuote = "";
-function showTimerQuote() {
-  const list = allQuotes();
-  timerQuote = list[Math.floor(Math.random() * list.length)].id;
-  paintQuote("tQuote", "tQuoteAuthor", timerQuote);
-}
 
 /* ============================================================
    UHREN: beliebig viele eigene Timer und Stoppuhren
@@ -2792,8 +2692,7 @@ function freeGetInitialPositions() {
   return {
     "timer-clock": { x: 0, y: 0, w: 0.38, z: 1 },
     "timer-settings": { x: 0.395, y: 0, w: 0.33, z: 2 },
-    "timer-today": { x: 0.74, y: 0, w: 0.26, z: 3 },
-    "timer-quote": { x: 0.74, y: 285, w: 0.26, z: 4 }
+    "timer-today": { x: 0.74, y: 0, w: 0.26, z: 3 }
   };
 }
 
@@ -3814,7 +3713,6 @@ document.addEventListener("langchange", themeLabel);
 
 document.addEventListener("langchange", () => {
   draw();
-  if (!paintQuote("tQuote", "tQuoteAuthor", timerQuote)) showTimerQuote();
   renderTodos();
   renderClocks();
   renderToday();
@@ -3837,13 +3735,12 @@ renderTodos();
 clockCheckDone(true);
 renderClocks();
 renderToday();
-showTimerQuote();
 announceReady = true;
 // Erster Start auf diesem Gerät: Einführung zeigen (danach nur noch über das Seitenmenü)
 if (!load(ONB_KEY, false)) openOnb();
 
 // Änderungen von anderen Geräten gleich anzeigen (Live-Sync, siehe cloud.js).
-// Keys ohne Eintrag hier (Design, Layout, Zitate …) laden die Seite neu.
+// Keys ohne Eintrag hier (Design, Layout …) laden die Seite neu.
 cloud.onRemote("pomo_timer", applyTimer);
 cloud.onRemote("pomo_sessions", v => { sessions = Array.isArray(v) ? v : []; updateSubjectList(); renderToday(); renderStats(); renderTodos(); });
 cloud.onRemote("pomo_breaks", v => { breaks = Array.isArray(v) ? v : []; renderStats(); });
