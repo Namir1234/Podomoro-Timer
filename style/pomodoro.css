@@ -345,7 +345,8 @@ input::placeholder { color: var(--muted); }
 
 .chart { display: flex; align-items: flex-end; gap: var(--space-xs); height: 160px; margin-top: var(--space-xs); border-bottom: var(--rule-hair) solid var(--border); }
 .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
-.bar { width: 100%; background: var(--accent); min-height: 2px; }
+.bar-track { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-top: calc(1.4em + var(--space-2xs)); font-size: var(--text-xs); }   /* Hoehe der Balken bezieht sich auf diese Spur, oben Platz fuer die Zahl */
+.bar { flex-shrink: 0; width: 100%; background: var(--accent); min-height: 2px; }
 .bar-val { font-size: var(--text-xs); color: var(--muted); margin-bottom: var(--space-2xs); font-variant-numeric: tabular-nums; }
 .bar-day { font-size: var(--text-xs); color: var(--muted); margin-top: var(--space-xs); }
 
